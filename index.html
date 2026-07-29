@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>심연의 낚시꾼 — Abyss Angler</title>
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= 상단 HUD ================= -->
+  <header id="hud">
+    <div class="hud-left">
+      <span class="brand">🎣 심연의 낚시꾼</span>
+    </div>
+    <div class="hud-stats">
+      <span class="stat" title="레벨 / 경험치">
+        <b id="hud-level">Lv.1</b>
+        <span class="xpbar"><i id="hud-xp"></i></span>
+        <small id="hud-xp-text">0/50</small>
+      </span>
+      <span class="stat gold" title="골드">🪙 <b id="hud-gold">0</b></span>
+      <span class="stat" title="체력">❤️ <b id="hud-hp">60/60</b></span>
+      <span class="stat" title="도감 수집 수">📖 <b id="hud-collection">0</b></span>
+    </div>
+    <nav class="hud-nav">
+      <button data-nav="map">🗺️ 지도</button>
+      <button data-nav="inventory">🎒 인벤토리</button>
+      <button data-nav="deck">🃏 덱 보관함</button>
+      <button data-nav="codex">📖 도감</button>
+      <button id="btn-save" title="저장">💾</button>
+    </nav>
+  </header>
+
+  <!-- ================= 지도 ================= -->
+  <section class="screen" id="screen-map">
+    <h2 class="screen-title">🗺️ 세계 지도</h2>
+    <div id="map-canvas">
+      <div id="map-nodes"></div>
+    </div>
+    <div id="map-detail" class="panel">
+      <p class="muted">지도에서 장소를 선택하세요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 낚시터 ================= -->
+  <section class="screen" id="screen-fishing">
+    <div class="fish-top">
+      <button class="ghost" data-nav="map">← 지도로</button>
+      <h2 id="fish-spot-name">낚시터</h2>
+      <div id="fish-spot-info" class="muted"></div>
+    </div>
+
+    <div id="fish-scene">
+      <div id="fish-sky"></div>
+      <div id="fish-water">
+        <div id="fish-bobber">🔴</div>
+      </div>
+      <div id="fish-message">캐스팅하여 낚시를 시작하세요</div>
+
+      <!-- 캐스팅 파워 -->
+      <div id="cast-meter" class="hidden">
+        <div class="cast-track"><i id="cast-fill"></i></div>
+        <small>클릭하여 캐스팅 거리 결정 (멀수록 고등급)</small>
+      </div>
+
+      <!-- 릴링 미니게임 -->
+      <div id="fight-ui" class="hidden">
+        <div class="fight-track" id="fight-track">
+          <div id="fight-fish">🐟</div>
+          <div id="fight-zone"></div>
+        </div>
+        <div class="bar-row">
+          <label>진행</label>
+          <div class="bar progress"><i id="fight-progress"></i></div>
+        </div>
+        <div class="bar-row">
+          <label>장력</label>
+          <div class="bar tension"><i id="fight-tension"></i></div>
+        </div>
+        <div class="bar-row">
+          <label>시간</label>
+          <div class="bar timer"><i id="fight-timer"></i></div>
+        </div>
+        <small class="muted">마우스를 <b>누르고 있으면</b> 릴을 감습니다. 초록 구역에 물고기를 유지하세요.</small>
+      </div>
+    </div>
+
+    <div class="fish-bottom">
+      <div id="fish-gear" class="gear-strip"></div>
+      <div class="fish-actions">
+        <div id="lure-freshness" class="freshness" title="루어를 교체할수록 고등급 몬스터가 낚입니다">
+          <span>루어 신선도</span><b id="freshness-val">0</b>
+        </div>
+        <button id="btn-swap-lure" class="ghost">🪝 루어 교체</button>
+        <button id="btn-cast" class="primary big">🎣 캐스팅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 전투 ================= -->
+  <section class="screen" id="screen-battle">
+    <div id="battle-stage">
+      <div id="battle-enemy" class="combatant">
+        <div class="intent" id="enemy-intent"></div>
+        <div class="portrait" id="enemy-icon">🐡</div>
+        <div class="cname" id="enemy-name">몬스터</div>
+        <div class="hpbar"><i id="enemy-hp-fill"></i><span id="enemy-hp-text"></span></div>
+        <div class="statuses" id="enemy-status"></div>
+      </div>
+      <div id="battle-player" class="combatant">
+        <div class="portrait">🧑‍🦱</div>
+        <div class="cname">나</div>
+        <div class="hpbar"><i id="player-hp-fill"></i><span id="player-hp-text"></span></div>
+        <div class="statuses" id="player-status"></div>
+      </div>
+      <div id="battle-log"></div>
+    </div>
+
+    <div id="battle-bottom">
+      <div class="battle-side">
+        <div id="energy-orb"><b id="energy-val">3</b><small>/3</small></div>
+        <div class="pilecount">덱 <b id="pile-draw">0</b></div>
+        <div class="pilecount">버림 <b id="pile-discard">0</b></div>
+        <button id="btn-potions" class="ghost small">🧪 포션</button>
+      </div>
+      <div id="hand"></div>
+      <div class="battle-side">
+        <button id="btn-end-turn" class="primary">턴 종료 ⏎</button>
+        <button id="btn-flee" class="ghost small">도망</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 인벤토리 ================= -->
+  <section class="screen" id="screen-inventory">
+    <h2 class="screen-title">🎒 인벤토리</h2>
+    <div class="inv-layout">
+      <div class="panel equip-panel">
+        <h3>장비</h3>
+        <div id="equip-slots"></div>
+        <div id="equip-totals" class="totals"></div>
+      </div>
+
+      <div class="panel grid-panel">
+        <div class="grid-head">
+          <h3>보관함</h3>
+          <div class="grid-tools">
+            <button id="btn-sort-inv" class="ghost small">정렬</button>
+            <span class="muted small" id="inv-space"></span>
+          </div>
+        </div>
+        <div id="inv-grid"></div>
+        <p class="muted small">좌클릭 선택 · 드래그로 이동 · 더블클릭으로 장착/사용</p>
+      </div>
+
+      <div class="panel detail-panel">
+        <div id="item-detail"><p class="muted">아이템을 선택하세요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 덱 보관함 ================= -->
+  <section class="screen" id="screen-deck">
+    <h2 class="screen-title">🃏 덱 보관함</h2>
+    <div class="deck-layout">
+      <div class="panel">
+        <div class="grid-head">
+          <h3>현재 덱 <span id="deck-count" class="muted"></span></h3>
+          <select id="deck-select"></select>
+        </div>
+        <div id="deck-cards" class="cardwrap"></div>
+      </div>
+      <div class="panel">
+        <div class="grid-head">
+          <h3>보유 카드 <span id="pool-count" class="muted"></span></h3>
+          <input id="card-filter" placeholder="카드 검색…">
+        </div>
+        <div id="pool-cards" class="cardwrap"></div>
+      </div>
+    </div>
+    <p class="muted small">카드를 클릭하여 덱에 넣거나 뺍니다. 덱은 최소 10장이 필요합니다.</p>
+  </section>
+
+  <!-- ================= 상점 ================= -->
+  <section class="screen" id="screen-shop">
+    <div class="fish-top">
+      <button class="ghost" data-nav="map">← 지도로</button>
+      <h2>🏪 잡화 상점</h2>
+      <div class="muted">🪙 <b id="shop-gold">0</b></div>
+    </div>
+    <div class="shop-layout">
+      <div class="panel">
+        <h3>판매 목록 <button id="btn-reroll-shop" class="ghost small">🔄 새로고침 (50G)</button></h3>
+        <div id="shop-stock" class="shoplist"></div>
+      </div>
+      <div class="panel">
+        <h3>내 아이템 팔기</h3>
+        <div id="shop-sell" class="shoplist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 카드 상점 ================= -->
+  <section class="screen" id="screen-cardshop">
+    <div class="fish-top">
+      <button class="ghost" data-nav="map">← 지도로</button>
+      <h2>🃏 카드 상점</h2>
+      <div class="muted">🪙 <b id="cardshop-gold">0</b></div>
+    </div>
+    <div class="shop-layout">
+      <div class="panel">
+        <h3>카드 <button id="btn-reroll-cardshop" class="ghost small">🔄 새로고침 (80G)</button></h3>
+        <div id="cardshop-stock" class="cardwrap"></div>
+      </div>
+      <div class="panel">
+        <h3>제작 · 강화</h3>
+        <div id="cardshop-craft"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 도감 ================= -->
+  <section class="screen" id="screen-codex">
+    <h2 class="screen-title">📖 몬스터 도감</h2>
+    <div id="codex-list" class="codexwrap"></div>
+  </section>
+
+</div>
+
+<!-- 모달 / 토스트 -->
+<div id="modal-backdrop" class="hidden"><div id="modal"></div></div>
+<div id="toasts"></div>
+<div id="tooltip" class="hidden"></div>
+
+<script src="src/data.js"></script>
+<script src="src/core.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/map.js"></script>
+<script src="src/fishing.js"></script>
+<script src="src/battle.js"></script>
+<script src="src/inventory.js"></script>
+<script src="src/shops.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
