@@ -208,15 +208,17 @@
 
     fight.fishPos = 50; fight.fishTarget = 50; fight.retarget = 0;
     fight.zonePos = 50; fight.zoneVel = 0;
-    fight.zoneW = U.clamp(15 + t.control * 0.45, 13, 36);
-    fight.fishSpeed = 26 + diff * 9;
+    fight.zoneW = U.clamp(18 + t.control * 0.5, 16, 40);
+    fight.fishSpeed = 22 + diff * 7;
     fight.progress = 0;
     fight.tension = 0;
     fight.tensionCap = 100 + t.tensionMax;
-    fight.tensionRate = 17 + diff * 2.6;
-    fight.progRate = 11 + t.fishPower * 0.5;
+    // 낮은 난이도에서는 계속 감기만 해도 잡히고, 높은 난이도에서는
+    // 장력이 먼저 차므로 손을 놓아 빼주는 리듬이 필요해진다.
+    fight.tensionRate = 13 + diff * 2.3;
+    fight.progRate = 19 + t.fishPower * 0.55;
     // 제한 시간: 손을 놓고 방치하면 물고기가 도망친다
-    fight.timeMax = U.clamp(18 + t.control * 0.12, 18, 30);
+    fight.timeMax = U.clamp(22 + t.control * 0.18, 22, 32);
     fight.timeLeft = fight.timeMax;
 
     phase = 'fight';
@@ -237,9 +239,9 @@
     fight.fishPos = U.clamp(fight.fishPos + dir * fight.fishSpeed * dt, 0, 100);
 
     // 플레이어 구역 (누르면 오른쪽, 놓으면 왼쪽으로 중력)
-    const accel = holding ? 165 : -135;
-    fight.zoneVel = U.clamp(fight.zoneVel + accel * dt, -78, 78);
-    fight.zoneVel *= (1 - 1.6 * dt);
+    const accel = holding ? 205 : -175;
+    fight.zoneVel = U.clamp(fight.zoneVel + accel * dt, -66, 66);
+    fight.zoneVel *= (1 - 2.0 * dt);
     fight.zonePos += fight.zoneVel * dt;
     const half = fight.zoneW / 2;
     if (fight.zonePos < half) { fight.zonePos = half; fight.zoneVel = 0; }
@@ -251,8 +253,8 @@
       fight.progress += fight.progRate * dt;
       fight.tension += fight.tensionRate * dt;
     } else {
-      fight.progress -= 7 * dt;
-      fight.tension -= 30 * dt;
+      fight.progress -= 5 * dt;
+      fight.tension -= 32 * dt;
     }
     fight.progress = U.clamp(fight.progress, 0, 100);
     fight.tension = Math.max(0, fight.tension);
