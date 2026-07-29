@@ -201,20 +201,38 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #screen-battle{padding:0}
 #battle-stage{
   position:relative;flex:1;min-height:0;
-  background:radial-gradient(700px 400px at 50% 10%, #1c2f3d, #08121a);
-  display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:20px 40px;gap:20px;
+  background:
+    radial-gradient(60% 50% at 50% 100%, rgba(78,201,212,.10), transparent 70%),
+    radial-gradient(900px 480px at 50% 8%, #1e3344, #08121a 75%);
+  display:grid;grid-template-columns:1fr 1fr;align-items:end;padding:20px 40px 54px;gap:20px;
 }
-.combatant{display:flex;flex-direction:column;align-items:center;gap:6px}
+/* 발밑 물가 — 경계선 없이 부드럽게 깔아 캐릭터가 떠 보이지 않게 */
+#battle-stage::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:130px;
+  background:linear-gradient(transparent,rgba(10,34,48,.7));
+  pointer-events:none;
+}
+.combatant{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  position:relative;z-index:1;
+}
 #battle-enemy{order:2}
 #battle-player{order:1}
 .combatant .portrait{
-  font-size:64px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7));
+  font-size:104px;line-height:1.05;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.75));
   transition:transform .12s;
+}
+/* 발밑 그림자 */
+.combatant .portrait::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  margin-top:4px;width:88px;height:14px;border-radius:50%;
+  background:radial-gradient(rgba(0,0,0,.55),transparent 70%);
 }
 .combatant.hit .portrait{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-.combatant .cname{font-weight:700}
-.hpbar{position:relative;width:200px;height:18px;background:#160d0d;border:1px solid #4a2626;border-radius:9px;overflow:hidden}
+.combatant .cname{font-weight:700;font-size:15px;text-shadow:0 2px 5px #000}
+.hpbar{position:relative;width:230px;height:20px;background:#160d0d;border:1px solid #4a2626;border-radius:9px;overflow:hidden}
 .hpbar i{display:block;height:100%;background:linear-gradient(#e05555,#8e2222);transition:width .25s}
 .hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;text-shadow:0 1px 2px #000}
 .statuses{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:22px}
@@ -224,8 +242,9 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .status-chip.weak{background:#3d3a1c;border-color:#c8b45e;color:#f0e6b0}
 .status-chip.str{background:#3d2a1c;border-color:#e08a3d;color:#ffd9b0}
 .intent{
-  min-height:24px;font-size:13px;background:rgba(0,0,0,.45);
-  border:1px solid var(--line);border-radius:14px;padding:3px 12px;
+  min-height:26px;font-size:14px;background:rgba(4,8,12,.62);
+  border:1px solid var(--line2);border-radius:15px;padding:4px 14px;
+  box-shadow:0 2px 10px rgba(0,0,0,.45);
 }
 #battle-log{
   position:absolute;left:12px;bottom:10px;width:250px;max-height:150px;overflow:hidden;

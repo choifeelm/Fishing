@@ -328,7 +328,7 @@
     // 시작 장비
     const starters = [
       makeItem('rod_bamboo'), makeItem('reel_wood'),
-      makeItem('lure_feather'), makeItem('bait_worm', { stacks: 1 }),
+      makeItem('lure_feather'), makeItem('bait_worm', { stacks: 20 }),
       makeItem('out_vest'), makeItem('knife_small')
     ];
     st.equipped.rod = starters[0];
@@ -342,7 +342,7 @@
     // 시작 인벤토리
     Inv.add(st.inventory, makeItem('pot_hp_s', { stacks: 3 }));
     Inv.add(st.inventory, makeItem('lure_jig'));
-    Inv.add(st.inventory, makeItem('bait_worm', { stacks: 5 }));
+    Inv.add(st.inventory, makeItem('bait_worm', { stacks: 15 }));
 
     // 시작 덱 (10장)
     const starterDeck = ['c_hook','c_hook','c_hook','c_hook','c_gaff',
