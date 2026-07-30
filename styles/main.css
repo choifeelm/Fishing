@@ -41,7 +41,14 @@ h2,h3{margin:0 0 8px}
 .small{font-size:12px}
 .center{text-align:center}
 
-#app{display:flex;flex-direction:column;height:100vh}
+/* 모바일 브라우저에서 100vh 는 주소창을 포함한 높이라 화면 아래가 잘린다.
+   dvh 를 쓰고, 그마저 없는 환경을 위해 JS 가 --app-h 를 실측해 넣는다. */
+#app{
+  display:flex;flex-direction:column;
+  height:100vh;
+  height:100dvh;
+  height:var(--app-h,100dvh);
+}
 
 /* ===== HUD ===== */
 #hud{
@@ -436,7 +443,16 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 ::-webkit-scrollbar-thumb:hover{background:#3a4760}
 
 /* ===== 터치 조작 ===== */
-body{-webkit-tap-highlight-color:transparent}
+/* 릴링은 '길게 누르기' 조작이다. iOS 에서 길게 누르면 텍스트 선택·미리보기
+   팝업이 떠서 누름이 끊기므로 선택과 콜아웃을 막는다. */
+body{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+/* 입력창은 예외 (카드 검색) */
+input,select,textarea{-webkit-user-select:auto;user-select:auto}
 /* 누르고-끌기가 필요한 요소만 스크롤을 막는다 (손패는 옆으로 밀 수 있어야 함) */
 #fish-scene,.fight-track,.inv-item{touch-action:none}
 .cardwrap,.shoplist,.screen,#codex-list{-webkit-overflow-scrolling:touch}

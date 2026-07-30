@@ -5,7 +5,53 @@
   'use strict';
   const C = FG.core, U = FG.U, ui = FG.ui, $ = ui.$;
 
+  /* 모바일 주소창 때문에 100vh 가 실제 보이는 높이보다 커서 화면 아래가
+     잘리는 문제를 막는다. visualViewport 가 있으면 그 값을, 없으면
+     innerHeight 를 써서 --app-h 를 실측해 넣는다. */
+  function syncViewportHeight() {
+    const vv = window.visualViewport;
+    const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+
+  function watchViewportHeight() {
+    syncViewportHeight();
+    window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('orientationchange', () => {
+      syncViewportHeight();
+      // 회전 직후에는 값이 늦게 확정되므로 한 번 더
+      setTimeout(syncViewportHeight, 250);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+  }
+
+  /* 다른 페이지에 끼워 넣는 등 viewport 메타가 없는 환경에서는 모바일이
+     980px 레이아웃으로 축소 렌더링된다. 없으면 직접 넣어 준다. */
+  function ensureViewportMeta() {
+    if (document.querySelector('meta[name="viewport"]')) return;
+    const m = document.createElement('meta');
+    m.name = 'viewport';
+    m.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+    document.head.appendChild(m);
+    // 메타를 뒤늦게 넣으면 이전(넓은) 레이아웃의 스크롤 위치가 남아
+    // 화면이 위로 밀린 채로 보인다. 원점으로 되돌린다.
+    scrollToTop();
+    setTimeout(scrollToTop, 60);
+  }
+
+  function scrollToTop() {
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }
+
   function boot() {
+    ensureViewportMeta();
+    watchViewportHeight();
+
     // 상태 로드
     const loaded = C.load();
     FG.state = loaded || C.newGame();
