@@ -150,13 +150,48 @@
     if (it.type === 'corpse') return corpseName(it);
     return itemName(it);
   }
+  /* ---------- 도트 스프라이트 ----------
+     styles/sprites.css 는 tools/build-sprites.js 가 생성한다.
+     스프라이트 id 는 아이템/몬스터/카드/낚시터 id 와 그대로 일치하므로
+     별도 매핑 표가 필요 없다. 시트에 없는 id 는 이모지로 대체한다.
+  ------------------------------------------------------------------ */
+  const SPRITE_IDS = (function () {
+    // sprites.css 에 정의된 .s-<id> 목록을 런타임에 수집해 둔다.
+    const set = Object.create(null);
+    try {
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try { rules = sheet.cssRules; } catch (e) { continue; }   // 크로스 오리진
+        if (!rules) continue;
+        for (const r of rules) {
+          if (!r.selectorText) continue;
+          const m = /^\.s-([A-Za-z0-9_]+)$/.exec(r.selectorText.trim());
+          if (m) set[m[1]] = true;
+        }
+      }
+    } catch (e) { /* 스프라이트 없이도 동작해야 한다 */ }
+    return set;
+  })();
+
+  function hasSprite(id) { return !!(id && SPRITE_IDS[id]); }
+
+  // 스프라이트 마크업. 없으면 fallback(이모지) 을 그대로 돌려준다.
+  function spr(id, fallback) {
+    if (!hasSprite(id)) return fallback == null ? '' : fallback;
+    return '<i class="spr s-' + id + '"></i>';
+  }
+
   function displayIcon(it) {
     if (it.type === 'corpse') {
       const m = D.MONSTER_BY_ID[it.monsterId];
-      return m ? m.icon : '❓';
+      return spr(it.monsterId, m ? m.icon : '❓');
+    }
+    if (it.type === 'card' && it.cardDef) {
+      const cd = D.CARDS[it.cardDef];
+      return spr(it.cardDef, cd ? cd.art : '❓');
     }
     const def = itemDef(it);
-    return def ? def.icon : '❓';
+    return spr(it.def, def ? def.icon : '❓');
   }
   function corpseValue(it) {
     const m = D.MONSTER_BY_ID[it.monsterId];
@@ -477,7 +512,7 @@
   FG.core = {
     rollRarity, makeItem, makeCorpse, makeCard,
     itemName, itemDef, itemStats, itemValue, corpseName, corpseValue, valueOf,
-    displayName, displayIcon,
+    displayName, displayIcon, spr, hasSprite,
     cardEffects, cardDesc, cardName,
     Inv, INV_COLS, INV_ROWS,
     newGame, totalStats, recomputeHp, addXp, xpForLevel,

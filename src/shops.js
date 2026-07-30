@@ -203,7 +203,7 @@
       const row = el('div', 'craft-row');
       const costTxt = Object.keys(r.cost).map(k =>
         k === 'gold' ? '🪙 ' + U.fmt(r.cost.gold)
-          : D.ITEMS[k].icon + ' ' + D.ITEMS[k].name + ' ×' + r.cost[k] + ' (보유 ' + C.countMaterial(st, k) + ')'
+          : C.spr(k, D.ITEMS[k].icon) + ' ' + D.ITEMS[k].name + ' ×' + r.cost[k] + ' (보유 ' + C.countMaterial(st, k) + ')'
       ).join(' · ');
       row.innerHTML = '<div class="c-body"><div><b>' + r.name + '</b></div>' +
         '<div class="muted small">' + r.desc + '</div>' +
@@ -357,7 +357,7 @@
     D.MONSTERS.forEach(m => {
       const rec = st.codex[m.id];
       const n = el('div', 'codex-card' + (rec ? '' : ' unknown'));
-      n.innerHTML = '<div class="cx-icon">' + (rec ? m.icon : '❔') + '</div>' +
+      n.innerHTML = '<div class="cx-icon">' + (rec ? C.spr(m.id, m.icon) : '❔') + '</div>' +
         '<div class="cx-name">' + (rec ? m.name : '???') + '</div>' +
         '<div class="cx-count">T' + m.tier + (rec ? ' · ' + rec.count + '마리' : ' · 미발견') + '</div>' +
         (rec ? '<div class="cx-count r-' + rec.bestRarity + '">최고 ' + D.RARITY[rec.bestRarity].name + '</div>' : '');

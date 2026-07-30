@@ -442,6 +442,32 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 ::-webkit-scrollbar-thumb{background:#2c3646;border-radius:5px}
 ::-webkit-scrollbar-thumb:hover{background:#3a4760}
 
+/* =====================================================
+   도트 스프라이트 크기 (.spr 은 --spr-size 로 크기가 결정된다)
+   시트와 좌표는 styles/sprites.css (자동 생성) 에 있다.
+   ===================================================== */
+.combatant .portrait .spr{--spr-size:104px}
+.card .c-art .spr        {--spr-size:34px}
+.codex-card .cx-icon .spr{--spr-size:40px}
+.map-node .pin .spr      {--spr-size:32px}
+.shop-row .s-icon .spr   {--spr-size:28px}
+.loot-row .l-icon .spr   {--spr-size:26px}
+.eslot .es-icon .spr     {--spr-size:30px}
+.gear-chip .g-icon .spr  {--spr-size:20px}
+#item-detail h3 .spr     {--spr-size:26px}
+#fish-spot-name .spr     {--spr-size:26px}
+#modal h2 .spr           {--spr-size:44px}
+.craft-row .spr          {--spr-size:18px}
+#tooltip .spr            {--spr-size:20px}
+
+/* 아이콘을 감싼 칸은 글자 크기 대신 스프라이트가 자리를 잡는다 */
+.combatant .portrait:has(.spr){font-size:0;line-height:0}
+.card .c-art:has(.spr){line-height:0}
+.eslot .es-icon:has(.spr),
+.codex-card .cx-icon:has(.spr),
+.map-node .pin:has(.spr){line-height:0}
+.inv-item .i-icon:has(.spr){font-size:0;line-height:0}
+
 /* ===== 터치 조작 ===== */
 /* 릴링은 '길게 누르기' 조작이다. iOS 에서 길게 누르면 텍스트 선택·미리보기
    팝업이 떠서 누름이 끊기므로 선택과 콜아웃을 막는다. */
@@ -511,6 +537,12 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   #battle-stage{padding:10px 10px 22px;gap:6px}
   #battle-stage::after{height:90px}
   .combatant .portrait{font-size:74px}
+  .combatant .portrait .spr{--spr-size:76px}
+  .card .c-art .spr{--spr-size:28px}
+  .map-node .pin .spr{--spr-size:26px}
+  .codex-card .cx-icon .spr{--spr-size:32px}
+  .eslot .es-icon .spr{--spr-size:24px}
+  #modal h2 .spr{--spr-size:36px}
   .combatant .portrait::after{width:52px;height:9px}
   .combatant .cname{font-size:12px}
   .hpbar{width:min(150px,42vw);height:17px}

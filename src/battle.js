@@ -38,7 +38,7 @@
     B.draw = U.shuffle(C.deckCards(st).slice());
 
     ui.show('battle');
-    $('#enemy-icon').textContent = mon.icon;
+    $('#enemy-icon').innerHTML = C.spr(mon.id, mon.icon);
     $('#enemy-name').innerHTML = '<span class="r-' + rarity + '">' + mon.name + '</span> ' +
       '<small class="muted">(' + R.name + ' · T' + mon.tier + ')</small>';
 
@@ -313,7 +313,7 @@
     });
 
     let html = '<h2 style="color:#6ee7a0">승리!</h2>';
-    html += '<p class="center">' + mon.icon + ' <span class="r-' + B.rarity + '">' + mon.name + '</span> 을(를) 잡았다.</p>';
+    html += '<p class="center">' + C.spr(mon.id, mon.icon) + ' <span class="r-' + B.rarity + '">' + mon.name + '</span> 을(를) 잡았다.</p>';
     html += '<div class="loot-list">';
     html += '<div class="loot-row"><span class="l-icon">🪙</span><div style="flex:1">골드 <b style="color:#ffd75e">+' + U.fmt(gold) + '</b></div></div>';
     html += '<div class="loot-row"><span class="l-icon">✨</span><div style="flex:1">경험치 <b>+' + xp + '</b></div></div>';

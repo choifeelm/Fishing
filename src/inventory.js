@@ -43,7 +43,10 @@
       n.style.borderColor = (D.RARITY[it.rarity] || D.RARITY.common).color;
       n.dataset.uid = it.uid;
 
-      let inner = '<div class="i-icon">' + C.displayIcon(it) + '</div>';
+      // 칸을 많이 차지하는 아이템은 스프라이트도 크게 (짧은 변에 맞춤)
+      const sprSize = U.clamp(Math.min(it.w, it.h) * CELL * 0.78, 18, 66);
+      let inner = '<div class="i-icon" style="--spr-size:' + Math.round(sprSize) + 'px">' +
+        C.displayIcon(it) + '</div>';
       if (it.stacks > 1) inner += '<div class="i-stack">' + it.stacks + '</div>';
       n.innerHTML = inner;
 
@@ -63,7 +66,7 @@
       const n = el('div', 'eslot' + (it ? ' filled b-' + it.rarity : ''));
       if (it) n.style.borderColor = (D.RARITY[it.rarity] || D.RARITY.common).color;
       n.innerHTML = '<div class="es-label">' + S.name + '</div>' +
-        '<div class="es-icon">' + (it ? C.displayIcon(it) : S.icon) + '</div>' +
+        '<div class="es-icon">' + (it ? C.displayIcon(it) : C.spr('slot_' + S.id, S.icon)) + '</div>' +
         '<div class="es-name ' + (it ? 'r-' + it.rarity : 'muted') + '">' +
         (it ? C.itemName(it) + (it.type === 'bait' ? ' ×' + it.stacks : '') : '비어 있음') + '</div>';
       if (it) {
@@ -73,7 +76,7 @@
         n.onclick = () => {
           const cands = st.inventory.filter(x => x.type === S.id);
           if (!cands.length) { ui.toast(S.name + ' 아이템이 없습니다.', 'bad'); return; }
-          ui.chooser(S.icon + ' ' + S.name + ' 장착', cands.map(x => ({
+          ui.chooser(C.spr('slot_' + S.id, S.icon) + ' ' + S.name + ' 장착', cands.map(x => ({
             value: x.uid,
             html: '<span class="l-icon">' + C.displayIcon(x) + '</span><div style="flex:1">' +
               '<div class="r-' + x.rarity + '">' + C.itemName(x) + '</div>' +
@@ -137,7 +140,7 @@
     const def = C.itemDef(it);
     if (!def) { box.innerHTML = '<p class="muted">알 수 없는 아이템</p>'; return; }
 
-    box.appendChild(el('h3', 'r-' + it.rarity, def.icon + ' ' + C.itemName(it)));
+    box.appendChild(el('h3', 'r-' + it.rarity, C.spr(it.def, def.icon) + ' ' + C.itemName(it)));
     const typeName = (D.SLOTS.find(s => s.id === def.type) || {}).name ||
       (def.type === 'consumable' ? '소비 아이템' : '재료');
     box.appendChild(el('div', 'd-sub', R.name + ' · ' + typeName + ' · ' + def.w + '×' + def.h +

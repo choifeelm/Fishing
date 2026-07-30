@@ -27,7 +27,7 @@
   /* ================= 화면 진입/이탈 ================= */
   ui.onEnter.fishing = function () {
     const s = spot();
-    $('#fish-spot-name').textContent = s.icon + ' ' + s.name;
+    $('#fish-spot-name').innerHTML = C.spr(s.id, s.icon) + ' ' + s.name;
     $('#fish-spot-info').innerHTML =
       '등급대 <span class="tierdots">' + dots(s.tiers[0], s.tiers[1]) + '</span>';
     reset();
@@ -68,7 +68,7 @@
       const chip = el('div', 'gear-chip');
       const name = it ? C.itemName(it) : '없음';
       const stackTxt = (it && it.type === 'bait') ? ' ×' + it.stacks : '';
-      chip.innerHTML = '<span class="g-icon">' + (it ? C.displayIcon(it) : S.icon) + '</span>' +
+      chip.innerHTML = '<span class="g-icon">' + (it ? C.displayIcon(it) : C.spr('slot_' + slot, S.icon)) + '</span>' +
         '<span class="' + (it ? 'r-' + it.rarity : 'muted') + '">' + name + stackTxt + '</span>';
       if (it) ui.bindTooltip(chip, () => ui.itemTooltip(it));
       strip.appendChild(chip);
@@ -369,7 +369,7 @@
       reset();   // 낚시 UI를 먼저 정리해 두어야 전투에서 돌아와도 잠기지 않는다
       const R = D.RARITY[res.rarity];
       ui.modal(
-        '<h2>' + res.monster.icon + ' ' + res.monster.name + '</h2>' +
+        '<h2>' + C.spr(res.monster.id, res.monster.icon) + ' ' + res.monster.name + '</h2>' +
         '<p class="center"><span class="r-' + res.rarity + '">' + R.name + '</span> · 티어 ' + res.monster.tier + '</p>' +
         '<p class="center muted">몬스터가 낚였습니다! 전투를 시작합니다.</p>',
         [{ label: '⚔️ 전투 시작', fn: () => FG.battle.start(res.monster, res.rarity) }],
@@ -398,7 +398,7 @@
     let html = '<h2>🎣 낚아 올렸다!</h2><div class="loot-list">';
     lootRows.forEach(it => {
       const isCard = it.type === 'card';
-      const icon = isCard ? D.CARDS[it.cardDef].art : C.displayIcon(it);
+      const icon = isCard ? C.spr(it.cardDef, D.CARDS[it.cardDef].art) : C.displayIcon(it);
       const name = isCard ? D.CARDS[it.cardDef].name : C.displayName(it);
       html += '<div class="loot-row"><span class="l-icon">' + icon + '</span>' +
         '<div style="flex:1"><span class="r-' + it.rarity + '">' + name + '</span>' +

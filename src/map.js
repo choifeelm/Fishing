@@ -24,7 +24,7 @@
       n.style.left = s.x + '%';
       n.style.top = s.y + '%';
       n.innerHTML =
-        '<div class="pin">' + (unlocked ? s.icon : '🔒') + '</div>' +
+        '<div class="pin">' + (unlocked ? C.spr(s.id, s.icon) : C.spr('ui_lock', '🔒')) + '</div>' +
         '<div class="label">' + s.name + '</div>' +
         '<div class="sub">' + (unlocked ? 'Lv.' + s.lvl + '+' : '🔒 Lv.' + s.lvl) + '</div>';
       n.onclick = () => { selected = s.id; render(); showSpot(s); };
@@ -37,7 +37,7 @@
       n.style.left = p.x + '%';
       n.style.top = p.y + '%';
       n.innerHTML =
-        '<div class="pin">' + p.icon + '</div>' +
+        '<div class="pin">' + C.spr(p.id, p.icon) + '</div>' +
         '<div class="label">' + p.name + '</div>' +
         '<div class="sub">시설</div>';
       n.onclick = () => { selected = p.id; render(); showPlace(p); };
@@ -61,7 +61,7 @@
     const unlocked = isUnlocked(s.id);
     box.innerHTML = '';
 
-    box.appendChild(el('h3', null, s.icon + ' ' + s.name));
+    box.appendChild(el('h3', null, C.spr(s.id, s.icon) + ' ' + s.name));
     box.appendChild(el('div', 'muted small', s.desc));
     box.appendChild(el('div', 'small', '몬스터 등급대 <span class="tierdots">' + tierDots(s.tiers[0], s.tiers[1]) + '</span>'));
 
@@ -95,7 +95,7 @@
   function showPlace(p) {
     const box = $('#map-detail');
     box.innerHTML = '';
-    box.appendChild(el('h3', null, p.icon + ' ' + p.name));
+    box.appendChild(el('h3', null, C.spr(p.id, p.icon) + ' ' + p.name));
     box.appendChild(el('div', 'muted small', p.desc));
     const actions = el('div', 'd-actions');
     const b = el('button', 'primary', '들어가기');

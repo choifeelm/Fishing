@@ -128,6 +128,55 @@ npx http-server .     # 또는: python3 -m http.server 8000
 
 ---
 
+## 그래픽 — CSS 스프라이트 도트 아트
+
+아이콘은 전부 **16×16 도트 스프라이트**입니다. 이미지 파일을 따로 두지 않고,
+빌드할 때 PNG 시트를 구워 **base64로 CSS에 인라인**하므로 외부 요청이 0건입니다.
+
+```
+art/shapes.js        16×16 원화 56개 (문자 격자)
+art/sprites.js       팔레트 + 스프라이트 인스턴스 109개
+tools/png.js         의존성 없는 PNG 인코더 (zlib 만 사용)
+tools/build-sprites.js  시트를 굽고 styles/sprites.css 생성
+styles/sprites.css   자동 생성 — 직접 고치지 마세요
+```
+
+원화는 이런 문자 격자입니다. `1`~`4`는 팔레트 명암, `5`/`6`은 강조색,
+`k`는 외곽선, `w`는 하이라이트, `e`는 눈, `.`은 투명입니다.
+
+```js
+g('mat_tooth', [
+  '.....kkkkkk.....',
+  '....kwww44k.....',
+  '....k44444k.....',
+  ...
+]);
+```
+
+**팔레트 스왑**으로 형태 하나를 여러 아이템에 재사용합니다. 낚싯대 5종은
+`rod` 형태 하나에 대나무·강철·뼈·용골·심연 팔레트를 입힌 것입니다.
+
+```js
+rod_bamboo: ['rod', 'bamboo'],
+rod_steel:  ['rod', 'steel'],
+```
+
+### 도트를 고치거나 추가하려면
+
+1. `art/shapes.js`에 형태를 추가하거나 수정 (16행 × 16열이 아니면 빌드가 실패합니다)
+2. `art/sprites.js`에 `id: [형태, 팔레트]` 한 줄 추가 — **id는 아이템/몬스터/카드 id와 같게** 두면 매핑 표가 필요 없습니다
+3. `node tools/build-sprites.js --preview /tmp/sheet.png` — `--preview`는 4배 확대 시트를 뽑아 눈으로 확인용
+4. `node build.js`로 단일 파일 재생성
+
+시트에 없는 id는 자동으로 기존 이모지로 대체되므로, 일부만 도트로 바꿔도 깨지지 않습니다.
+
+크기는 CSS 변수 `--spr-size`로 정합니다. 조상 요소에서 지정하면 그대로 물려받습니다.
+
+```css
+.combatant .portrait .spr{--spr-size:104px}   /* 전투 초상화 */
+.card .c-art .spr        {--spr-size:34px}    /* 카드 그림 */
+```
+
 ## 코드 구조
 
 ```
@@ -143,9 +192,22 @@ src/
   inventory.js      그리드 드래그앤드롭 · 장비 · 분해
   shops.js          상점 · 카드 상점 · 덱 · 도감
   main.js           부트스트랩
+art/
+  shapes.js         16x16 도트 원화
+  sprites.js        팔레트 + 스프라이트 인스턴스
+tools/
+  png.js            PNG 인코더
+  build-sprites.js  스프라이트 시트 → styles/sprites.css
 build.js            CSS/JS 를 인라인해 dist/abyss-angler.html 생성
 dist/
   abyss-angler.html 단일 파일 배포본 (모바일 · 오프라인용)
+```
+
+빌드는 두 단계입니다.
+
+```bash
+node tools/build-sprites.js   # 도트를 고쳤을 때만
+node build.js                 # 단일 파일 생성
 ```
 
 전역 네임스페이스 `window.FG` 하나만 사용하고 빌드 도구가 없으므로,

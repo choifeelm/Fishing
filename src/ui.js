@@ -153,7 +153,7 @@
     n.innerHTML =
       '<div class="c-cost">' + def.cost + '</div>' +
       '<div class="c-name">' + C.cardName(c) + '</div>' +
-      '<div class="c-art">' + def.art + '</div>' +
+      '<div class="c-art">' + C.spr(c.def, def.art) + '</div>' +
       '<div class="c-type">' + typeName + ' · ' + D.RARITY[def.rarity].name + '</div>' +
       '<div class="c-desc">' + C.cardDesc(c) + '</div>';
     if (opts.price != null) n.appendChild(el('div', 'c-price', '🪙 ' + U.fmt(opts.price)));
