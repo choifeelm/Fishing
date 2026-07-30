@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0e14">
 <title>심연의 낚시꾼 — Abyss Angler</title>
 <link rel="stylesheet" href="styles/main.css">
 </head>
@@ -13,7 +16,7 @@
   <!-- ================= 상단 HUD ================= -->
   <header id="hud">
     <div class="hud-left">
-      <span class="brand">🎣 심연의 낚시꾼</span>
+      <span class="brand">🎣<span> 심연의 낚시꾼</span></span>
     </div>
     <div class="hud-stats">
       <span class="stat" title="레벨 / 경험치">
@@ -26,10 +29,10 @@
       <span class="stat" title="도감 수집 수">📖 <b id="hud-collection">0</b></span>
     </div>
     <nav class="hud-nav">
-      <button data-nav="map">🗺️ 지도</button>
-      <button data-nav="inventory">🎒 인벤토리</button>
-      <button data-nav="deck">🃏 덱 보관함</button>
-      <button data-nav="codex">📖 도감</button>
+      <button data-nav="map">🗺️<span class="nav-label"> 지도</span></button>
+      <button data-nav="inventory">🎒<span class="nav-label"> 인벤토리</span></button>
+      <button data-nav="deck">🃏<span class="nav-label"> 덱 보관함</span></button>
+      <button data-nav="codex">📖<span class="nav-label"> 도감</span></button>
       <button id="btn-save" title="저장">💾</button>
     </nav>
   </header>
@@ -84,7 +87,7 @@
           <label>시간</label>
           <div class="bar timer"><i id="fight-timer"></i></div>
         </div>
-        <small class="muted">마우스를 <b>누르고 있으면</b> 릴을 감습니다. 초록 구역에 물고기를 유지하세요.</small>
+        <small class="muted">화면을 <b>누르고 있으면</b> 릴을 감습니다. 초록 구역에 물고기를 유지하세요.</small>
       </div>
     </div>
 
@@ -153,7 +156,7 @@
           </div>
         </div>
         <div id="inv-grid"></div>
-        <p class="muted small">좌클릭 선택 · 드래그로 이동 · 더블클릭으로 장착/사용</p>
+        <p class="muted small">탭하여 선택 · 끌어서 이동 · 상세 패널에서 장착/사용/분해</p>
       </div>
 
       <div class="panel detail-panel">

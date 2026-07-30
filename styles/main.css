@@ -435,8 +435,133 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 ::-webkit-scrollbar-thumb{background:#2c3646;border-radius:5px}
 ::-webkit-scrollbar-thumb:hover{background:#3a4760}
 
+/* ===== 터치 조작 ===== */
+body{-webkit-tap-highlight-color:transparent}
+/* 누르고-끌기가 필요한 요소만 스크롤을 막는다 (손패는 옆으로 밀 수 있어야 함) */
+#fish-scene,.fight-track,.inv-item{touch-action:none}
+.cardwrap,.shoplist,.screen,#codex-list{-webkit-overflow-scrolling:touch}
+
+/* ===== 태블릿 ===== */
 @media (max-width:1100px){
-  .inv-layout{grid-template-columns:1fr;}
+  .inv-layout{grid-template-columns:1fr}
   .deck-layout,.shop-layout{grid-template-columns:1fr}
-  .hud-stats{display:none}
+  .hud-stats .xpbar{display:none}
+}
+
+/* ===== 모바일 (세로) ===== */
+@media (max-width:820px){
+  :root{--cell:30px}
+  body{font-size:13px}
+
+  /* HUD 압축 */
+  #hud{gap:8px;padding:6px 8px;flex-wrap:wrap}
+  .brand{font-size:13px}
+  .brand span,.hud-stats .xpbar,#hud-xp-text{display:none}
+  .hud-stats{gap:9px;order:3;width:100%;justify-content:space-around}
+  .hud-nav{gap:4px;margin-left:auto}
+  .hud-nav button{padding:6px 8px;font-size:16px;line-height:1}
+  .hud-nav button .nav-label{display:none}
+
+  .screen{padding:8px}
+  .screen-title{font-size:17px;margin-bottom:6px}
+  .panel{padding:9px}
+
+  /* 지도 */
+  #map-canvas{min-height:56vh}
+  .map-node{width:76px}
+  .map-node .pin{width:40px;height:40px;font-size:19px;border-width:2px}
+  .map-node .label{font-size:10.5px;line-height:1.15}
+  .map-node .sub{font-size:9px}
+  #map-detail{min-height:0}
+
+  /* 낚시터 */
+  .fish-top{gap:8px;flex-wrap:wrap}
+  .fish-top h2{font-size:16px}
+  #fish-scene{min-height:44vh}
+  #fish-message{font-size:14px;top:8px;padding:0 10px}
+  #cast-meter{width:88%;bottom:14px}
+  #fight-ui{width:96%;padding:9px;bottom:8px}
+  .fight-track{height:52px}       /* 손가락 조작 여유 */
+  #fight-fish{font-size:26px}
+  .bar-row label{width:30px;font-size:11px}
+  .fish-bottom{flex-direction:column;align-items:stretch;gap:8px}
+  .gear-strip{gap:5px;justify-content:center}
+  .gear-chip{font-size:11px;padding:3px 8px}
+  .fish-actions{justify-content:space-between;gap:6px}
+  button.primary.big{font-size:15px;padding:13px 18px;flex:1}
+
+  /* 전투 */
+  /* 하단 정렬을 유지해야 적(의도 배지가 있어 열이 더 높음)과 바닥선이 맞는다 */
+  #battle-stage{padding:10px 10px 22px;gap:6px}
+  #battle-stage::after{height:90px}
+  .combatant .portrait{font-size:74px}
+  .combatant .portrait::after{width:52px;height:9px}
+  .combatant .cname{font-size:12px}
+  .hpbar{width:min(150px,42vw);height:17px}
+  .hpbar span{font-size:10px}
+  .intent{font-size:12px;padding:3px 9px}
+  .status-chip{font-size:10px;padding:1px 6px}
+  #battle-log{display:none}
+  #battle-bottom{flex-wrap:wrap;padding:8px;gap:8px;align-items:center}
+  #energy-orb{width:46px;height:46px}
+  #energy-orb b{font-size:18px}
+  .battle-side{flex-direction:row;gap:8px;align-items:center}
+  /* flex-basis 를 100% 로 못박아야 자기 줄을 차지한다 (flex:1 이면 짜부라짐) */
+  #hand{
+    order:-1;flex:0 0 100%;width:100%;min-height:0;
+    overflow-x:auto;overflow-y:hidden;
+    justify-content:flex-start;padding:20px 4px 4px;
+  }
+  #hand .card{margin:0 3px}
+  #hand .card:hover{transform:none}
+  #hand .card.selected{transform:translateY(-8px)}
+  .card{width:104px;min-height:146px;padding:6px}
+  .card .c-name{font-size:11px}
+  .card .c-art{font-size:24px}
+  .card .c-desc{font-size:10px}
+  .card .c-type{font-size:9px}
+  .card .c-cost{width:23px;height:23px;font-size:12px}
+
+  /* 인벤토리 */
+  #inv-grid{max-width:100%}
+  .inv-item .i-icon{font-size:17px}
+  .inv-item .i-stack{font-size:9px}
+  #equip-slots{grid-template-columns:repeat(4,1fr)}
+  .eslot{height:62px}
+  .eslot .es-icon{font-size:21px}
+  .eslot .es-name{font-size:9px}
+  .totals{grid-template-columns:1fr 1fr;display:grid;gap:2px 10px}
+
+  /* 카드 목록 / 상점 */
+  .cardwrap{max-height:none;gap:7px}
+  .cardwrap .card{width:96px;min-height:134px}
+  .shop-row{padding:6px 8px;gap:7px}
+  .shop-row .s-name{font-size:12px}
+  .shop-row .s-meta{font-size:10px}
+  .codexwrap{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+  .codex-card .cx-icon{font-size:27px}
+
+  /* 모달 / 툴팁 */
+  #modal{padding:14px;border-radius:12px;max-height:90vh}
+  #modal h2{font-size:18px}
+  .modal-actions{flex-wrap:wrap}
+  .modal-actions button{flex:1;min-width:120px}
+  #tooltip{display:none}          /* 터치에서는 상세 패널을 사용 */
+  #toasts{right:8px;bottom:8px;left:8px}
+  .toast{min-width:0;font-size:12px}
+}
+
+/* 아주 좁은 화면 */
+@media (max-width:390px){
+  :root{--cell:27px}
+  .map-node{width:66px}
+  .card{width:96px;min-height:138px}
+}
+
+/* 가로 모드에서 세로 공간이 부족할 때 */
+@media (max-height:520px) and (orientation:landscape){
+  #fish-scene{min-height:200px}
+  .combatant .portrait{font-size:48px}
+  #hand{padding-top:16px}
+  .card{min-height:126px}
 }

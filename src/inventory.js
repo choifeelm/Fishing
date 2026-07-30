@@ -48,7 +48,7 @@
       n.innerHTML = inner;
 
       ui.bindTooltip(n, () => ui.itemTooltip(it));
-      n.addEventListener('mousedown', ev => beginDrag(ev, it, n));
+      n.addEventListener('pointerdown', ev => beginDrag(ev, it, n));
       n.addEventListener('dblclick', () => quickAction(it));
       g.appendChild(n);
     });
@@ -341,7 +341,7 @@
 
   /* ================= 드래그 & 드롭 ================= */
   function beginDrag(ev, it, node) {
-    if (ev.button !== 0) return;
+    if (ev.button != null && ev.button > 0) return;   // 우클릭 제외 (터치는 0)
     ev.preventDefault();
     selectedUid = it.uid;
     renderDetail();
@@ -364,14 +364,16 @@
     node.classList.add('dragging');
     ui.hideTooltip();
 
-    window.addEventListener('mousemove', onDragMove);
-    window.addEventListener('mouseup', onDragEnd);
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
   }
 
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
   function onDragMove(ev) {
     if (!drag) return;
+    ev.preventDefault();          // 터치 중 화면 스크롤 방지
     const gr = drag.gridRect;
     // 아이템 좌상단이 놓일 셀
     const localX = ev.clientX - drag.offX - gr.left;
@@ -395,8 +397,9 @@
 
   function onDragEnd() {
     if (!drag) return;
-    window.removeEventListener('mousemove', onDragMove);
-    window.removeEventListener('mouseup', onDragEnd);
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', onDragEnd);
+    window.removeEventListener('pointercancel', onDragEnd);
 
     if (drag.ok && drag.tx != null) {
       drag.it.x = drag.tx;

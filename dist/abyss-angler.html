@@ -1,0 +1,3929 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0e14">
+<title>심연의 낚시꾼 — Abyss Angler</title>
+<style>
+/* ===== 심연의 낚시꾼 — Abyss Angler ===== */
+:root{
+  --bg:#0b0e14;
+  --bg2:#131822;
+  --panel:#171d29;
+  --panel2:#1e2635;
+  --line:#2b3547;
+  --line2:#3a4760;
+  --text:#d8dee9;
+  --muted:#7b8798;
+  --gold:#ffd75e;
+  --accent:#4ec9d4;
+  --accent2:#2b7f89;
+  --danger:#e05555;
+  --hp:#c0392b;
+  --block:#5a8fd6;
+
+  --r-common:#c8c8c8;
+  --r-magic:#6f9fff;
+  --r-rare:#ffd75e;
+  --r-epic:#c46bff;
+  --r-legend:#ff8a3d;
+  --r-mythic:#7bffcf;
+
+  --cell:44px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:radial-gradient(1200px 700px at 50% -10%, #16202e 0%, var(--bg) 60%);
+  color:var(--text);
+  font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+  font-size:14px;
+  overflow:hidden;
+}
+button{font-family:inherit;font-size:13px;cursor:pointer}
+h2,h3{margin:0 0 8px}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.center{text-align:center}
+
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* ===== HUD ===== */
+#hud{
+  display:flex;align-items:center;gap:16px;
+  padding:8px 14px;
+  background:linear-gradient(#1b2331,#121825);
+  border-bottom:1px solid var(--line);
+  flex:0 0 auto;z-index:20;
+}
+.brand{font-weight:700;letter-spacing:.5px;color:var(--accent)}
+.hud-stats{display:flex;gap:14px;align-items:center;flex:1}
+.stat{display:flex;align-items:center;gap:6px;font-size:13px}
+.stat.gold b{color:var(--gold)}
+.xpbar{display:inline-block;width:90px;height:7px;background:#0d1119;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.hud-nav{display:flex;gap:6px}
+.hud-nav button{
+  background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  padding:6px 10px;border-radius:6px;
+}
+.hud-nav button:hover{background:#28324a;border-color:var(--line2)}
+.hud-nav button.active{background:var(--accent2);border-color:var(--accent);color:#fff}
+
+/* ===== 화면 ===== */
+.screen{display:none;flex:1;min-height:0;overflow:auto;padding:16px}
+.screen.active{display:flex;flex-direction:column}
+.screen-title{flex:0 0 auto}
+
+.panel{
+  background:linear-gradient(var(--panel),var(--bg2));
+  border:1px solid var(--line);border-radius:10px;padding:12px;
+}
+button.primary{background:linear-gradient(#2f8b96,#1d6069);border:1px solid var(--accent);color:#fff;padding:8px 14px;border-radius:7px}
+button.primary:hover{filter:brightness(1.15)}
+button.primary:disabled{opacity:.45;cursor:not-allowed;filter:none}
+button.primary.big{font-size:16px;padding:12px 26px}
+button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:6px}
+button.ghost:hover{background:#28324a}
+button.ghost.small{padding:3px 8px;font-size:12px}
+button.danger{background:#5d2020;border:1px solid var(--danger);color:#ffd9d9;padding:6px 12px;border-radius:6px}
+input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);padding:5px 8px;border-radius:5px;font-family:inherit}
+
+/* ===== 지도 ===== */
+#map-canvas{
+  position:relative;flex:1;min-height:340px;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:
+    radial-gradient(500px 300px at 20% 30%, #1d3a4a 0%, transparent 70%),
+    radial-gradient(400px 260px at 75% 65%, #17303f 0%, transparent 70%),
+    linear-gradient(#0e1b26,#08131c);
+}
+#map-canvas::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 28px),
+             repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 1px,transparent 1px 28px);
+  pointer-events:none;
+}
+#map-nodes{position:absolute;inset:0}
+.map-node{
+  position:absolute;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  cursor:pointer;text-align:center;width:112px;
+}
+.map-node .pin{
+  width:52px;height:52px;border-radius:50%;
+  display:grid;place-items:center;font-size:24px;
+  background:radial-gradient(#243347,#131b26);
+  border:2px solid var(--line2);
+  box-shadow:0 0 0 4px rgba(0,0,0,.35);
+  transition:transform .15s, border-color .15s, box-shadow .15s;
+}
+.map-node:hover .pin{transform:scale(1.1);border-color:var(--accent)}
+.map-node.selected .pin{border-color:var(--accent);box-shadow:0 0 18px rgba(78,201,212,.55)}
+.map-node.locked .pin{filter:grayscale(1) brightness(.6)}
+.map-node .label{font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.map-node .sub{font-size:10px;color:var(--muted)}
+#map-detail{margin-top:12px;flex:0 0 auto;min-height:96px}
+#map-detail h3{margin-bottom:4px}
+.tierdots{letter-spacing:2px;color:var(--gold)}
+
+/* ===== 낚시터 ===== */
+.fish-top{display:flex;align-items:center;gap:14px;flex:0 0 auto;margin-bottom:10px}
+.fish-top h2{margin:0}
+#fish-scene{
+  position:relative;flex:1;min-height:300px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);
+}
+#fish-sky{position:absolute;inset:0 0 45% 0;background:linear-gradient(#1a2a3c,#2b4257 70%,#37576e)}
+#fish-water{
+  position:absolute;inset:55% 0 0 0;
+  background:linear-gradient(#1b4a5e,#0a2230 70%,#061520);
+  overflow:hidden;
+}
+#fish-water::before{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px);
+  animation:waves 6s linear infinite;
+}
+@keyframes waves{to{transform:translateY(22px)}}
+#fish-bobber{
+  position:absolute;left:50%;top:-14px;font-size:20px;transform:translateX(-50%);
+  transition:left .4s ease-out, top .4s;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+}
+#fish-bobber.bite{animation:bite .28s infinite}
+@keyframes bite{50%{top:6px;transform:translateX(-50%) rotate(12deg)}}
+#fish-message{
+  position:absolute;left:0;right:0;top:14px;text-align:center;
+  font-size:16px;font-weight:600;text-shadow:0 2px 6px #000;pointer-events:none;
+}
+#cast-meter{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:320px;text-align:center}
+.cast-track{height:16px;background:#0a1119;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.cast-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3d7f5a,var(--gold),var(--danger))}
+
+#fight-ui{
+  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+  width:min(560px,92%);background:rgba(8,13,20,.86);
+  border:1px solid var(--line2);border-radius:10px;padding:12px;
+}
+.fight-track{
+  position:relative;height:40px;background:#0a1119;border:1px solid var(--line2);
+  border-radius:8px;margin-bottom:10px;overflow:hidden;cursor:pointer;
+}
+#fight-zone{
+  position:absolute;top:0;bottom:0;width:22%;left:0;
+  background:linear-gradient(rgba(90,220,150,.35),rgba(40,150,100,.3));
+  border-left:2px solid #6ee7a0;border-right:2px solid #6ee7a0;
+}
+#fight-fish{
+  position:absolute;top:50%;left:0;transform:translate(-50%,-50%);
+  font-size:22px;z-index:2;filter:drop-shadow(0 0 6px rgba(0,0,0,.8));
+}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bar-row label{width:36px;font-size:12px;color:var(--muted)}
+.bar{flex:1;height:12px;background:#0a1119;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .06s linear}
+.bar.progress i{background:linear-gradient(90deg,#2f8b96,#6ee7a0)}
+.bar.tension i{background:linear-gradient(90deg,#3d7f5a,var(--gold) 55%,var(--danger))}
+.bar.timer i{background:linear-gradient(90deg,#8e6bb8,#c9a0ff)}
+.bar.timer.low i{background:linear-gradient(90deg,#c0392b,#ff8a3d)}
+
+.fish-bottom{display:flex;align-items:center;gap:16px;margin-top:10px;flex:0 0 auto}
+.gear-strip{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.gear-chip{
+  display:flex;align-items:center;gap:6px;font-size:12px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;
+}
+.gear-chip .g-icon{font-size:15px}
+.fish-actions{display:flex;align-items:center;gap:10px}
+.freshness{
+  display:flex;align-items:center;gap:6px;font-size:12px;
+  background:#1c2b2c;border:1px solid var(--accent2);border-radius:20px;padding:5px 12px;
+}
+.freshness b{color:var(--accent);font-size:15px}
+
+/* ===== 전투 ===== */
+#screen-battle{padding:0}
+#battle-stage{
+  position:relative;flex:1;min-height:0;
+  background:
+    radial-gradient(60% 50% at 50% 100%, rgba(78,201,212,.10), transparent 70%),
+    radial-gradient(900px 480px at 50% 8%, #1e3344, #08121a 75%);
+  display:grid;grid-template-columns:1fr 1fr;align-items:end;padding:20px 40px 54px;gap:20px;
+}
+/* 발밑 물가 — 경계선 없이 부드럽게 깔아 캐릭터가 떠 보이지 않게 */
+#battle-stage::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:130px;
+  background:linear-gradient(transparent,rgba(10,34,48,.7));
+  pointer-events:none;
+}
+.combatant{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  position:relative;z-index:1;
+}
+#battle-enemy{order:2}
+#battle-player{order:1}
+.combatant .portrait{
+  font-size:104px;line-height:1.05;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.75));
+  transition:transform .12s;
+}
+/* 발밑 그림자 */
+.combatant .portrait::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);
+  margin-top:4px;width:88px;height:14px;border-radius:50%;
+  background:radial-gradient(rgba(0,0,0,.55),transparent 70%);
+}
+.combatant.hit .portrait{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.combatant .cname{font-weight:700;font-size:15px;text-shadow:0 2px 5px #000}
+.hpbar{position:relative;width:230px;height:20px;background:#160d0d;border:1px solid #4a2626;border-radius:9px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:linear-gradient(#e05555,#8e2222);transition:width .25s}
+.hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;text-shadow:0 1px 2px #000}
+.statuses{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;min-height:22px}
+.status-chip{font-size:11px;background:#242f42;border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.status-chip.blk{background:#1d3350;border-color:var(--block);color:#bcd8ff}
+.status-chip.vuln{background:#4a1d2c;border-color:#e0558a;color:#ffc9dc}
+.status-chip.weak{background:#3d3a1c;border-color:#c8b45e;color:#f0e6b0}
+.status-chip.str{background:#3d2a1c;border-color:#e08a3d;color:#ffd9b0}
+.intent{
+  min-height:26px;font-size:14px;background:rgba(4,8,12,.62);
+  border:1px solid var(--line2);border-radius:15px;padding:4px 14px;
+  box-shadow:0 2px 10px rgba(0,0,0,.45);
+}
+#battle-log{
+  position:absolute;left:12px;bottom:10px;width:250px;max-height:150px;overflow:hidden;
+  font-size:11px;color:var(--muted);display:flex;flex-direction:column-reverse;gap:2px;
+  pointer-events:none;
+}
+#battle-bottom{
+  flex:0 0 auto;display:flex;align-items:flex-end;gap:16px;padding:12px 20px;
+  background:linear-gradient(#121924,#0b1017);border-top:1px solid var(--line);
+}
+.battle-side{display:flex;flex-direction:column;gap:6px;align-items:center}
+#energy-orb{
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#4ec9d4,#123f47 70%);
+  border:2px solid var(--accent);
+}
+#energy-orb b{font-size:22px;line-height:1}
+#energy-orb small{font-size:10px;opacity:.8}
+.pilecount{font-size:11px;color:var(--muted)}
+#hand{
+  flex:1;display:flex;justify-content:center;align-items:flex-end;
+  min-height:186px;
+}
+
+/* ===== 카드 ===== */
+.card{
+  position:relative;width:132px;min-height:180px;flex:0 0 auto;
+  background:linear-gradient(#222c3d,#141b26);
+  border:2px solid var(--line2);border-radius:10px;padding:8px;
+  display:flex;flex-direction:column;gap:5px;cursor:pointer;
+  transition:transform .15s, box-shadow .15s, margin .15s;
+  user-select:none;
+}
+#hand .card{margin:0 -8px}
+#hand .card:hover{transform:translateY(-22px) scale(1.06);z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.card.unplayable{opacity:.5;filter:grayscale(.6)}
+.card.selected{transform:translateY(-26px) scale(1.08);box-shadow:0 0 0 2px var(--accent),0 12px 28px #000;z-index:6}
+.card .c-cost{
+  position:absolute;top:-9px;left:-9px;width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#4ec9d4,#123f47);
+  border:2px solid var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700;
+}
+.card .c-name{font-size:12.5px;font-weight:700;text-align:center;line-height:1.25;margin-top:6px}
+.card .c-art{font-size:30px;text-align:center;margin:2px 0}
+.card .c-type{font-size:10px;text-align:center;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0}
+.card .c-desc{font-size:11px;line-height:1.35;text-align:center;flex:1}
+.card .c-desc b{color:var(--gold)}
+.card.t-attack{border-color:#8e4a3d}
+.card.t-skill{border-color:#3d6a8e}
+.card.t-power{border-color:#7a4a8e}
+.card.up .c-name{color:var(--accent)}
+.cardwrap{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;overflow:auto;max-height:min(52vh,460px);padding:6px}
+.cardwrap .card{width:118px;min-height:160px}
+.cardwrap .card:hover{transform:translateY(-6px)}
+.card .c-price{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:11px;color:var(--gold);background:rgba(0,0,0,.5);border-radius:0 0 8px 8px}
+.card .c-badge{position:absolute;top:-8px;right:-6px;font-size:10px;background:#333f56;border:1px solid var(--line2);border-radius:10px;padding:1px 6px}
+
+/* ===== 인벤토리 ===== */
+.inv-layout{display:grid;grid-template-columns:236px 1fr 300px;gap:12px;flex:1;min-height:0}
+.inv-layout .panel{overflow:auto}
+#equip-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eslot{
+  position:relative;height:74px;border:1px dashed var(--line2);border-radius:8px;
+  background:#0e131c;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:border-color .15s;
+}
+.eslot:hover{border-color:var(--accent)}
+.eslot .es-label{font-size:10px;color:var(--muted);position:absolute;top:3px;left:5px}
+.eslot .es-icon{font-size:26px}
+.eslot .es-name{font-size:10px;text-align:center;padding:0 4px;line-height:1.2;max-height:24px;overflow:hidden}
+.eslot.filled{border-style:solid}
+.totals{margin-top:10px;font-size:12px;display:grid;gap:3px}
+.totals .trow{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:2px 0}
+.totals .trow b{color:var(--accent)}
+
+.grid-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.grid-tools{display:flex;gap:8px;align-items:center}
+#inv-grid{
+  position:relative;
+  background:
+    repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px var(--cell)),
+    repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--cell)),
+    #0d121a;
+  border:1px solid var(--line2);border-radius:6px;
+  margin-bottom:6px;
+}
+.inv-item{
+  position:absolute;border:1px solid var(--line2);border-radius:5px;
+  background:linear-gradient(rgba(40,50,68,.92),rgba(22,28,40,.92));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:grab;overflow:hidden;
+}
+.inv-item:hover{filter:brightness(1.25);z-index:3}
+.inv-item.selected{box-shadow:0 0 0 2px var(--accent) inset;z-index:4}
+.inv-item.dragging{opacity:.55;z-index:50;cursor:grabbing;pointer-events:none}
+.inv-item .i-icon{font-size:22px;line-height:1}
+.inv-item .i-stack{position:absolute;bottom:1px;right:3px;font-size:10px;font-weight:700;text-shadow:0 1px 2px #000}
+.inv-item .i-eq{position:absolute;top:1px;left:3px;font-size:9px;color:var(--accent)}
+.ghost-cell{position:absolute;border-radius:5px;pointer-events:none;z-index:40}
+.ghost-cell.ok{background:rgba(90,220,150,.22);border:1px solid #6ee7a0}
+.ghost-cell.bad{background:rgba(224,85,85,.22);border:1px solid var(--danger)}
+
+#item-detail h3{font-size:15px;margin-bottom:2px}
+.d-sub{font-size:11px;color:var(--muted);margin-bottom:8px}
+.d-stats{font-size:12px;display:grid;gap:2px;margin:8px 0}
+.d-stats .srow{display:flex;justify-content:space-between}
+.d-stats .srow b{color:#9fe6ef}
+.d-affix{color:var(--r-magic);font-size:12px}
+.d-flavor{font-size:11px;color:var(--muted);font-style:italic;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.d-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* 등급 색상 */
+.r-common{color:var(--r-common)} .r-magic{color:var(--r-magic)} .r-rare{color:var(--r-rare)}
+.r-epic{color:var(--r-epic)} .r-legend{color:var(--r-legend)} .r-mythic{color:var(--r-mythic)}
+.b-common{border-color:#5a5a5a} .b-magic{border-color:#3f5f9f} .b-rare{border-color:#9f8535}
+.b-epic{border-color:#7a3f9f} .b-legend{border-color:#9f5525} .b-mythic{border-color:#3f9f7f}
+
+/* ===== 덱 / 상점 ===== */
+.deck-layout,.shop-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.deck-layout .panel,.shop-layout .panel{display:flex;flex-direction:column;min-height:0}
+.shoplist{display:grid;gap:6px;overflow:auto;padding-right:4px}
+.shop-row{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;
+}
+.shop-row .s-icon{font-size:22px;width:28px;text-align:center}
+.shop-row .s-body{flex:1;min-width:0}
+.shop-row .s-name{font-size:13px;font-weight:600}
+.shop-row .s-meta{font-size:11px;color:var(--muted)}
+.shop-row .s-price{color:var(--gold);font-weight:700;white-space:nowrap}
+#cardshop-craft{display:grid;gap:8px;overflow:auto}
+.craft-row{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;gap:10px;align-items:center}
+.craft-row .c-body{flex:1}
+.craft-row .c-cost{font-size:11px;color:var(--muted)}
+
+/* ===== 도감 ===== */
+.codexwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto}
+.codex-card{
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:10px;text-align:center;
+}
+.codex-card.unknown{filter:grayscale(1) brightness(.45)}
+.codex-card .cx-icon{font-size:34px}
+.codex-card .cx-name{font-size:12px;font-weight:600;margin:4px 0 2px}
+.codex-card .cx-count{font-size:11px;color:var(--muted)}
+
+/* ===== 모달 / 토스트 / 툴팁 ===== */
+#modal-backdrop{
+  position:fixed;inset:0;background:rgba(4,7,11,.78);
+  display:grid;place-items:center;z-index:100;padding:20px;
+}
+#modal{
+  background:linear-gradient(var(--panel),var(--bg2));
+  border:1px solid var(--line2);border-radius:14px;padding:20px;
+  max-width:640px;width:100%;max-height:86vh;overflow:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.7);
+}
+#modal h2{text-align:center}
+.modal-actions{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.loot-list{display:grid;gap:6px;margin:12px 0}
+.loot-row{display:flex;align-items:center;gap:10px;background:#0f141d;border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+.loot-row .l-icon{font-size:20px}
+
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:7px;z-index:200}
+.toast{
+  background:rgba(20,27,38,.96);border:1px solid var(--line2);border-left:3px solid var(--accent);
+  border-radius:7px;padding:9px 14px;font-size:13px;min-width:190px;
+  animation:tin .22s ease-out;box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.toast.bad{border-left-color:var(--danger)}
+.toast.good{border-left-color:#6ee7a0}
+.toast.gold{border-left-color:var(--gold)}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+
+#tooltip{
+  position:fixed;z-index:300;pointer-events:none;max-width:280px;
+  background:rgba(10,14,20,.97);border:1px solid var(--line2);border-radius:8px;
+  padding:9px 11px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.6);
+}
+#tooltip h4{margin:0 0 3px;font-size:13px}
+#tooltip .tt-stats{display:grid;gap:2px;margin-top:5px}
+#tooltip .tt-row{display:flex;justify-content:space-between;gap:12px}
+#tooltip .tt-row b{color:#9fe6ef}
+
+/* 스크롤바 */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0b0f16}
+::-webkit-scrollbar-thumb{background:#2c3646;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#3a4760}
+
+/* ===== 터치 조작 ===== */
+body{-webkit-tap-highlight-color:transparent}
+/* 누르고-끌기가 필요한 요소만 스크롤을 막는다 (손패는 옆으로 밀 수 있어야 함) */
+#fish-scene,.fight-track,.inv-item{touch-action:none}
+.cardwrap,.shoplist,.screen,#codex-list{-webkit-overflow-scrolling:touch}
+
+/* ===== 태블릿 ===== */
+@media (max-width:1100px){
+  .inv-layout{grid-template-columns:1fr}
+  .deck-layout,.shop-layout{grid-template-columns:1fr}
+  .hud-stats .xpbar{display:none}
+}
+
+/* ===== 모바일 (세로) ===== */
+@media (max-width:820px){
+  :root{--cell:30px}
+  body{font-size:13px}
+
+  /* HUD 압축 */
+  #hud{gap:8px;padding:6px 8px;flex-wrap:wrap}
+  .brand{font-size:13px}
+  .brand span,.hud-stats .xpbar,#hud-xp-text{display:none}
+  .hud-stats{gap:9px;order:3;width:100%;justify-content:space-around}
+  .hud-nav{gap:4px;margin-left:auto}
+  .hud-nav button{padding:6px 8px;font-size:16px;line-height:1}
+  .hud-nav button .nav-label{display:none}
+
+  .screen{padding:8px}
+  .screen-title{font-size:17px;margin-bottom:6px}
+  .panel{padding:9px}
+
+  /* 지도 */
+  #map-canvas{min-height:56vh}
+  .map-node{width:76px}
+  .map-node .pin{width:40px;height:40px;font-size:19px;border-width:2px}
+  .map-node .label{font-size:10.5px;line-height:1.15}
+  .map-node .sub{font-size:9px}
+  #map-detail{min-height:0}
+
+  /* 낚시터 */
+  .fish-top{gap:8px;flex-wrap:wrap}
+  .fish-top h2{font-size:16px}
+  #fish-scene{min-height:44vh}
+  #fish-message{font-size:14px;top:8px;padding:0 10px}
+  #cast-meter{width:88%;bottom:14px}
+  #fight-ui{width:96%;padding:9px;bottom:8px}
+  .fight-track{height:52px}       /* 손가락 조작 여유 */
+  #fight-fish{font-size:26px}
+  .bar-row label{width:30px;font-size:11px}
+  .fish-bottom{flex-direction:column;align-items:stretch;gap:8px}
+  .gear-strip{gap:5px;justify-content:center}
+  .gear-chip{font-size:11px;padding:3px 8px}
+  .fish-actions{justify-content:space-between;gap:6px}
+  button.primary.big{font-size:15px;padding:13px 18px;flex:1}
+
+  /* 전투 */
+  /* 하단 정렬을 유지해야 적(의도 배지가 있어 열이 더 높음)과 바닥선이 맞는다 */
+  #battle-stage{padding:10px 10px 22px;gap:6px}
+  #battle-stage::after{height:90px}
+  .combatant .portrait{font-size:74px}
+  .combatant .portrait::after{width:52px;height:9px}
+  .combatant .cname{font-size:12px}
+  .hpbar{width:min(150px,42vw);height:17px}
+  .hpbar span{font-size:10px}
+  .intent{font-size:12px;padding:3px 9px}
+  .status-chip{font-size:10px;padding:1px 6px}
+  #battle-log{display:none}
+  #battle-bottom{flex-wrap:wrap;padding:8px;gap:8px;align-items:center}
+  #energy-orb{width:46px;height:46px}
+  #energy-orb b{font-size:18px}
+  .battle-side{flex-direction:row;gap:8px;align-items:center}
+  /* flex-basis 를 100% 로 못박아야 자기 줄을 차지한다 (flex:1 이면 짜부라짐) */
+  #hand{
+    order:-1;flex:0 0 100%;width:100%;min-height:0;
+    overflow-x:auto;overflow-y:hidden;
+    justify-content:flex-start;padding:20px 4px 4px;
+  }
+  #hand .card{margin:0 3px}
+  #hand .card:hover{transform:none}
+  #hand .card.selected{transform:translateY(-8px)}
+  .card{width:104px;min-height:146px;padding:6px}
+  .card .c-name{font-size:11px}
+  .card .c-art{font-size:24px}
+  .card .c-desc{font-size:10px}
+  .card .c-type{font-size:9px}
+  .card .c-cost{width:23px;height:23px;font-size:12px}
+
+  /* 인벤토리 */
+  #inv-grid{max-width:100%}
+  .inv-item .i-icon{font-size:17px}
+  .inv-item .i-stack{font-size:9px}
+  #equip-slots{grid-template-columns:repeat(4,1fr)}
+  .eslot{height:62px}
+  .eslot .es-icon{font-size:21px}
+  .eslot .es-name{font-size:9px}
+  .totals{grid-template-columns:1fr 1fr;display:grid;gap:2px 10px}
+
+  /* 카드 목록 / 상점 */
+  .cardwrap{max-height:none;gap:7px}
+  .cardwrap .card{width:96px;min-height:134px}
+  .shop-row{padding:6px 8px;gap:7px}
+  .shop-row .s-name{font-size:12px}
+  .shop-row .s-meta{font-size:10px}
+  .codexwrap{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+  .codex-card .cx-icon{font-size:27px}
+
+  /* 모달 / 툴팁 */
+  #modal{padding:14px;border-radius:12px;max-height:90vh}
+  #modal h2{font-size:18px}
+  .modal-actions{flex-wrap:wrap}
+  .modal-actions button{flex:1;min-width:120px}
+  #tooltip{display:none}          /* 터치에서는 상세 패널을 사용 */
+  #toasts{right:8px;bottom:8px;left:8px}
+  .toast{min-width:0;font-size:12px}
+}
+
+/* 아주 좁은 화면 */
+@media (max-width:390px){
+  :root{--cell:27px}
+  .map-node{width:66px}
+  .card{width:96px;min-height:138px}
+}
+
+/* 가로 모드에서 세로 공간이 부족할 때 */
+@media (max-height:520px) and (orientation:landscape){
+  #fish-scene{min-height:200px}
+  .combatant .portrait{font-size:48px}
+  #hand{padding-top:16px}
+  .card{min-height:126px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= 상단 HUD ================= -->
+  <header id="hud">
+    <div class="hud-left">
+      <span class="brand">🎣<span> 심연의 낚시꾼</span></span>
+    </div>
+    <div class="hud-stats">
+      <span class="stat" title="레벨 / 경험치">
+        <b id="hud-level">Lv.1</b>
+        <span class="xpbar"><i id="hud-xp"></i></span>
+        <small id="hud-xp-text">0/50</small>
+      </span>
+      <span class="stat gold" title="골드">🪙 <b id="hud-gold">0</b></span>
+      <span class="stat" title="체력">❤️ <b id="hud-hp">60/60</b></span>
+      <span class="stat" title="도감 수집 수">📖 <b id="hud-collection">0</b></span>
+    </div>
+    <nav class="hud-nav">
+      <button data-nav="map">🗺️<span class="nav-label"> 지도</span></button>
+      <button data-nav="inventory">🎒<span class="nav-label"> 인벤토리</span></button>
+      <button data-nav="deck">🃏<span class="nav-label"> 덱 보관함</span></button>
+      <button data-nav="codex">📖<span class="nav-label"> 도감</span></button>
+      <button id="btn-save" title="저장">💾</button>
+    </nav>
+  </header>
+
+  <!-- ================= 지도 ================= -->
+  <section class="screen" id="screen-map">
+    <h2 class="screen-title">🗺️ 세계 지도</h2>
+    <div id="map-canvas">
+      <div id="map-nodes"></div>
+    </div>
+    <div id="map-detail" class="panel">
+      <p class="muted">지도에서 장소를 선택하세요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 낚시터 ================= -->
+  <section class="screen" id="screen-fishing">
+    <div class="fish-top">
+      <button class="ghost" data-nav="map">← 지도로</button>
+      <h2 id="fish-spot-name">낚시터</h2>
+      <div id="fish-spot-info" class="muted"></div>
+    </div>
+
+    <div id="fish-scene">
+      <div id="fish-sky"></div>
+      <div id="fish-water">
+        <div id="fish-bobber">🔴</div>
+      </div>
+      <div id="fish-message">캐스팅하여 낚시를 시작하세요</div>
+
+      <!-- 캐스팅 파워 -->
+      <div id="cast-meter" class="hidden">
+        <div class="cast-track"><i id="cast-fill"></i></div>
+        <small>클릭하여 캐스팅 거리 결정 (멀수록 고등급)</small>
+      </div>
+
+      <!-- 릴링 미니게임 -->
+      <div id="fight-ui" class="hidden">
+        <div class="fight-track" id="fight-track">
+          <div id="fight-fish">🐟</div>
+          <div id="fight-zone"></div>
+        </div>
+        <div class="bar-row">
+          <label>진행</label>
+          <div class="bar progress"><i id="fight-progress"></i></div>
+        </div>
+        <div class="bar-row">
+          <label>장력</label>
+          <div class="bar tension"><i id="fight-tension"></i></div>
+        </div>
+        <div class="bar-row">
+          <label>시간</label>
+          <div class="bar timer"><i id="fight-timer"></i></div>
+        </div>
+        <small class="muted">화면을 <b>누르고 있으면</b> 릴을 감습니다. 초록 구역에 물고기를 유지하세요.</small>
+      </div>
+    </div>
+
+    <div class="fish-bottom">
+      <div id="fish-gear" class="gear-strip"></div>
+      <div class="fish-actions">
+        <div id="lure-freshness" class="freshness" title="루어를 교체할수록 고등급 몬스터가 낚입니다">
+          <span>루어 신선도</span><b id="freshness-val">0</b>
+        </div>
+        <button id="btn-swap-lure" class="ghost">🪝 루어 교체</button>
+        <button id="btn-cast" class="primary big">🎣 캐스팅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 전투 ================= -->
+  <section class="screen" id="screen-battle">
+    <div id="battle-stage">
+      <div id="battle-enemy" class="combatant">
+        <div class="intent" id="enemy-intent"></div>
+        <div class="portrait" id="enemy-icon">🐡</div>
+        <div class="cname" id="enemy-name">몬스터</div>
+        <div class="hpbar"><i id="enemy-hp-fill"></i><span id="enemy-hp-text"></span></div>
+        <div class="statuses" id="enemy-status"></div>
+      </div>
+      <div id="battle-player" class="combatant">
+        <div class="portrait">🧑‍🦱</div>
+        <div class="cname">나</div>
+        <div class="hpbar"><i id="player-hp-fill"></i><span id="player-hp-text"></span></div>
+        <div class="statuses" id="player-status"></div>
+      </div>
+      <div id="battle-log"></div>
+    </div>
+
+    <div id="battle-bottom">
+      <div class="battle-side">
+        <div id="energy-orb"><b id="energy-val">3</b><small>/3</small></div>
+        <div class="pilecount">덱 <b id="pile-draw">0</b></div>
+        <div class="pilecount">버림 <b id="pile-discard">0</b></div>
+        <button id="btn-potions" class="ghost small">🧪 포션</button>
+      </div>
+      <div id="hand"></div>
+      <div class="battle-side">
+        <button id="btn-end-turn" class="primary">턴 종료 ⏎</button>
+        <button id="btn-flee" class="ghost small">도망</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 인벤토리 ================= -->
+  <section class="screen" id="screen-inventory">
+    <h2 class="screen-title">🎒 인벤토리</h2>
+    <div class="inv-layout">
+      <div class="panel equip-panel">
+        <h3>장비</h3>
+        <div id="equip-slots"></div>
+        <div id="equip-totals" class="totals"></div>
+      </div>
+
+      <div class="panel grid-panel">
+        <div class="grid-head">
+          <h3>보관함</h3>
+          <div class="grid-tools">
+            <button id="btn-sort-inv" class="ghost small">정렬</button>
+            <span class="muted small" id="inv-space"></span>
+          </div>
+        </div>
+        <div id="inv-grid"></div>
+        <p class="muted small">탭하여 선택 · 끌어서 이동 · 상세 패널에서 장착/사용/분해</p>
+      </div>
+
+      <div class="panel detail-panel">
+        <div id="item-detail"><p class="muted">아이템을 선택하세요.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 덱 보관함 ================= -->
+  <section class="screen" id="screen-deck">
+    <h2 class="screen-title">🃏 덱 보관함</h2>
+    <div class="deck-layout">
+      <div class="panel">
+        <div class="grid-head">
+          <h3>현재 덱 <span id="deck-count" class="muted"></span></h3>
+          <select id="deck-select"></select>
+        </div>
+        <div id="deck-cards" class="cardwrap"></div>
+      </div>
+      <div class="panel">
+        <div class="grid-head">
+          <h3>보유 카드 <span id="pool-count" class="muted"></span></h3>
+          <input id="card-filter" placeholder="카드 검색…">
+        </div>
+        <div id="pool-cards" class="cardwrap"></div>
+      </div>
+    </div>
+    <p class="muted small">카드를 클릭하여 덱에 넣거나 뺍니다. 덱은 최소 10장이 필요합니다.</p>
+  </section>
+
+  <!-- ================= 상점 ================= -->
+  <section class="screen" id="screen-shop">
+    <div class="fish-top">
+      <button class="ghost" data-nav="map">← 지도로</button>
+      <h2>🏪 잡화 상점</h2>
+      <div class="muted">🪙 <b id="shop-gold">0</b></div>
+    </div>
+    <div class="shop-layout">
+      <div class="panel">
+        <h3>판매 목록 <button id="btn-reroll-shop" class="ghost small">🔄 새로고침 (50G)</button></h3>
+        <div id="shop-stock" class="shoplist"></div>
+      </div>
+      <div class="panel">
+        <h3>내 아이템 팔기</h3>
+        <div id="shop-sell" class="shoplist"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 카드 상점 ================= -->
+  <section class="screen" id="screen-cardshop">
+    <div class="fish-top">
+      <button class="ghost" data-nav="map">← 지도로</button>
+      <h2>🃏 카드 상점</h2>
+      <div class="muted">🪙 <b id="cardshop-gold">0</b></div>
+    </div>
+    <div class="shop-layout">
+      <div class="panel">
+        <h3>카드 <button id="btn-reroll-cardshop" class="ghost small">🔄 새로고침 (80G)</button></h3>
+        <div id="cardshop-stock" class="cardwrap"></div>
+      </div>
+      <div class="panel">
+        <h3>제작 · 강화</h3>
+        <div id="cardshop-craft"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 도감 ================= -->
+  <section class="screen" id="screen-codex">
+    <h2 class="screen-title">📖 몬스터 도감</h2>
+    <div id="codex-list" class="codexwrap"></div>
+  </section>
+
+</div>
+
+<!-- 모달 / 토스트 -->
+<div id="modal-backdrop" class="hidden"><div id="modal"></div></div>
+<div id="toasts"></div>
+<div id="tooltip" class="hidden"></div>
+
+<script>
+/* =========================================================
+   data.js — 게임 정적 데이터 (등급 / 아이템 / 몬스터 / 카드 / 낚시터)
+   ========================================================= */
+window.FG = window.FG || {};
+(function (FG) {
+  'use strict';
+
+  /* ---------- 등급 ---------- */
+  const RARITY = {
+    common: { id: 'common', name: '일반',  color: '#c8c8c8', mult: 1.00, weight: 1000, affixes: 0, priceMult: 1.0 },
+    magic:  { id: 'magic',  name: '마법',  color: '#6f9fff', mult: 1.22, weight: 460,  affixes: 1, priceMult: 1.8 },
+    rare:   { id: 'rare',   name: '희귀',  color: '#ffd75e', mult: 1.50, weight: 190,  affixes: 2, priceMult: 3.2 },
+    epic:   { id: 'epic',   name: '영웅',  color: '#c46bff', mult: 1.90, weight: 72,   affixes: 3, priceMult: 6.0 },
+    legend: { id: 'legend', name: '전설',  color: '#ff8a3d', mult: 2.45, weight: 22,   affixes: 4, priceMult: 12.0 },
+    mythic: { id: 'mythic', name: '신화',  color: '#7bffcf', mult: 3.20, weight: 4,    affixes: 5, priceMult: 26.0 }
+  };
+  const RARITY_ORDER = ['common', 'magic', 'rare', 'epic', 'legend', 'mythic'];
+
+  /* ---------- 스탯 정의 ---------- */
+  const STATS = {
+    fishPower:   { name: '낚시력',      fmt: v => '+' + v,        hint: '릴링 진행 속도 증가' },
+    control:     { name: '조작력',      fmt: v => '+' + v,        hint: '릴링 구역 이동이 정밀해짐' },
+    tensionMax:  { name: '최대 장력',   fmt: v => '+' + v,        hint: '줄이 끊어지기까지 여유' },
+    rarityBonus: { name: '등급 보정',   fmt: v => '+' + v,        hint: '높은 등급이 낚일 확률' },
+    monsterRate: { name: '몬스터 확률', fmt: v => '+' + v + '%',  hint: '몬스터가 낚일 확률' },
+    biteSpeed:   { name: '입질 속도',   fmt: v => '+' + v + '%',  hint: '입질까지 대기 시간 감소' },
+    luck:        { name: '행운',        fmt: v => '+' + v,        hint: '전리품 개수와 품질 증가' },
+    maxHp:       { name: '최대 체력',   fmt: v => '+' + v,        hint: '전투 체력' },
+    atk:         { name: '공격력',      fmt: v => '+' + v,        hint: '공격 카드 피해량 증가' },
+    block:       { name: '방어',        fmt: v => '+' + v,        hint: '전투 시작 시 방어도' },
+    salvage:     { name: '분해 효율',   fmt: v => '+' + v,        hint: '분해 시 재료 수량 증가' }
+  };
+
+  /* ---------- 접사(디아블로식 랜덤 옵션) ---------- */
+  const AFFIXES = [
+    { k: 'luck',        pre: '행운의',   range: [1, 3] },
+    { k: 'maxHp',       pre: '단단한',   range: [3, 12] },
+    { k: 'atk',         pre: '예리한',   range: [1, 3] },
+    { k: 'fishPower',   pre: '강력한',   range: [1, 4] },
+    { k: 'control',     pre: '정밀한',   range: [1, 4] },
+    { k: 'tensionMax',  pre: '질긴',     range: [4, 14] },
+    { k: 'rarityBonus', pre: '심연의',   range: [1, 2] },
+    { k: 'monsterRate', pre: '사냥꾼의', range: [3, 10] },
+    { k: 'biteSpeed',   pre: '유혹적인', range: [4, 14] },
+    { k: 'block',       pre: '수호의',   range: [1, 4] },
+    { k: 'salvage',     pre: '해체자의', range: [1, 3] }
+  ];
+
+  /* ---------- 장비 슬롯 ---------- */
+  const SLOTS = [
+    { id: 'rod',     name: '낚싯대', icon: '🎣' },
+    { id: 'reel',    name: '릴',     icon: '🎡' },
+    { id: 'lure',    name: '루어',   icon: '🪝' },
+    { id: 'bait',    name: '생먹이', icon: '🪱' },
+    { id: 'hat',     name: '모자',   icon: '👒' },
+    { id: 'outfit',  name: '의상',   icon: '🧥' },
+    { id: 'weapon',  name: '무기',   icon: '🔱' },
+    { id: 'knife',   name: '칼',     icon: '🔪' }
+  ];
+
+  /* ---------- 아이템 정의 ----------
+     base: 등급/티어로 스케일되는 기본 스탯
+     w/h : 인벤토리 점유 칸 (디아블로식)
+  ------------------------------------ */
+  const ITEMS = {};
+  function def(o) { ITEMS[o.id] = o; return o; }
+
+  // ===== 낚싯대 =====
+  def({ id:'rod_bamboo',  name:'대나무 낚싯대', type:'rod',  icon:'🎣', w:1,h:3, tier:1, price:60,
+        base:{ fishPower:6,  tensionMax:0 },  flavor:'마을 노인이 쓰던 낡은 대나무 장대.' });
+  def({ id:'rod_steel',   name:'강철 낚싯대',   type:'rod',  icon:'🎣', w:1,h:3, tier:2, price:220,
+        base:{ fishPower:10, tensionMax:6 },  flavor:'무겁지만 큰 놈을 버텨낸다.' });
+  def({ id:'rod_deep',    name:'심해 낚싯대',   type:'rod',  icon:'🎣', w:1,h:4, tier:3, price:700,
+        base:{ fishPower:15, tensionMax:12, rarityBonus:1 }, flavor:'깊은 곳에서 건져 올린 뼈로 만들었다.' });
+  def({ id:'rod_dragon',  name:'용골 낚싯대',   type:'rod',  icon:'🎣', w:1,h:4, tier:4, price:2100,
+        base:{ fishPower:22, tensionMax:20, rarityBonus:2 }, flavor:'해룡의 등뼈. 아직 미약하게 떨린다.' });
+  def({ id:'rod_abyss',   name:'심연의 촉수대', type:'rod',  icon:'🎣', w:1,h:4, tier:5, price:6000,
+        base:{ fishPower:30, tensionMax:28, rarityBonus:3, monsterRate:8 }, flavor:'스스로 움직여 미끼를 던진다.' });
+
+  // ===== 릴 =====
+  def({ id:'reel_wood',   name:'목제 릴',   type:'reel', icon:'🎡', w:2,h:2, tier:1, price:55,
+        base:{ control:6,  tensionMax:4 }, flavor:'삐걱거리지만 제 몫은 한다.' });
+  def({ id:'reel_brass',  name:'황동 릴',   type:'reel', icon:'🎡', w:2,h:2, tier:2, price:200,
+        base:{ control:10, tensionMax:10 }, flavor:'매끄러운 회전.' });
+  def({ id:'reel_precise',name:'정밀 릴',   type:'reel', icon:'🎡', w:2,h:2, tier:3, price:640,
+        base:{ control:15, tensionMax:16, fishPower:3 }, flavor:'톱니 하나까지 계산되어 있다.' });
+  def({ id:'reel_abyss',  name:'심연 릴',   type:'reel', icon:'🎡', w:2,h:2, tier:4, price:1900,
+        base:{ control:21, tensionMax:24, fishPower:6 }, flavor:'감을 때마다 낮은 울음소리가 난다.' });
+
+  // ===== 루어 =====
+  def({ id:'lure_feather',name:'깃털 루어',   type:'lure', icon:'🪶', w:1,h:1, tier:1, price:40,
+        base:{ rarityBonus:1, monsterRate:6 }, flavor:'가벼워 멀리 날아간다.' });
+  def({ id:'lure_jig',    name:'금속 지그',   type:'lure', icon:'🪝', w:1,h:1, tier:2, price:150,
+        base:{ rarityBonus:2, monsterRate:12 }, flavor:'번쩍이며 시선을 끈다.' });
+  def({ id:'lure_glow',   name:'형광 웜',     type:'lure', icon:'🟢', w:1,h:1, tier:3, price:480,
+        base:{ rarityBonus:3, monsterRate:18, luck:2 }, flavor:'어둠 속에서 스스로 빛난다.' });
+  def({ id:'lure_rune',   name:'룬각 루어',   type:'lure', icon:'🔷', w:1,h:2, tier:4, price:1500,
+        base:{ rarityBonus:5, monsterRate:25, luck:4 }, flavor:'새겨진 문자가 물속에서 읽힌다.' });
+  def({ id:'lure_eye',    name:'심연의 눈',   type:'lure', icon:'👁️', w:1,h:1, tier:5, price:4400,
+        base:{ rarityBonus:7, monsterRate:34, luck:6 }, flavor:'그것이 당신을 낚고 있는지도 모른다.' });
+
+  // ===== 생먹이 =====
+  def({ id:'bait_worm',   name:'지렁이',       type:'bait', icon:'🪱', w:1,h:1, tier:1, price:25,
+        base:{ biteSpeed:10 }, flavor:'가장 정직한 미끼.' });
+  def({ id:'bait_shrimp', name:'새우',         type:'bait', icon:'🦐', w:1,h:1, tier:2, price:95,
+        base:{ biteSpeed:20, luck:1 }, flavor:'향이 멀리 퍼진다.' });
+  def({ id:'bait_fry',    name:'은어 치어',    type:'bait', icon:'🐠', w:1,h:1, tier:3, price:320,
+        base:{ biteSpeed:30, monsterRate:8 }, flavor:'큰 놈은 작은 놈을 노린다.' });
+  def({ id:'bait_krill',  name:'발광 크릴',    type:'bait', icon:'✨', w:1,h:1, tier:4, price:1000,
+        base:{ biteSpeed:42, monsterRate:14, luck:3 }, flavor:'한 줌으로 무리를 부른다.' });
+
+  // ===== 모자 =====
+  def({ id:'hat_straw',   name:'밀짚모자',     type:'hat', icon:'👒', w:2,h:2, tier:1, price:50,
+        base:{ luck:2 }, flavor:'햇볕을 막아준다.' });
+  def({ id:'hat_rain',    name:'어부 방수모',  type:'hat', icon:'🧢', w:2,h:2, tier:2, price:190,
+        base:{ luck:4, maxHp:4 }, flavor:'폭풍에도 벗겨지지 않는다.' });
+  def({ id:'hat_captain', name:'선장 모자',    type:'hat', icon:'🎩', w:2,h:2, tier:3, price:600,
+        base:{ luck:7, maxHp:8, biteSpeed:6 }, flavor:'바다는 계급을 존중한다.' });
+  def({ id:'hat_dragon',  name:'해룡 투구',    type:'hat', icon:'⛑️', w:2,h:2, tier:4, price:1800,
+        base:{ luck:11, maxHp:16, rarityBonus:1 }, flavor:'비늘이 아직 차갑다.' });
+
+  // ===== 의상 =====
+  def({ id:'out_vest',    name:'낡은 조끼',    type:'outfit', icon:'🦺', w:2,h:3, tier:1, price:60,
+        base:{ maxHp:8,  block:1 }, flavor:'주머니가 많다.' });
+  def({ id:'out_suit',    name:'방수 슈트',    type:'outfit', icon:'🧥', w:2,h:3, tier:2, price:230,
+        base:{ maxHp:16, block:3 }, flavor:'차가운 물을 막아준다.' });
+  def({ id:'out_scale',   name:'비늘 갑옷',    type:'outfit', icon:'🐊', w:2,h:3, tier:3, price:720,
+        base:{ maxHp:28, block:5, atk:1 }, flavor:'괴물의 비늘을 꿰어 만들었다.' });
+  def({ id:'out_diver',   name:'심해 잠수복',  type:'outfit', icon:'🤿', w:2,h:3, tier:4, price:2200,
+        base:{ maxHp:44, block:8, atk:2 }, flavor:'압력을 견디도록 설계되었다.' });
+
+  // ===== 무기 =====
+  def({ id:'wep_harpoon', name:'작살',         type:'weapon', icon:'🔱', w:1,h:4, tier:1, price:70,
+        base:{ atk:2 }, flavor:'찌르는 것 하나는 확실하다.' });
+  def({ id:'wep_trident', name:'삼지창',       type:'weapon', icon:'🔱', w:2,h:4, tier:2, price:260,
+        base:{ atk:4, block:1 }, flavor:'파도를 가르는 세 갈래.' });
+  def({ id:'wep_wave',    name:'파도검',       type:'weapon', icon:'⚔️', w:1,h:4, tier:3, price:820,
+        base:{ atk:7, block:2 }, flavor:'휘두르면 물결 소리가 난다.' });
+  def({ id:'wep_abyss',   name:'심연의 대검',  type:'weapon', icon:'🗡️', w:2,h:4, tier:4, price:2400,
+        base:{ atk:11, block:3, maxHp:6 }, flavor:'무게가 아니라 깊이가 무섭다.' });
+
+  // ===== 칼 (분해 도구) =====
+  def({ id:'knife_small', name:'손질칼',       type:'knife', icon:'🔪', w:1,h:2, tier:1, price:45,
+        base:{ salvage:2 }, flavor:'비늘을 벗기기 좋다.' });
+  def({ id:'knife_sashimi',name:'회칼',        type:'knife', icon:'🔪', w:1,h:3, tier:2, price:180,
+        base:{ salvage:4, atk:1 }, flavor:'단 한 번에 결을 가른다.' });
+  def({ id:'knife_cleaver',name:'해체용 클리버',type:'knife', icon:'🪓', w:2,h:2, tier:3, price:560,
+        base:{ salvage:7, atk:2 }, flavor:'뼈째 내려친다.' });
+  def({ id:'knife_rune',  name:'룬각 단도',    type:'knife', icon:'🗡️', w:1,h:2, tier:4, price:1700,
+        base:{ salvage:11, atk:3, luck:2 }, flavor:'정수를 상하게 하지 않고 꺼낸다.' });
+
+  // ===== 소비 아이템 (포션) =====
+  function potion(o) { o.type = 'consumable'; o.w = o.w||1; o.h = o.h||1; o.stack = 9; return def(o); }
+  potion({ id:'pot_hp_s',  name:'소형 회복 포션', icon:'🧪', tier:1, price:35,
+           use:{ k:'heal', v:12 }, inBattle:true, flavor:'약초 맛이 난다.' });
+  potion({ id:'pot_hp_m',  name:'중형 회복 포션', icon:'⚗️', tier:2, price:90,
+           use:{ k:'heal', v:28 }, inBattle:true, flavor:'따뜻하게 퍼진다.' });
+  potion({ id:'pot_hp_l',  name:'대형 회복 포션', icon:'🫙', tier:3, price:210,
+           use:{ k:'heal', v:60 }, inBattle:true, flavor:'상처가 눈에 보이게 닫힌다.' });
+  potion({ id:'pot_str',   name:'힘의 물약',      icon:'🍶', tier:2, price:150,
+           use:{ k:'strength', v:3 }, inBattle:true, flavor:'팔이 저릿하다.' });
+  potion({ id:'pot_block', name:'방어 물약',      icon:'🛡️', tier:2, price:130,
+           use:{ k:'block', v:14 }, inBattle:true, flavor:'피부가 굳는다.' });
+  potion({ id:'pot_draw',  name:'집중 물약',      icon:'🫗', tier:2, price:140,
+           use:{ k:'draw', v:3 }, inBattle:true, flavor:'세상이 느려진다.' });
+  potion({ id:'pot_luck',  name:'행운의 물약',    icon:'🍀', tier:2, price:170,
+           use:{ k:'luckBuff', v:8 }, inBattle:false, flavor:'다음 5회 캐스팅에 행운 +8.' });
+  potion({ id:'pot_lure',  name:'유혹의 향유',    icon:'🌊', tier:3, price:260,
+           use:{ k:'rarityBuff', v:3 }, inBattle:false, flavor:'다음 5회 캐스팅에 등급 보정 +3.' });
+
+  // ===== 재료 =====
+  function mat(o) { o.type = 'material'; o.w = 1; o.h = 1; o.stack = 99; return def(o); }
+  mat({ id:'mat_scale',  name:'비늘',        icon:'🐚', tier:1, price:8,  flavor:'흔하지만 쓸모가 많다.' });
+  mat({ id:'mat_tooth',  name:'이빨',        icon:'🦷', tier:1, price:12, flavor:'날카롭게 갈면 바늘이 된다.' });
+  mat({ id:'mat_fin',    name:'지느러미',    icon:'🪶', tier:2, price:22, flavor:'질기고 탄력 있다.' });
+  mat({ id:'mat_eye',    name:'괴물 눈알',   icon:'👁️', tier:2, price:34, flavor:'아직 무언가를 보고 있다.' });
+  mat({ id:'mat_essence',name:'심해 정수',   icon:'💧', tier:3, price:70, flavor:'손바닥에서 차갑게 맥동한다.' });
+  mat({ id:'mat_rune',   name:'룬 조각',     icon:'🔹', tier:4, price:150, flavor:'읽으면 머리가 아프다.' });
+  mat({ id:'mat_core',   name:'심연의 핵',   icon:'🔮', tier:5, price:340, flavor:'세계의 밑바닥에서 나온 것.' });
+
+  // ===== 잡동사니 =====
+  def({ id:'junk_boot',  name:'낡은 장화',   type:'material', icon:'🥾', w:2,h:2, tier:1, price:5, stack:9, flavor:'누군가의 왼발.' });
+  def({ id:'junk_can',   name:'빈 깡통',     type:'material', icon:'🥫', w:1,h:1, tier:1, price:3, stack:9, flavor:'라벨이 벗겨져 있다.' });
+  def({ id:'junk_weed',  name:'해초 뭉치',   type:'material', icon:'🌿', w:1,h:2, tier:1, price:4, stack:9, flavor:'비린내가 심하다.' });
+
+  /* ---------- 몬스터 ---------- */
+  const MONSTERS = [
+    // tier 1
+    { id:'m_slime_carp', name:'점액 잉어',  icon:'🐟', tier:1, hp:26, atk:6, gold:[10,18], xp:12,
+      salvage:['mat_scale','mat_scale','mat_tooth'],
+      pattern:[{k:'attack',v:6},{k:'block',v:5},{k:'attack',v:7}] },
+    { id:'m_tooth_crucian', name:'이빨 붕어', icon:'🐡', tier:1, hp:22, atk:8, gold:[10,20], xp:12,
+      salvage:['mat_tooth','mat_tooth','mat_scale'],
+      pattern:[{k:'attack',v:8},{k:'attack',v:4,times:2}] },
+    { id:'m_bog_frog', name:'늪지 개구리', icon:'🐸', tier:1, hp:30, atk:5, gold:[12,22], xp:14,
+      salvage:['mat_scale','mat_fin'],
+      pattern:[{k:'attack',v:5},{k:'debuff',v:1},{k:'block',v:6}] },
+    // tier 2
+    { id:'m_steel_catfish', name:'강철 비늘 메기', icon:'🐋', tier:2, hp:52, atk:9, gold:[24,40], xp:26,
+      salvage:['mat_scale','mat_scale','mat_fin','mat_eye'],
+      pattern:[{k:'block',v:10},{k:'attack',v:11},{k:'attack',v:9}] },
+    { id:'m_poison_puffer', name:'독가시 복어', icon:'🐡', tier:2, hp:44, atk:7, gold:[26,44], xp:28,
+      salvage:['mat_tooth','mat_eye','mat_fin'],
+      pattern:[{k:'debuff',v:2},{k:'attack',v:7},{k:'attack',v:5,times:2}] },
+    { id:'m_drowned_shrimp', name:'물귀신 새우', icon:'🦐', tier:2, hp:38, atk:12, gold:[22,38], xp:24,
+      salvage:['mat_fin','mat_eye'],
+      pattern:[{k:'attack',v:12},{k:'buff',v:2}] },
+    // tier 3
+    { id:'m_abyss_angler', name:'심연 아귀', icon:'🎣', tier:3, hp:82, atk:14, gold:[50,80], xp:52,
+      salvage:['mat_eye','mat_eye','mat_essence','mat_tooth'],
+      pattern:[{k:'attack',v:14},{k:'debuff',v:2},{k:'attack',v:8,times:2},{k:'block',v:14}] },
+    { id:'m_eel_lord', name:'전기뱀장어 군주', icon:'⚡', tier:3, hp:70, atk:11, gold:[52,84], xp:54,
+      salvage:['mat_essence','mat_fin','mat_eye'],
+      pattern:[{k:'attack',v:6,times:3},{k:'buff',v:3},{k:'attack',v:11}] },
+    { id:'m_bone_shark', name:'뼈 상어', icon:'🦈', tier:3, hp:95, atk:16, gold:[56,90], xp:58,
+      salvage:['mat_tooth','mat_tooth','mat_tooth','mat_essence'],
+      pattern:[{k:'attack',v:16},{k:'attack',v:16},{k:'block',v:18}] },
+    // tier 4
+    { id:'m_kraken_larva', name:'크라켄 유생', icon:'🦑', tier:4, hp:130, atk:18, gold:[95,150], xp:100,
+      salvage:['mat_essence','mat_essence','mat_rune','mat_eye'],
+      pattern:[{k:'attack',v:9,times:3},{k:'debuff',v:3},{k:'block',v:20},{k:'attack',v:22}] },
+    { id:'m_sea_priest', name:'해룡 사제', icon:'🐉', tier:4, hp:115, atk:15, gold:[100,160], xp:104,
+      salvage:['mat_rune','mat_essence','mat_scale'],
+      pattern:[{k:'buff',v:4},{k:'attack',v:15},{k:'block',v:16},{k:'attack',v:20}] },
+    { id:'m_ice_whale', name:'얼음 고래', icon:'🐳', tier:4, hp:170, atk:20, gold:[105,165], xp:110,
+      salvage:['mat_scale','mat_scale','mat_essence','mat_rune'],
+      pattern:[{k:'block',v:24},{k:'attack',v:20},{k:'attack',v:12,times:2}] },
+    // tier 5
+    { id:'m_leviathan', name:'심해 리바이어던', icon:'🐋', tier:5, hp:240, atk:24, gold:[190,290], xp:200,
+      salvage:['mat_rune','mat_rune','mat_core','mat_essence'],
+      pattern:[{k:'attack',v:24},{k:'debuff',v:4},{k:'attack',v:13,times:3},{k:'block',v:30},{k:'buff',v:5}] },
+    { id:'m_water_god', name:'고대 수신', icon:'🔱', tier:5, hp:215, atk:22, gold:[200,300], xp:210,
+      salvage:['mat_core','mat_rune','mat_essence'],
+      pattern:[{k:'buff',v:6},{k:'attack',v:22},{k:'attack',v:22},{k:'block',v:28}] },
+    { id:'m_black_kraken', name:'흑조 크라켄', icon:'🦑', tier:5, hp:265, atk:26, gold:[205,310], xp:215,
+      salvage:['mat_core','mat_core','mat_rune'],
+      pattern:[{k:'attack',v:14,times:3},{k:'block',v:26},{k:'debuff',v:5},{k:'attack',v:30}] },
+    // tier 6
+    { id:'m_jormungandr', name:'태고의 바다뱀', icon:'🐍', tier:6, hp:400, atk:32, gold:[420,600], xp:420,
+      salvage:['mat_core','mat_core','mat_core','mat_rune','mat_rune'],
+      pattern:[{k:'buff',v:6},{k:'attack',v:32},{k:'attack',v:18,times:3},{k:'debuff',v:6},{k:'block',v:40},{k:'attack',v:44}] },
+    { id:'m_world_carp', name:'세계수 잉어', icon:'🐲', tier:6, hp:360, atk:28, gold:[440,640], xp:440,
+      salvage:['mat_core','mat_core','mat_rune','mat_essence','mat_essence'],
+      pattern:[{k:'block',v:36},{k:'attack',v:28},{k:'buff',v:5},{k:'attack',v:20,times:2},{k:'attack',v:40}] }
+  ];
+  const MONSTER_BY_ID = {};
+  MONSTERS.forEach(m => { MONSTER_BY_ID[m.id] = m; });
+
+  /* ---------- 카드 ----------
+     effects 키: dmg, times, block, draw, energy, weak, vuln, strength,
+                 heal, dmgPerCodex, dmgPerBlock, blockPerCard, exhaust
+  ------------------------------------------------------------------ */
+  const CARDS = {};
+  function card(o) {
+    o.rarity = o.rarity || 'common';
+    o.price = o.price || ({ common: 60, magic: 130, rare: 240, epic: 420 }[o.rarity] || 120);
+    CARDS[o.id] = o; return o;
+  }
+
+  // --- 기본 공격 ---
+  card({ id:'c_hook',    name:'낚싯바늘 찌르기', type:'attack', cost:1, art:'🪝',
+         e:{ dmg:6 }, up:{ dmg:9 }, desc:'피해 <b>{dmg}</b>.' });
+  card({ id:'c_gaff',    name:'갈고리 후리기',   type:'attack', cost:1, art:'🪓',
+         e:{ dmg:4, times:2 }, up:{ dmg:6, times:2 }, desc:'피해 <b>{dmg}</b>를 <b>{times}</b>회.' });
+  card({ id:'c_harpoon', name:'작살 투척',       type:'attack', cost:2, art:'🔱', rarity:'magic',
+         e:{ dmg:14 }, up:{ dmg:20 }, desc:'피해 <b>{dmg}</b>.' });
+  card({ id:'c_net',     name:'그물 던지기',     type:'attack', cost:1, art:'🕸️', rarity:'magic',
+         e:{ dmg:5, vuln:2 }, up:{ dmg:7, vuln:3 }, desc:'피해 <b>{dmg}</b>. <b>취약 {vuln}</b> 부여.' });
+  card({ id:'c_wave',    name:'파도 베기',       type:'attack', cost:2, art:'🌊', rarity:'magic',
+         e:{ dmg:8, times:2 }, up:{ dmg:11, times:2 }, desc:'피해 <b>{dmg}</b>를 <b>{times}</b>회.' });
+  card({ id:'c_filet',   name:'회 뜨기',         type:'attack', cost:1, art:'🔪', rarity:'rare',
+         e:{ dmg:7, exhaust:true, drawOnKill:1 }, up:{ dmg:11, exhaust:true, drawOnKill:1 },
+         desc:'피해 <b>{dmg}</b>. 소멸.' });
+  card({ id:'c_deepcall',name:'심해의 부름',     type:'attack', cost:2, art:'👁️', rarity:'rare',
+         e:{ dmgPerCodex:3 }, up:{ dmgPerCodex:5 }, desc:'도감 종류 1개당 피해 <b>{dmgPerCodex}</b>.' });
+  card({ id:'c_bulwark', name:'방벽 강타',       type:'attack', cost:1, art:'🛡️', rarity:'rare',
+         e:{ dmgPerBlock:1 }, up:{ dmgPerBlock:1.5 }, desc:'현재 방어도 1당 피해 <b>{dmgPerBlock}</b>.' });
+  card({ id:'c_abyssjaw',name:'심연의 아가리',   type:'attack', cost:3, art:'🦈', rarity:'epic',
+         e:{ dmg:30, selfDmg:5 }, up:{ dmg:40, selfDmg:5 }, desc:'피해 <b>{dmg}</b>. 자신도 <b>{selfDmg}</b> 피해.' });
+
+  // --- 방어 / 스킬 ---
+  card({ id:'c_scales',  name:'비늘 방벽',       type:'skill', cost:1, art:'🐚',
+         e:{ block:6 }, up:{ block:9 }, desc:'방어도 <b>{block}</b>.' });
+  card({ id:'c_reel',    name:'릴 감기',         type:'skill', cost:1, art:'🎡',
+         e:{ draw:2 }, up:{ draw:3 }, desc:'카드 <b>{draw}</b>장 뽑기.' });
+  card({ id:'c_bait',    name:'미끼 투척',       type:'skill', cost:1, art:'🪱',
+         e:{ weak:2 }, up:{ weak:3 }, desc:'<b>약화 {weak}</b> 부여.' });
+  card({ id:'c_anchor',  name:'닻 내리기',       type:'skill', cost:2, art:'⚓', rarity:'magic',
+         e:{ block:16 }, up:{ block:22 }, desc:'방어도 <b>{block}</b>.' });
+  card({ id:'c_potionup',name:'응급 처치',       type:'skill', cost:1, art:'🧪', rarity:'magic',
+         e:{ heal:8, block:4 }, up:{ heal:13, block:6 }, desc:'체력 <b>{heal}</b> 회복, 방어도 <b>{block}</b>.' });
+  card({ id:'c_tension', name:'장력 조절',       type:'skill', cost:0, art:'🎚️', rarity:'magic',
+         e:{ block:4, draw:1 }, up:{ block:7, draw:1 }, desc:'방어도 <b>{block}</b>, 카드 <b>{draw}</b>장 뽑기.' });
+  card({ id:'c_chum',    name:'피 냄새',         type:'skill', cost:1, art:'🩸', rarity:'rare',
+         e:{ vuln:3, weak:1 }, up:{ vuln:4, weak:2 }, desc:'<b>취약 {vuln}</b>, <b>약화 {weak}</b> 부여.' });
+  card({ id:'c_second',  name:'두 번째 낚싯대',  type:'skill', cost:1, art:'🎣', rarity:'rare',
+         e:{ energy:2, exhaust:true }, up:{ energy:3, exhaust:true }, desc:'에너지 <b>{energy}</b> 획득. 소멸.' });
+  card({ id:'c_whirl',   name:'와류 방어',       type:'skill', cost:2, art:'🌀', rarity:'epic',
+         e:{ block:12, blockPerCard:2 }, up:{ block:16, blockPerCard:3 },
+         desc:'방어도 <b>{block}</b> + 손의 카드 1장당 <b>{blockPerCard}</b>.' });
+
+  // --- 파워 (지속) ---
+  card({ id:'c_strength',name:'단련',           type:'power', cost:1, art:'💪', rarity:'magic',
+         e:{ strength:2 }, up:{ strength:3 }, desc:'힘 <b>{strength}</b> 획득 (영구).' });
+  card({ id:'c_barbs',   name:'가시 비늘',      type:'power', cost:1, art:'🌵', rarity:'rare',
+         e:{ thorns:3 }, up:{ thorns:5 }, desc:'피격 시 반격 피해 <b>{thorns}</b>.' });
+  card({ id:'c_deepmind',name:'심해의 통찰',    type:'power', cost:2, art:'🧠', rarity:'epic',
+         e:{ drawPerTurn:1 }, up:{ drawPerTurn:2 }, desc:'매 턴 카드 <b>{drawPerTurn}</b>장 추가 뽑기.' });
+  card({ id:'c_abyssal', name:'심연 동화',      type:'power', cost:3, art:'🔮', rarity:'epic',
+         e:{ strength:3, thorns:3 }, up:{ strength:4, thorns:5 },
+         desc:'힘 <b>{strength}</b>, 반격 피해 <b>{thorns}</b> 획득.' });
+
+  const CARD_LIST = Object.keys(CARDS);
+
+  /* ---------- 낚시터 ---------- */
+  const SPOTS = [
+    { id:'s_pier',   name:'초보자 부두',   icon:'🛶', x:14, y:72, lvl:1,  cost:0,
+      tiers:[1,1], desc:'잔잔한 물. 처음 낚싯대를 드리우기에 좋다.' },
+    { id:'s_bog',    name:'갈대 늪지',     icon:'🌾', x:31, y:44, lvl:3,  cost:200,
+      tiers:[1,2], desc:'발목이 빠지는 진흙. 무언가 계속 움직인다.' },
+    { id:'s_storm',  name:'폭풍 방파제',   icon:'⛈️', x:50, y:70, lvl:7,  cost:900,
+      tiers:[2,3], desc:'파도가 사람 키를 넘는다.' },
+    { id:'s_wreck',  name:'침몰선 해역',   icon:'🚢', x:66, y:38, lvl:12, cost:3000,
+      tiers:[3,4], desc:'선체 안에서 아직 종이 울린다.' },
+    { id:'s_rift',   name:'심연의 균열',   icon:'🌀', x:82, y:64, lvl:18, cost:9000,
+      tiers:[4,5], desc:'바닥이 보이지 않는다. 줄이 끝없이 풀린다.' },
+    { id:'s_end',    name:'세계의 끝 해구', icon:'🕳️', x:92, y:24, lvl:25, cost:26000,
+      tiers:[5,6], desc:'여기서 낚이는 것에는 이름이 없다.' }
+  ];
+  const SPOT_BY_ID = {};
+  SPOTS.forEach(s => { SPOT_BY_ID[s.id] = s; });
+
+  /* ---------- 시설 (지도 노드) ---------- */
+  const PLACES = [
+    { id:'p_shop',     name:'잡화 상점', icon:'🏪', x:22, y:20, screen:'shop',     desc:'낚시 장비와 포션을 판매한다.' },
+    { id:'p_cardshop', name:'카드 상점', icon:'🃏', x:44, y:16, screen:'cardshop', desc:'전투 카드를 사고 제작한다.' }
+  ];
+
+  /* ---------- 제작 레시피 (카드 상점) ---------- */
+  const RECIPES = [
+    { id:'r_upgrade', name:'카드 강화', desc:'보유 카드 1장을 강화(+)한다.',
+      cost:{ gold:120, mat_essence:1 }, kind:'upgradeCard' },
+    { id:'r_remove',  name:'카드 제거', desc:'덱에서 카드 1장을 영구히 없앤다.',
+      cost:{ gold:150 }, kind:'removeCard' },
+    { id:'r_random_rare', name:'희귀 카드 합성', desc:'희귀 등급 카드 1장을 무작위로 얻는다.',
+      cost:{ gold:300, mat_rune:1 }, kind:'randomCard', rarity:'rare' },
+    { id:'r_random_epic', name:'영웅 카드 합성', desc:'영웅 등급 카드 1장을 무작위로 얻는다.',
+      cost:{ gold:800, mat_core:1, mat_rune:2 }, kind:'randomCard', rarity:'epic' },
+    { id:'r_reroll_affix', name:'장비 재감정', desc:'장비 1개의 랜덤 옵션을 다시 굴린다.',
+      cost:{ gold:250, mat_rune:1 }, kind:'rerollAffix' }
+  ];
+
+  FG.data = {
+    RARITY, RARITY_ORDER, STATS, AFFIXES, SLOTS,
+    ITEMS, MONSTERS, MONSTER_BY_ID, CARDS, CARD_LIST,
+    SPOTS, SPOT_BY_ID, PLACES, RECIPES
+  };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   core.js — RNG / 상태 / 아이템 생성 / 인벤토리 / 저장
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data;
+
+  /* ================= 유틸 ================= */
+  const U = {
+    rand: (a, b) => a + Math.random() * (b - a),
+    ri: (a, b) => Math.floor(a + Math.random() * (b - a + 1)),
+    pick: arr => arr[Math.floor(Math.random() * arr.length)],
+    clamp: (v, a, b) => v < a ? a : (v > b ? b : v),
+    chance: p => Math.random() < p,
+    uid: (() => { let n = 1; return () => 'u' + (n++) + '_' + Math.random().toString(36).slice(2, 6); })(),
+    fmt: n => Math.round(n).toLocaleString('ko-KR'),
+    shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+    weighted(entries) { // [[value, weight], ...]
+      let total = 0;
+      for (const e of entries) total += e[1];
+      if (total <= 0) return entries.length ? entries[0][0] : null;
+      let r = Math.random() * total;
+      for (const e of entries) { r -= e[1]; if (r <= 0) return e[0]; }
+      return entries[entries.length - 1][0];
+    }
+  };
+
+  /* ================= 등급 굴리기 ================= */
+  // bonus 가 높을수록 상위 등급 가중치가 커진다.
+  function rollRarity(bonus, maxTierIndex) {
+    bonus = Math.max(0, bonus || 0);
+    const cap = maxTierIndex == null ? 5 : U.clamp(maxTierIndex, 0, 5);
+    const bias = 1 + bonus * 0.30;
+    const entries = [];
+    D.RARITY_ORDER.forEach((rid, i) => {
+      if (i > cap) return;
+      entries.push([rid, D.RARITY[rid].weight * Math.pow(bias, i)]);
+    });
+    return U.weighted(entries);
+  }
+
+  /* ================= 아이템 인스턴스 생성 ================= */
+  function makeItem(defId, opts) {
+    opts = opts || {};
+    const def = D.ITEMS[defId];
+    if (!def) throw new Error('unknown item: ' + defId);
+
+    const it = {
+      uid: U.uid(),
+      def: defId,
+      type: def.type,
+      w: def.w, h: def.h,
+      x: -1, y: -1,
+      stacks: opts.stacks || 1
+    };
+
+    const isGear = !!def.base;
+    if (isGear) {
+      const rarity = opts.rarity || 'common';
+      it.rarity = rarity;
+      const R = D.RARITY[rarity];
+      it.stats = {};
+      for (const k in def.base) {
+        const raw = def.base[k] * R.mult * U.rand(0.92, 1.10);
+        it.stats[k] = Math.max(1, Math.round(raw));
+      }
+      it.affixes = rollAffixes(R.affixes, def.tier);
+      it.prefix = it.affixes.length ? bestAffixPrefix(it.affixes) : null;
+      it.ilvl = def.tier;
+    } else {
+      it.rarity = 'common';
+    }
+    return it;
+  }
+
+  function rollAffixes(count, tier) {
+    const out = [];
+    if (!count) return out;
+    const pool = D.AFFIXES.slice();
+    U.shuffle(pool);
+    const scale = 1 + (tier - 1) * 0.35;
+    for (let i = 0; i < count && i < pool.length; i++) {
+      const a = pool[i];
+      const v = Math.max(1, Math.round(U.ri(a.range[0], a.range[1]) * scale));
+      out.push({ k: a.k, v: v, pre: a.pre });
+    }
+    return out;
+  }
+
+  function bestAffixPrefix(affixes) {
+    let best = affixes[0];
+    for (const a of affixes) if (a.v > best.v) best = a;
+    return best.pre;
+  }
+
+  function itemName(it) {
+    const def = D.ITEMS[it.def];
+    if (!def) return '???';
+    return (it.prefix ? it.prefix + ' ' : '') + def.name;
+  }
+
+  function itemDef(it) { return D.ITEMS[it.def]; }
+
+  // 최종 스탯 (기본 + 접사)
+  function itemStats(it) {
+    const out = {};
+    if (it.stats) for (const k in it.stats) out[k] = (out[k] || 0) + it.stats[k];
+    if (it.affixes) for (const a of it.affixes) out[a.k] = (out[a.k] || 0) + a.v;
+    return out;
+  }
+
+  function itemValue(it) {
+    const def = itemDef(it);
+    if (!def) return 1;
+    const R = D.RARITY[it.rarity] || D.RARITY.common;
+    let v = def.price * (def.base ? R.priceMult : 1);
+    if (it.affixes) v += it.affixes.length * def.tier * 12;
+    return Math.max(1, Math.round(v * (it.stacks || 1)));
+  }
+
+  /* ================= 몬스터 사체 아이템 ================= */
+  // 잡은 몬스터는 인벤토리에 사체로 들어가며, 칼로 분해 가능.
+  function makeCorpse(mon, rarity) {
+    const sizes = { 1: [1, 2], 2: [2, 2], 3: [2, 2], 4: [2, 3], 5: [2, 3], 6: [3, 3] };
+    const sz = sizes[mon.tier] || [2, 2];
+    return {
+      uid: U.uid(),
+      def: null,
+      type: 'corpse',
+      monsterId: mon.id,
+      rarity: rarity || 'common',
+      w: sz[0], h: sz[1],
+      x: -1, y: -1,
+      stacks: 1
+    };
+  }
+
+  function corpseName(it) {
+    const m = D.MONSTER_BY_ID[it.monsterId];
+    return (m ? m.name : '알 수 없는 것') + ' 사체';
+  }
+
+  function displayName(it) {
+    if (it.type === 'corpse') return corpseName(it);
+    return itemName(it);
+  }
+  function displayIcon(it) {
+    if (it.type === 'corpse') {
+      const m = D.MONSTER_BY_ID[it.monsterId];
+      return m ? m.icon : '❓';
+    }
+    const def = itemDef(it);
+    return def ? def.icon : '❓';
+  }
+  function corpseValue(it) {
+    const m = D.MONSTER_BY_ID[it.monsterId];
+    if (!m) return 5;
+    const R = D.RARITY[it.rarity] || D.RARITY.common;
+    return Math.round((10 + m.tier * 22) * R.priceMult * 0.6);
+  }
+  function valueOf(it) {
+    return it.type === 'corpse' ? corpseValue(it) : itemValue(it);
+  }
+
+  /* ================= 카드 인스턴스 ================= */
+  function makeCard(defId, upgraded) {
+    return { uid: U.uid(), def: defId, up: !!upgraded };
+  }
+  // 카드의 실제 수치 (강화 반영)
+  function cardEffects(c) {
+    const def = D.CARDS[c.def];
+    if (!def) return {};
+    return Object.assign({}, def.e, c.up ? def.up : null);
+  }
+  function cardDesc(c) {
+    const def = D.CARDS[c.def];
+    if (!def) return '';
+    const e = cardEffects(c);
+    return def.desc.replace(/\{(\w+)\}/g, (m, k) => {
+      const v = e[k];
+      return v == null ? '?' : (Math.round(v * 10) / 10);
+    });
+  }
+  function cardName(c) {
+    const def = D.CARDS[c.def];
+    return (def ? def.name : '???') + (c.up ? '+' : '');
+  }
+
+  /* ================= 인벤토리 (디아블로식 그리드) ================= */
+  const INV_COLS = 12, INV_ROWS = 9;
+
+  const Inv = {
+    cols: INV_COLS, rows: INV_ROWS,
+
+    occupancy(items, ignoreUid) {
+      const g = [];
+      for (let y = 0; y < INV_ROWS; y++) g.push(new Array(INV_COLS).fill(null));
+      for (const it of items) {
+        if (ignoreUid && it.uid === ignoreUid) continue;
+        if (it.x < 0 || it.y < 0) continue;
+        for (let dy = 0; dy < it.h; dy++)
+          for (let dx = 0; dx < it.w; dx++) {
+            const yy = it.y + dy, xx = it.x + dx;
+            if (yy < INV_ROWS && xx < INV_COLS) g[yy][xx] = it.uid;
+          }
+      }
+      return g;
+    },
+
+    canPlace(items, it, x, y, ignoreUid) {
+      if (x < 0 || y < 0 || x + it.w > INV_COLS || y + it.h > INV_ROWS) return false;
+      const g = this.occupancy(items, ignoreUid || it.uid);
+      for (let dy = 0; dy < it.h; dy++)
+        for (let dx = 0; dx < it.w; dx++)
+          if (g[y + dy][x + dx]) return false;
+      return true;
+    },
+
+    findSpot(items, it) {
+      for (let y = 0; y <= INV_ROWS - it.h; y++)
+        for (let x = 0; x <= INV_COLS - it.w; x++)
+          if (this.canPlace(items, it, x, y, it.uid)) return { x, y };
+      return null;
+    },
+
+    // 아이템 추가. 스택 가능하면 합침. 공간 없으면 false.
+    add(items, it) {
+      const def = it.def ? D.ITEMS[it.def] : null;
+      const maxStack = def && def.stack ? def.stack : 1;
+      if (maxStack > 1) {
+        let remain = it.stacks || 1;
+        for (const ex of items) {
+          if (ex.def !== it.def) continue;
+          if (ex.stacks >= maxStack) continue;
+          const space = maxStack - ex.stacks;
+          const move = Math.min(space, remain);
+          ex.stacks += move; remain -= move;
+          if (remain <= 0) return true;
+        }
+        while (remain > 0) {
+          const chunk = Math.min(maxStack, remain);
+          const copy = Object.assign({}, it, { uid: U.uid(), stacks: chunk });
+          const spot = this.findSpot(items, copy);
+          if (!spot) return false;
+          copy.x = spot.x; copy.y = spot.y;
+          items.push(copy);
+          remain -= chunk;
+        }
+        return true;
+      }
+      const spot = this.findSpot(items, it);
+      if (!spot) return false;
+      it.x = spot.x; it.y = spot.y;
+      items.push(it);
+      return true;
+    },
+
+    remove(items, uid) {
+      const i = items.findIndex(t => t.uid === uid);
+      if (i < 0) return null;
+      return items.splice(i, 1)[0];
+    },
+
+    get(items, uid) { return items.find(t => t.uid === uid) || null; },
+
+    countFree(items) {
+      const g = this.occupancy(items);
+      let n = 0;
+      for (let y = 0; y < INV_ROWS; y++) for (let x = 0; x < INV_COLS; x++) if (!g[y][x]) n++;
+      return n;
+    },
+
+    // 정렬: 타입 → 등급 → 크기 순으로 재배치
+    sort(items) {
+      const typeOrder = { rod:0, reel:1, lure:2, bait:3, hat:4, outfit:5, weapon:6, knife:7, corpse:8, consumable:9, material:10 };
+      const rOrder = D.RARITY_ORDER;
+      const list = items.slice().sort((a, b) => {
+        const ta = typeOrder[a.type] ?? 99, tb = typeOrder[b.type] ?? 99;
+        if (ta !== tb) return ta - tb;
+        const ra = rOrder.indexOf(b.rarity) - rOrder.indexOf(a.rarity);
+        if (ra !== 0) return ra;
+        return (b.w * b.h) - (a.w * a.h);
+      });
+      list.forEach(it => { it.x = -1; it.y = -1; });
+      const placed = [];
+      for (const it of list) {
+        const spot = this.findSpot(placed, it);
+        if (spot) { it.x = spot.x; it.y = spot.y; placed.push(it); }
+        else placed.push(it); // 이론상 발생하지 않음
+      }
+      items.length = 0;
+      placed.forEach(i => items.push(i));
+    }
+  };
+
+  /* ================= 게임 상태 ================= */
+  function xpForLevel(lv) { return Math.round(50 * Math.pow(1.35, lv - 1)); }
+
+  function newGame() {
+    const st = {
+      version: 1,
+      level: 1, xp: 0,
+      gold: 150,
+      hp: 60, hpMax: 60,
+      inventory: [],
+      equipped: { rod: null, reel: null, lure: null, bait: null, hat: null, outfit: null, weapon: null, knife: null },
+      cards: [],
+      decks: [{ name: '기본 덱', cards: [] }],
+      activeDeck: 0,
+      codex: {},                 // monsterId -> { count, bestRarity }
+      unlockedSpots: ['s_pier'],
+      currentSpot: 's_pier',
+      lureFreshness: 0,
+      lastLureDef: null,
+      recentLures: ['lure_feather'],
+      buffs: { luck: 0, luckCasts: 0, rarity: 0, rarityCasts: 0 },
+      stats: { casts: 0, caught: 0, battlesWon: 0, battlesLost: 0, salvaged: 0 },
+      shopStock: null, cardShopStock: null,
+      seenIntro: false
+    };
+
+    // 시작 장비
+    const starters = [
+      makeItem('rod_bamboo'), makeItem('reel_wood'),
+      makeItem('lure_feather'), makeItem('bait_worm', { stacks: 20 }),
+      makeItem('out_vest'), makeItem('knife_small')
+    ];
+    st.equipped.rod = starters[0];
+    st.equipped.reel = starters[1];
+    st.equipped.lure = starters[2];
+    st.equipped.bait = starters[3];
+    st.equipped.outfit = starters[4];
+    st.equipped.knife = starters[5];
+    st.lastLureDef = 'lure_feather';
+
+    // 시작 인벤토리
+    Inv.add(st.inventory, makeItem('pot_hp_s', { stacks: 3 }));
+    Inv.add(st.inventory, makeItem('lure_jig'));
+    Inv.add(st.inventory, makeItem('bait_worm', { stacks: 15 }));
+
+    // 시작 덱 (10장)
+    const starterDeck = ['c_hook','c_hook','c_hook','c_hook','c_gaff',
+                         'c_scales','c_scales','c_scales','c_reel','c_bait'];
+    starterDeck.forEach(id => {
+      const c = makeCard(id);
+      st.cards.push(c);
+      st.decks[0].cards.push(c.uid);
+    });
+
+    recomputeHp(st);
+    st.hp = st.hpMax;
+    return st;
+  }
+
+  /* ================= 합산 스탯 ================= */
+  function totalStats(st) {
+    const t = {};
+    for (const k in D.STATS) t[k] = 0;
+    for (const slot in st.equipped) {
+      const it = st.equipped[slot];
+      if (!it) continue;
+      const s = itemStats(it);
+      for (const k in s) t[k] = (t[k] || 0) + s[k];
+    }
+    // 레벨 보너스
+    t.maxHp += (st.level - 1) * 4;
+    // 임시 버프
+    if (st.buffs) {
+      if (st.buffs.luckCasts > 0) t.luck += st.buffs.luck;
+      if (st.buffs.rarityCasts > 0) t.rarityBonus += st.buffs.rarity;
+    }
+    return t;
+  }
+
+  function recomputeHp(st) {
+    const t = totalStats(st);
+    st.hpMax = 60 + t.maxHp;
+    if (st.hp > st.hpMax) st.hp = st.hpMax;
+    if (st.hp <= 0) st.hp = 1;
+    return st.hpMax;
+  }
+
+  function addXp(st, amount) {
+    st.xp += amount;
+    let ups = 0;
+    while (st.xp >= xpForLevel(st.level)) {
+      st.xp -= xpForLevel(st.level);
+      st.level++; ups++;
+    }
+    if (ups) recomputeHp(st);
+    return ups;
+  }
+
+  function codexCount(st) { return Object.keys(st.codex || {}).length; }
+
+  function recordCodex(st, monsterId, rarity) {
+    const c = st.codex[monsterId] || { count: 0, bestRarity: 'common' };
+    c.count++;
+    const ri = D.RARITY_ORDER.indexOf(rarity);
+    if (ri > D.RARITY_ORDER.indexOf(c.bestRarity)) c.bestRarity = rarity;
+    st.codex[monsterId] = c;
+  }
+
+  /* ================= 재료 카운트 ================= */
+  function countMaterial(st, defId) {
+    let n = 0;
+    for (const it of st.inventory) if (it.def === defId) n += it.stacks || 1;
+    return n;
+  }
+  function consumeMaterial(st, defId, amount) {
+    if (countMaterial(st, defId) < amount) return false;
+    let remain = amount;
+    for (let i = st.inventory.length - 1; i >= 0 && remain > 0; i--) {
+      const it = st.inventory[i];
+      if (it.def !== defId) continue;
+      const take = Math.min(it.stacks, remain);
+      it.stacks -= take; remain -= take;
+      if (it.stacks <= 0) st.inventory.splice(i, 1);
+    }
+    return true;
+  }
+  function canAfford(st, cost) {
+    for (const k in cost) {
+      if (k === 'gold') { if (st.gold < cost.gold) return false; }
+      else if (countMaterial(st, k) < cost[k]) return false;
+    }
+    return true;
+  }
+  function payCost(st, cost) {
+    if (!canAfford(st, cost)) return false;
+    for (const k in cost) {
+      if (k === 'gold') st.gold -= cost.gold;
+      else consumeMaterial(st, k, cost[k]);
+    }
+    return true;
+  }
+
+  /* ================= 덱 ================= */
+  function activeDeck(st) { return st.decks[st.activeDeck] || st.decks[0]; }
+  function deckCards(st) {
+    const d = activeDeck(st);
+    return d.cards.map(uid => st.cards.find(c => c.uid === uid)).filter(Boolean);
+  }
+  function deckValid(st) { return deckCards(st).length >= 10; }
+
+  /* ================= 저장 / 불러오기 ================= */
+  const SAVE_KEY = 'abyss-angler-save-v1';
+  function save(st) {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+      return true;
+    } catch (e) { console.warn('save failed', e); return false; }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const st = JSON.parse(raw);
+      if (!st || st.version !== 1) return null;
+      // 안전장치: 누락 필드 보정
+      st.buffs = st.buffs || { luck: 0, luckCasts: 0, rarity: 0, rarityCasts: 0 };
+      st.stats = st.stats || { casts: 0, caught: 0, battlesWon: 0, battlesLost: 0, salvaged: 0 };
+      st.codex = st.codex || {};
+      recomputeHp(st);
+      return st;
+    } catch (e) { console.warn('load failed', e); return null; }
+  }
+  function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  FG.U = U;
+  FG.core = {
+    rollRarity, makeItem, makeCorpse, makeCard,
+    itemName, itemDef, itemStats, itemValue, corpseName, corpseValue, valueOf,
+    displayName, displayIcon,
+    cardEffects, cardDesc, cardName,
+    Inv, INV_COLS, INV_ROWS,
+    newGame, totalStats, recomputeHp, addXp, xpForLevel,
+    codexCount, recordCodex,
+    countMaterial, consumeMaterial, canAfford, payCost,
+    activeDeck, deckCards, deckValid,
+    save, load, wipe
+  };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   ui.js — 공용 UI (화면 전환 / 토스트 / 툴팁 / 모달 / HUD / 카드)
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data, C = FG.core, U = FG.U;
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.prototype.slice.call(document.querySelectorAll(sel));
+  function el(tag, cls, html) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  /* ================= 화면 전환 ================= */
+  let current = 'map';
+  const onEnter = {};   // screen -> fn
+  const onLeave = {};   // screen -> fn
+
+  function show(screen) {
+    if (onLeave[current]) { try { onLeave[current](); } catch (e) { console.error(e); } }
+    current = screen;
+    $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + screen));
+    $$('.hud-nav button[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === screen));
+    hideTooltip();
+    if (onEnter[screen]) { try { onEnter[screen](); } catch (e) { console.error(e); } }
+    refreshHud();
+  }
+  function currentScreen() { return current; }
+
+  /* ================= HUD ================= */
+  function refreshHud() {
+    const st = FG.state;
+    if (!st) return;
+    const need = C.xpForLevel(st.level);
+    $('#hud-level').textContent = 'Lv.' + st.level;
+    $('#hud-xp').style.width = Math.min(100, st.xp / need * 100) + '%';
+    $('#hud-xp-text').textContent = st.xp + '/' + need;
+    $('#hud-gold').textContent = U.fmt(st.gold);
+    $('#hud-hp').textContent = Math.max(0, Math.round(st.hp)) + '/' + st.hpMax;
+    $('#hud-collection').textContent = C.codexCount(st);
+    const sg = $('#shop-gold'); if (sg) sg.textContent = U.fmt(st.gold);
+    const cg = $('#cardshop-gold'); if (cg) cg.textContent = U.fmt(st.gold);
+  }
+
+  /* ================= 토스트 ================= */
+  function toast(msg, kind) {
+    const box = $('#toasts');
+    const t = el('div', 'toast ' + (kind || ''), msg);
+    box.appendChild(t);
+    setTimeout(() => {
+      t.style.transition = 'opacity .3s, transform .3s';
+      t.style.opacity = '0'; t.style.transform = 'translateX(24px)';
+      setTimeout(() => t.remove(), 320);
+    }, 2400);
+    while (box.children.length > 6) box.firstChild.remove();
+  }
+
+  /* ================= 툴팁 ================= */
+  const tip = () => $('#tooltip');
+  function showTooltip(html, ev) {
+    const t = tip();
+    t.innerHTML = html;
+    t.classList.remove('hidden');
+    moveTooltip(ev);
+  }
+  function moveTooltip(ev) {
+    const t = tip();
+    if (t.classList.contains('hidden')) return;
+    const pad = 14;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    const r = t.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 8) x = ev.clientX - r.width - pad;
+    if (y + r.height > window.innerHeight - 8) y = ev.clientY - r.height - pad;
+    t.style.left = Math.max(4, x) + 'px';
+    t.style.top = Math.max(4, y) + 'px';
+  }
+  function hideTooltip() { tip().classList.add('hidden'); }
+
+  function bindTooltip(node, htmlFn) {
+    node.addEventListener('mouseenter', ev => showTooltip(htmlFn(), ev));
+    node.addEventListener('mousemove', moveTooltip);
+    node.addEventListener('mouseleave', hideTooltip);
+  }
+
+  /* ================= 아이템 툴팁 HTML ================= */
+  function itemTooltip(it) {
+    const R = D.RARITY[it.rarity] || D.RARITY.common;
+    if (it.type === 'corpse') {
+      const m = D.MONSTER_BY_ID[it.monsterId];
+      let h = '<h4 class="r-' + it.rarity + '">' + C.corpseName(it) + '</h4>';
+      h += '<div class="muted small">' + R.name + ' · 몬스터 사체 · ' + it.w + '×' + it.h + '</div>';
+      if (m) h += '<div class="tt-stats"><div class="tt-row"><span>티어</span><b>' + m.tier + '</b></div></div>';
+      h += '<div class="muted small" style="margin-top:6px">칼로 <b>분해</b>하여 재료를 얻을 수 있습니다.</div>';
+      h += '<div class="muted small">판매가 🪙 ' + C.corpseValue(it) + '</div>';
+      return h;
+    }
+    const def = C.itemDef(it);
+    if (!def) return '???';
+    let h = '<h4 class="r-' + it.rarity + '">' + C.itemName(it) + '</h4>';
+    const typeName = (D.SLOTS.find(s => s.id === def.type) || {}).name ||
+      (def.type === 'consumable' ? '소비 아이템' : '재료');
+    h += '<div class="muted small">' + R.name + ' · ' + typeName + ' · ' + def.w + '×' + def.h + '</div>';
+
+    if (it.stats) {
+      h += '<div class="tt-stats">';
+      for (const k in it.stats) {
+        const S = D.STATS[k]; if (!S) continue;
+        h += '<div class="tt-row"><span>' + S.name + '</span><b>' + S.fmt(it.stats[k]) + '</b></div>';
+      }
+      h += '</div>';
+    }
+    if (it.affixes && it.affixes.length) {
+      h += '<div class="tt-stats">';
+      for (const a of it.affixes) {
+        const S = D.STATS[a.k]; if (!S) continue;
+        h += '<div class="tt-row d-affix"><span>' + S.name + '</span><b class="d-affix">' + S.fmt(a.v) + '</b></div>';
+      }
+      h += '</div>';
+    }
+    if (def.use) {
+      const useTxt = describeUse(def.use);
+      h += '<div class="small" style="margin-top:5px;color:#9fe6ef">사용: ' + useTxt + '</div>';
+      h += '<div class="muted small">' + (def.inBattle ? '전투 중 사용 가능' : '전투 밖에서 사용') + '</div>';
+    }
+    if (def.stack > 1) h += '<div class="muted small">보유 ' + it.stacks + ' / 최대 ' + def.stack + '</div>';
+    h += '<div class="muted small">판매가 🪙 ' + C.itemValue(it) + '</div>';
+    if (def.flavor) h += '<div class="d-flavor">' + def.flavor + '</div>';
+    return h;
+  }
+
+  function describeUse(use) {
+    switch (use.k) {
+      case 'heal': return '체력 ' + use.v + ' 회복';
+      case 'strength': return '힘 +' + use.v;
+      case 'block': return '방어도 +' + use.v;
+      case 'draw': return '카드 ' + use.v + '장 뽑기';
+      case 'luckBuff': return '행운 +' + use.v + ' (5회 캐스팅)';
+      case 'rarityBuff': return '등급 보정 +' + use.v + ' (5회 캐스팅)';
+      default: return '?';
+    }
+  }
+
+  /* ================= 카드 DOM ================= */
+  function cardNode(c, opts) {
+    opts = opts || {};
+    const def = D.CARDS[c.def];
+    if (!def) return el('div', 'card', '???');
+    const n = el('div', 'card t-' + def.type + (c.up ? ' up' : ''));
+    const typeName = { attack: '공격', skill: '기술', power: '지속' }[def.type] || '';
+    n.innerHTML =
+      '<div class="c-cost">' + def.cost + '</div>' +
+      '<div class="c-name">' + C.cardName(c) + '</div>' +
+      '<div class="c-art">' + def.art + '</div>' +
+      '<div class="c-type">' + typeName + ' · ' + D.RARITY[def.rarity].name + '</div>' +
+      '<div class="c-desc">' + C.cardDesc(c) + '</div>';
+    if (opts.price != null) n.appendChild(el('div', 'c-price', '🪙 ' + U.fmt(opts.price)));
+    if (opts.badge) n.appendChild(el('div', 'c-badge', opts.badge));
+    n.style.borderColor = D.RARITY[def.rarity].color;
+    return n;
+  }
+
+  /* ================= 모달 ================= */
+  let modalForced = false;
+  function modalIsForced() { return modalForced; }
+
+  // opts.force = true 이면 ESC 로 닫을 수 없음 (전투 조우 등 회피 방지)
+  function modal(html, actions, opts) {
+    modalForced = !!(opts && opts.force);
+    const bd = $('#modal-backdrop'), m = $('#modal');
+    m.innerHTML = html;
+    const row = el('div', 'modal-actions');
+    (actions || [{ label: '확인' }]).forEach(a => {
+      const b = el('button', a.cls || 'primary', a.label);
+      b.onclick = () => {
+        if (a.keepOpen !== true) closeModal();
+        if (a.fn) a.fn();
+      };
+      row.appendChild(b);
+    });
+    m.appendChild(row);
+    bd.classList.remove('hidden');
+  }
+  function closeModal(fromEsc) {
+    if (fromEsc && modalForced) return;
+    modalForced = false;
+    $('#modal-backdrop').classList.add('hidden');
+  }
+
+  // 아이템/카드 선택 모달
+  function chooser(title, entries, onPick) {
+    // entries: [{ html, value, disabled }]
+    modalForced = false;
+    const bd = $('#modal-backdrop'), m = $('#modal');
+    m.innerHTML = '<h2>' + title + '</h2>';
+    const wrap = el('div', 'loot-list');
+    if (!entries.length) wrap.appendChild(el('p', 'muted center', '대상이 없습니다.'));
+    entries.forEach(e => {
+      const r = el('div', 'loot-row', e.html);
+      if (e.disabled) { r.style.opacity = '.45'; }
+      else {
+        r.style.cursor = 'pointer';
+        r.onmouseenter = () => r.style.background = '#1a2432';
+        r.onmouseleave = () => r.style.background = '';
+        r.onclick = () => { closeModal(); onPick(e.value); };
+      }
+      wrap.appendChild(r);
+    });
+    m.appendChild(wrap);
+    const row = el('div', 'modal-actions');
+    const b = el('button', 'ghost', '취소');
+    b.onclick = closeModal;
+    row.appendChild(b);
+    m.appendChild(row);
+    bd.classList.remove('hidden');
+  }
+
+  FG.ui = {
+    $, $$, el, show, currentScreen, onEnter, onLeave,
+    refreshHud, toast, showTooltip, hideTooltip, bindTooltip, moveTooltip,
+    itemTooltip, describeUse, cardNode, modal, closeModal, chooser, modalIsForced
+  };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   map.js — 세계 지도 (낚시터 / 상점 노드)
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data, C = FG.core, U = FG.U;
+  const ui = FG.ui, $ = ui.$, el = ui.el;
+
+  let selected = null;
+
+  function isUnlocked(spotId) {
+    return FG.state.unlockedSpots.indexOf(spotId) >= 0;
+  }
+
+  function render() {
+    const st = FG.state;
+    const nodes = $('#map-nodes');
+    nodes.innerHTML = '';
+
+    // 낚시터
+    D.SPOTS.forEach(s => {
+      const unlocked = isUnlocked(s.id);
+      const n = el('div', 'map-node' + (unlocked ? '' : ' locked') + (selected === s.id ? ' selected' : ''));
+      n.style.left = s.x + '%';
+      n.style.top = s.y + '%';
+      n.innerHTML =
+        '<div class="pin">' + (unlocked ? s.icon : '🔒') + '</div>' +
+        '<div class="label">' + s.name + '</div>' +
+        '<div class="sub">' + (unlocked ? 'Lv.' + s.lvl + '+' : '🔒 Lv.' + s.lvl) + '</div>';
+      n.onclick = () => { selected = s.id; render(); showSpot(s); };
+      nodes.appendChild(n);
+    });
+
+    // 시설
+    D.PLACES.forEach(p => {
+      const n = el('div', 'map-node' + (selected === p.id ? ' selected' : ''));
+      n.style.left = p.x + '%';
+      n.style.top = p.y + '%';
+      n.innerHTML =
+        '<div class="pin">' + p.icon + '</div>' +
+        '<div class="label">' + p.name + '</div>' +
+        '<div class="sub">시설</div>';
+      n.onclick = () => { selected = p.id; render(); showPlace(p); };
+      nodes.appendChild(n);
+    });
+
+    if (!selected) {
+      $('#map-detail').innerHTML = '<p class="muted">지도에서 장소를 선택하세요.</p>';
+    }
+  }
+
+  function tierDots(a, b) {
+    let s = '';
+    for (let i = 1; i <= 6; i++) s += (i >= a && i <= b) ? '★' : '☆';
+    return s;
+  }
+
+  function showSpot(s) {
+    const st = FG.state;
+    const box = $('#map-detail');
+    const unlocked = isUnlocked(s.id);
+    box.innerHTML = '';
+
+    box.appendChild(el('h3', null, s.icon + ' ' + s.name));
+    box.appendChild(el('div', 'muted small', s.desc));
+    box.appendChild(el('div', 'small', '몬스터 등급대 <span class="tierdots">' + tierDots(s.tiers[0], s.tiers[1]) + '</span>'));
+
+    const actions = el('div', 'd-actions');
+    if (unlocked) {
+      const b = el('button', 'primary', '🎣 낚시하러 가기');
+      b.onclick = () => {
+        st.currentSpot = s.id;
+        ui.show('fishing');
+      };
+      actions.appendChild(b);
+    } else if (st.level < s.lvl) {
+      actions.appendChild(el('div', 'muted', '🔒 레벨 ' + s.lvl + ' 이상 필요 (현재 Lv.' + st.level + ')'));
+    } else {
+      const b = el('button', 'primary', '🔓 개척하기 (🪙 ' + U.fmt(s.cost) + ')');
+      b.disabled = st.gold < s.cost;
+      b.onclick = () => {
+        if (st.gold < s.cost) return;
+        st.gold -= s.cost;
+        st.unlockedSpots.push(s.id);
+        ui.toast(s.name + ' 개척 완료!', 'good');
+        C.save(st);
+        render(); showSpot(s); ui.refreshHud();
+      };
+      actions.appendChild(b);
+      if (st.gold < s.cost) actions.appendChild(el('div', 'muted small', '골드가 ' + U.fmt(s.cost - st.gold) + ' 부족합니다.'));
+    }
+    box.appendChild(actions);
+  }
+
+  function showPlace(p) {
+    const box = $('#map-detail');
+    box.innerHTML = '';
+    box.appendChild(el('h3', null, p.icon + ' ' + p.name));
+    box.appendChild(el('div', 'muted small', p.desc));
+    const actions = el('div', 'd-actions');
+    const b = el('button', 'primary', '들어가기');
+    b.onclick = () => ui.show(p.screen);
+    actions.appendChild(b);
+    box.appendChild(actions);
+  }
+
+  ui.onEnter.map = render;
+  FG.map = { render };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   fishing.js — 낚시터: 캐스팅 / 입질 / 릴링 미니게임 / 전리품
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data, C = FG.core, U = FG.U;
+  const ui = FG.ui, $ = ui.$, el = ui.el;
+
+  /* ================= 상태 ================= */
+  let phase = 'idle';       // idle | casting | waiting | bite | fight
+  let raf = null, lastT = 0;
+  let castPower = 0, castDir = 1, castLocked = 0;
+  let biteTimer = 0, biteWindow = 0;
+  let holding = false;
+
+  const fight = {
+    fishPos: 50, fishTarget: 50, fishSpeed: 30, retarget: 0,
+    zonePos: 50, zoneVel: 0, zoneW: 16,
+    progress: 0, tension: 0, tensionCap: 100,
+    tensionRate: 18, progRate: 12,
+    timeLeft: 20, timeMax: 20,
+    pending: null
+  };
+
+  function spot() { return D.SPOT_BY_ID[FG.state.currentSpot] || D.SPOTS[0]; }
+
+  /* ================= 화면 진입/이탈 ================= */
+  ui.onEnter.fishing = function () {
+    const s = spot();
+    $('#fish-spot-name').textContent = s.icon + ' ' + s.name;
+    $('#fish-spot-info').innerHTML =
+      '등급대 <span class="tierdots">' + dots(s.tiers[0], s.tiers[1]) + '</span>';
+    reset();
+    renderGear();
+  };
+  ui.onLeave.fishing = function () { stopLoop(); reset(); };
+
+  function dots(a, b) {
+    let t = '';
+    for (let i = 1; i <= 6; i++) t += (i >= a && i <= b) ? '★' : '☆';
+    return t;
+  }
+
+  function reset() {
+    phase = 'idle';
+    holding = false;
+    stopLoop();
+    $('#cast-meter').classList.add('hidden');
+    $('#fight-ui').classList.add('hidden');
+    $('#fish-bobber').classList.remove('bite');
+    $('#fish-bobber').style.left = '50%';
+    $('#fish-bobber').style.top = '-14px';
+    $('#btn-cast').disabled = false;
+    $('#btn-cast').textContent = '🎣 캐스팅';
+    msg('캐스팅하여 낚시를 시작하세요');
+  }
+
+  function msg(t) { $('#fish-message').innerHTML = t; }
+
+  /* ================= 장비 표시 ================= */
+  function renderGear() {
+    const st = FG.state, t = C.totalStats(st);
+    const strip = $('#fish-gear');
+    strip.innerHTML = '';
+    ['rod', 'reel', 'lure', 'bait'].forEach(slot => {
+      const S = D.SLOTS.find(x => x.id === slot);
+      const it = st.equipped[slot];
+      const chip = el('div', 'gear-chip');
+      const name = it ? C.itemName(it) : '없음';
+      const stackTxt = (it && it.type === 'bait') ? ' ×' + it.stacks : '';
+      chip.innerHTML = '<span class="g-icon">' + (it ? C.displayIcon(it) : S.icon) + '</span>' +
+        '<span class="' + (it ? 'r-' + it.rarity : 'muted') + '">' + name + stackTxt + '</span>';
+      if (it) ui.bindTooltip(chip, () => ui.itemTooltip(it));
+      strip.appendChild(chip);
+    });
+    const info = el('div', 'gear-chip');
+    info.innerHTML = '<span class="g-icon">📈</span><span class="muted">등급 보정 ' +
+      '<b style="color:#4ec9d4">+' + (t.rarityBonus + st.lureFreshness) + '</b>' +
+      ' · 몬스터 <b style="color:#4ec9d4">' + monsterChance(t) + '%</b></span>';
+    strip.appendChild(info);
+
+    $('#freshness-val').textContent = st.lureFreshness;
+  }
+
+  function monsterChance(t) {
+    return Math.min(85, Math.round(26 + t.monsterRate));
+  }
+
+  /* ================= 루어 교체 (신선도 상승) ================= */
+  function swapLure() {
+    const st = FG.state;
+    const lures = st.inventory.filter(i => i.type === 'lure');
+    const entries = lures.map(it => ({
+      value: it.uid,
+      html: '<span class="l-icon">' + C.displayIcon(it) + '</span>' +
+        '<div style="flex:1"><div class="r-' + it.rarity + '">' + C.itemName(it) + '</div>' +
+        '<div class="muted small">등급 보정 +' + (C.itemStats(it).rarityBonus || 0) +
+        ' · 몬스터 +' + (C.itemStats(it).monsterRate || 0) + '%</div></div>' +
+        (isFresh(it) ? '<b style="color:#6ee7a0">신선 +3</b>' : '<b class="muted">+1</b>')
+    }));
+    ui.chooser('🪝 루어 교체 — 새로운 루어일수록 고등급 몬스터가 낚입니다', entries, uid => {
+      const it = C.Inv.get(st.inventory, uid);
+      if (!it) return;
+      const gain = isFresh(it) ? 3 : 1;
+      const old = st.equipped.lure;
+      C.Inv.remove(st.inventory, uid);
+      st.equipped.lure = it;
+      it.x = -1; it.y = -1;
+      if (old) {
+        if (!C.Inv.add(st.inventory, old)) {
+          st.equipped.lure = old; // 되돌림
+          C.Inv.add(st.inventory, it);
+          ui.toast('인벤토리 공간이 부족합니다.', 'bad');
+          return;
+        }
+      }
+      // 최근 사용 기록
+      st.recentLures = st.recentLures || [];
+      st.recentLures.unshift(it.def);
+      st.recentLures = st.recentLures.slice(0, 3);
+      st.lastLureDef = it.def;
+
+      st.lureFreshness = Math.min(6, st.lureFreshness + gain);
+      C.recomputeHp(st);
+      ui.toast('루어 교체! 신선도 +' + gain + ' (현재 ' + st.lureFreshness + ')', 'good');
+      renderGear(); ui.refreshHud(); C.save(st);
+    });
+  }
+
+  function isFresh(it) {
+    const st = FG.state;
+    const recent = st.recentLures || [];
+    return recent.indexOf(it.def) < 0;
+  }
+
+  /* ================= 캐스팅 ================= */
+  function startCast() {
+    if (phase !== 'idle') return;
+    const st = FG.state;
+    if (!st.equipped.rod) { ui.toast('낚싯대를 장착하세요.', 'bad'); return; }
+    phase = 'casting';
+    castPower = 0; castDir = 1;
+    $('#cast-meter').classList.remove('hidden');
+    $('#btn-cast').textContent = '⏹️ 멈추기!';
+    msg('클릭하여 캐스팅 거리 결정');
+    startLoop();
+  }
+
+  function lockCast() {
+    castLocked = castPower;
+    phase = 'waiting';
+    $('#cast-meter').classList.add('hidden');
+    $('#btn-cast').disabled = true;
+    $('#btn-cast').textContent = '⏳ 대기 중…';
+
+    const bob = $('#fish-bobber');
+    bob.style.left = (18 + castLocked * 0.64) + '%';
+    bob.style.top = '4px';
+
+    const t = C.totalStats(FG.state);
+    const speed = 1 + t.biteSpeed / 100;
+    biteTimer = U.rand(1.1, 3.6) / speed;
+    msg('…찌를 지켜보세요');
+    consumeBait();
+  }
+
+  function consumeBait() {
+    const st = FG.state;
+    const b = st.equipped.bait;
+    if (!b) return;
+    b.stacks--;
+    if (b.stacks <= 0) {
+      st.equipped.bait = null;
+      ui.toast('생먹이를 모두 소진했습니다.', 'bad');
+    }
+    renderGear();
+  }
+
+  function onBite() {
+    phase = 'bite';
+    biteWindow = 1.05;
+    $('#fish-bobber').classList.add('bite');
+    msg('<span style="color:#ffd75e">지금! 클릭해서 챔질!</span>');
+  }
+
+  function hook() {
+    $('#fish-bobber').classList.remove('bite');
+    beginFight();
+  }
+
+  function missBite() {
+    $('#fish-bobber').classList.remove('bite');
+    msg('놓쳤습니다…');
+    ui.toast('입질을 놓쳤습니다.', 'bad');
+    setTimeout(reset, 900);
+    phase = 'idle';
+    stopLoop();
+  }
+
+  /* ================= 릴링 미니게임 ================= */
+  function beginFight() {
+    const st = FG.state, t = C.totalStats(st);
+    st.stats.casts++;
+
+    // 이번에 무엇이 낚였는지 미리 결정 (난이도 산출에 필요)
+    fight.pending = rollCatch(t);
+    const diff = fight.pending.difficulty;
+
+    fight.fishPos = 50; fight.fishTarget = 50; fight.retarget = 0;
+    fight.zonePos = 50; fight.zoneVel = 0;
+    fight.zoneW = U.clamp(18 + t.control * 0.5, 16, 40);
+    fight.fishSpeed = 22 + diff * 7;
+    fight.progress = 0;
+    fight.tension = 0;
+    fight.tensionCap = 100 + t.tensionMax;
+    // 낮은 난이도에서는 계속 감기만 해도 잡히고, 높은 난이도에서는
+    // 장력이 먼저 차므로 손을 놓아 빼주는 리듬이 필요해진다.
+    fight.tensionRate = 13 + diff * 2.3;
+    fight.progRate = 19 + t.fishPower * 0.55;
+    // 제한 시간: 손을 놓고 방치하면 물고기가 도망친다
+    fight.timeMax = U.clamp(22 + t.control * 0.18, 22, 32);
+    fight.timeLeft = fight.timeMax;
+
+    phase = 'fight';
+    $('#fight-ui').classList.remove('hidden');
+    $('#btn-cast').textContent = '🎣 릴링 중…';
+    msg('');
+    startLoop();
+  }
+
+  function updateFight(dt) {
+    // 물고기 이동 (랜덤 워크)
+    fight.retarget -= dt;
+    if (fight.retarget <= 0) {
+      fight.retarget = U.rand(0.32, 1.05);
+      fight.fishTarget = U.rand(4, 96);
+    }
+    const dir = Math.sign(fight.fishTarget - fight.fishPos);
+    fight.fishPos = U.clamp(fight.fishPos + dir * fight.fishSpeed * dt, 0, 100);
+
+    // 플레이어 구역 (누르면 오른쪽, 놓으면 왼쪽으로 중력)
+    const accel = holding ? 205 : -175;
+    fight.zoneVel = U.clamp(fight.zoneVel + accel * dt, -66, 66);
+    fight.zoneVel *= (1 - 2.0 * dt);
+    fight.zonePos += fight.zoneVel * dt;
+    const half = fight.zoneW / 2;
+    if (fight.zonePos < half) { fight.zonePos = half; fight.zoneVel = 0; }
+    if (fight.zonePos > 100 - half) { fight.zonePos = 100 - half; fight.zoneVel = 0; }
+
+    // 판정
+    const inZone = Math.abs(fight.fishPos - fight.zonePos) <= half;
+    if (inZone) {
+      fight.progress += fight.progRate * dt;
+      fight.tension += fight.tensionRate * dt;
+    } else {
+      fight.progress -= 5 * dt;
+      fight.tension -= 32 * dt;
+    }
+    fight.progress = U.clamp(fight.progress, 0, 100);
+    fight.tension = Math.max(0, fight.tension);
+
+    // 렌더
+    $('#fight-fish').style.left = fight.fishPos + '%';
+    const z = $('#fight-zone');
+    z.style.left = (fight.zonePos - half) + '%';
+    z.style.width = fight.zoneW + '%';
+    z.style.background = inZone
+      ? 'linear-gradient(rgba(110,231,160,.5),rgba(50,180,120,.42))'
+      : 'linear-gradient(rgba(90,220,150,.22),rgba(40,150,100,.18))';
+    $('#fight-progress').style.width = fight.progress + '%';
+    $('#fight-tension').style.width = Math.min(100, fight.tension / fight.tensionCap * 100) + '%';
+
+    // 제한 시간
+    fight.timeLeft -= dt;
+    const tRatio = Math.max(0, fight.timeLeft / fight.timeMax);
+    $('#fight-timer').style.width = (tRatio * 100) + '%';
+    $('#fight-timer').parentNode.classList.toggle('low', tRatio < 0.3);
+
+    if (fight.progress >= 100) { finishFight(true); return; }
+    if (fight.tension >= fight.tensionCap) { finishFight(false, 'snap'); return; }
+    if (fight.timeLeft <= 0) { finishFight(false, 'timeout'); return; }
+  }
+
+  function finishFight(success, reason) {
+    phase = 'idle';
+    stopLoop();
+    holding = false;
+    $('#fight-ui').classList.add('hidden');
+
+    if (!success) {
+      if (reason === 'timeout') {
+        msg('<span style="color:#e05555">물고기가 도망쳤습니다…</span>');
+        ui.toast('시간 초과 — 놓쳤습니다.', 'bad');
+      } else {
+        msg('<span style="color:#e05555">줄이 끊어졌습니다!</span>');
+        ui.toast('장력 초과 — 놓쳤습니다.', 'bad');
+      }
+      fight.pending = null;
+      decayFreshness();
+      setTimeout(reset, 1100);
+      return;
+    }
+
+    const result = fight.pending;
+    fight.pending = null;
+    decayFreshness();
+    consumeBuffCast();
+    resolveCatch(result);
+  }
+
+  function decayFreshness() {
+    const st = FG.state;
+    if (st.lureFreshness > 0) st.lureFreshness--;
+    renderGear();
+  }
+
+  function consumeBuffCast() {
+    const b = FG.state.buffs;
+    if (b.luckCasts > 0) { b.luckCasts--; if (b.luckCasts === 0) b.luck = 0; }
+    if (b.rarityCasts > 0) { b.rarityCasts--; if (b.rarityCasts === 0) b.rarity = 0; }
+  }
+
+  /* ================= 무엇이 낚이는가 ================= */
+  function rollCatch(t) {
+    const st = FG.state, s = spot();
+    const bonus = t.rarityBonus + st.lureFreshness + (castLocked / 100) * 2;
+
+    const mChance = monsterChance(t);
+    const entries = [
+      ['monster', mChance],
+      ['gear', 15],
+      ['card', 11],
+      ['consumable', 12],
+      ['material', 18],
+      ['junk', Math.max(4, 22 - t.luck)]
+    ];
+    const kind = U.weighted(entries);
+    const maxTierIdx = Math.min(5, s.tiers[1] - 1);
+    const rarity = C.rollRarity(bonus, maxTierIdx);
+
+    if (kind === 'monster') {
+      const tier = pickMonsterTier(s, bonus);
+      const pool = D.MONSTERS.filter(m => m.tier === tier);
+      const mon = U.pick(pool.length ? pool : D.MONSTERS);
+      return { kind: 'monster', monster: mon, rarity: rarity, difficulty: tier + rarityIdx(rarity) * 0.5 };
+    }
+    return { kind: kind, rarity: rarity, tierCap: s.tiers[1], difficulty: 1 + rarityIdx(rarity) * 0.7 };
+  }
+
+  function rarityIdx(r) { return D.RARITY_ORDER.indexOf(r); }
+
+  // 루어 신선도 / 등급 보정이 높을수록 상위 티어 몬스터
+  function pickMonsterTier(s, bonus) {
+    const lo = s.tiers[0];
+    let hi = s.tiers[1];
+    if (bonus >= 7) hi = Math.min(6, hi + 1);
+    const entries = [];
+    for (let tt = lo; tt <= hi; tt++) {
+      entries.push([tt, Math.pow(1 + bonus * 0.24, tt - lo)]);
+    }
+    return U.weighted(entries);
+  }
+
+  /* ================= 전리품 처리 ================= */
+  function resolveCatch(res) {
+    const st = FG.state;
+
+    if (res.kind === 'monster') {
+      reset();   // 낚시 UI를 먼저 정리해 두어야 전투에서 돌아와도 잠기지 않는다
+      const R = D.RARITY[res.rarity];
+      ui.modal(
+        '<h2>' + res.monster.icon + ' ' + res.monster.name + '</h2>' +
+        '<p class="center"><span class="r-' + res.rarity + '">' + R.name + '</span> · 티어 ' + res.monster.tier + '</p>' +
+        '<p class="center muted">몬스터가 낚였습니다! 전투를 시작합니다.</p>',
+        [{ label: '⚔️ 전투 시작', fn: () => FG.battle.start(res.monster, res.rarity) }],
+        { force: true }
+      );
+      return;
+    }
+
+    const got = generateLoot(res);
+    const lootRows = [];
+    let overflow = false;
+    got.forEach(it => {
+      if (it._virtual) { lootRows.push(it); return; }   // 카드: 인벤토리를 차지하지 않음
+      if (C.Inv.add(st.inventory, it)) {
+        lootRows.push(it);
+      } else {
+        overflow = true;
+        st.gold += C.valueOf(it);
+      }
+    });
+
+    st.stats.caught++;
+    const xp = 3 + res.tierCap * 2 + rarityIdx(res.rarity) * 3;
+    const ups = C.addXp(st, xp);
+
+    let html = '<h2>🎣 낚아 올렸다!</h2><div class="loot-list">';
+    lootRows.forEach(it => {
+      const isCard = it.type === 'card';
+      const icon = isCard ? D.CARDS[it.cardDef].art : C.displayIcon(it);
+      const name = isCard ? D.CARDS[it.cardDef].name : C.displayName(it);
+      html += '<div class="loot-row"><span class="l-icon">' + icon + '</span>' +
+        '<div style="flex:1"><span class="r-' + it.rarity + '">' + name + '</span>' +
+        (it.stacks > 1 ? ' <b>×' + it.stacks + '</b>' : '') +
+        '<div class="muted small">' + subLabel(it) + '</div></div></div>';
+    });
+    html += '</div><p class="center muted small">경험치 +' + xp + (overflow ? ' · 인벤토리가 가득 차 일부는 자동 판매되었습니다.' : '') + '</p>';
+    if (ups) html += '<p class="center" style="color:#6ee7a0">레벨 업! Lv.' + st.level + '</p>';
+
+    ui.modal(html, [{ label: '확인', fn: reset }]);
+    ui.refreshHud();
+    renderGear();
+    C.save(st);
+  }
+
+  function subLabel(it) {
+    const R = D.RARITY[it.rarity];
+    if (it.type === 'card') return '카드';
+    const def = C.itemDef(it);
+    if (!def) return R.name;
+    const typeName = (D.SLOTS.find(s => s.id === def.type) || {}).name ||
+      (def.type === 'consumable' ? '소비 아이템' : '재료');
+    return R.name + ' · ' + typeName;
+  }
+
+  function generateLoot(res) {
+    const st = FG.state, t = C.totalStats(st);
+    const out = [];
+    const cap = res.tierCap;
+
+    if (res.kind === 'gear') {
+      const types = ['rod', 'reel', 'lure', 'bait', 'hat', 'outfit', 'weapon', 'knife'];
+      const type = U.pick(types);
+      const defId = pickDefByType(type, cap);
+      if (defId) out.push(C.makeItem(defId, { rarity: res.rarity }));
+    } else if (res.kind === 'consumable') {
+      const pool = Object.keys(D.ITEMS).filter(id =>
+        D.ITEMS[id].type === 'consumable' && D.ITEMS[id].tier <= cap);
+      const defId = U.pick(pool.length ? pool : ['pot_hp_s']);
+      out.push(C.makeItem(defId, { stacks: U.ri(1, 1 + Math.floor(t.luck / 5)) }));
+    } else if (res.kind === 'material') {
+      const pool = Object.keys(D.ITEMS).filter(id =>
+        D.ITEMS[id].type === 'material' && !id.startsWith('junk_') && D.ITEMS[id].tier <= cap);
+      const defId = U.pick(pool.length ? pool : ['mat_scale']);
+      out.push(C.makeItem(defId, { stacks: U.ri(1, 2 + Math.floor(t.luck / 4)) }));
+    } else if (res.kind === 'card') {
+      // 카드는 인벤토리를 차지하지 않고 카드 보관함으로
+      const cardDef = pickCardByRarity(res.rarity);
+      const c = C.makeCard(cardDef);
+      st.cards.push(c);
+      ui.toast('카드 획득: ' + C.cardName(c), 'good');
+      // 표시용 더미
+      out.push({ uid: U.uid(), def: null, type: 'card', rarity: D.CARDS[cardDef].rarity, w: 1, h: 1, stacks: 1, cardDef: cardDef, _virtual: true });
+      return out;
+    } else { // junk
+      const defId = U.pick(['junk_boot', 'junk_can', 'junk_weed']);
+      out.push(C.makeItem(defId, { stacks: 1 }));
+    }
+    return out;
+  }
+
+  function pickDefByType(type, maxTier) {
+    const pool = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].type === type && D.ITEMS[id].tier <= maxTier);
+    if (!pool.length) return null;
+    const entries = pool.map(id => [id, Math.pow(1.5, D.ITEMS[id].tier)]);
+    return U.weighted(entries);
+  }
+
+  function pickCardByRarity(rarity) {
+    // 장비 등급을 카드 등급으로 매핑 (카드는 common~epic)
+    const map = { common: 'common', magic: 'magic', rare: 'rare', epic: 'epic', legend: 'epic', mythic: 'epic' };
+    const want = map[rarity] || 'common';
+    let pool = D.CARD_LIST.filter(id => D.CARDS[id].rarity === want);
+    if (!pool.length) pool = D.CARD_LIST;
+    return U.pick(pool);
+  }
+
+  /* ================= 루프 ================= */
+  function startLoop() {
+    if (raf) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  function stopLoop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+  }
+  function tick(now) {
+    raf = null;
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (phase === 'casting') {
+      castPower += castDir * 115 * dt;
+      if (castPower >= 100) { castPower = 100; castDir = -1; }
+      if (castPower <= 0) { castPower = 0; castDir = 1; }
+      $('#cast-fill').style.width = castPower + '%';
+    } else if (phase === 'waiting') {
+      biteTimer -= dt;
+      if (biteTimer <= 0) onBite();
+    } else if (phase === 'bite') {
+      biteWindow -= dt;
+      if (biteWindow <= 0) { missBite(); return; }
+    } else if (phase === 'fight') {
+      updateFight(dt);
+    }
+
+    if (phase === 'casting' || phase === 'waiting' || phase === 'bite' || phase === 'fight') {
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  /* ================= 입력 ================= */
+  function onPrimary() {
+    if (phase === 'idle') startCast();
+    else if (phase === 'casting') lockCast();
+    else if (phase === 'bite') hook();
+  }
+
+  function init() {
+    $('#btn-cast').addEventListener('click', onPrimary);
+    $('#btn-swap-lure').addEventListener('click', () => {
+      if (phase !== 'idle') { ui.toast('낚시 중에는 교체할 수 없습니다.', 'bad'); return; }
+      swapLure();
+    });
+
+    // 낚시 화면 누름 = 주 동작 (캐스팅 / 챔질), 릴링 중에는 누르고 있으면 감김
+    // pointer 이벤트라 마우스와 터치가 같은 코드로 동작한다
+    $('#fish-scene').addEventListener('pointerdown', e => {
+      if (ui.currentScreen() !== 'fishing') return;
+      if (phase === 'fight') { holding = true; e.preventDefault(); return; }
+      onPrimary();
+    });
+    const release = () => { holding = false; };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    // 화면 밖으로 손가락이 나가도 놓은 것으로 처리
+    window.addEventListener('blur', release);
+    // 스페이스바 지원
+    window.addEventListener('keydown', e => {
+      if (ui.currentScreen() !== 'fishing') return;
+      if (e.code !== 'Space') return;
+      e.preventDefault();
+      if (phase === 'fight') holding = true;
+      else if (!e.repeat) onPrimary();
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'Space') holding = false;
+    });
+  }
+
+  FG.fishing = { init, renderGear, reset };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   battle.js — 카드 배틀 (턴제 / 덱-핸드-버림 / 상태이상)
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data, C = FG.core, U = FG.U;
+  const ui = FG.ui, $ = ui.$, el = ui.el;
+
+  let B = null;   // 현재 전투 상태
+
+  /* ================= 전투 시작 ================= */
+  function start(mon, rarity) {
+    const st = FG.state;
+    if (!C.deckValid(st)) {
+      ui.modal('<h2>덱이 부족합니다</h2><p class="center muted">전투에는 최소 10장의 카드가 필요합니다. 덱 보관함에서 카드를 구성하세요.</p>',
+        [{ label: '덱 보관함으로', fn: () => ui.show('deck') }, { label: '취소', cls: 'ghost', fn: () => ui.show('fishing') }]);
+      return;
+    }
+    const R = D.RARITY[rarity] || D.RARITY.common;
+    const ri = D.RARITY_ORDER.indexOf(rarity);
+    const t = C.totalStats(st);
+
+    B = {
+      mon: mon, rarity: rarity, ri: ri,
+      dmgScale: 1 + ri * 0.13,
+      ehpMax: Math.round(mon.hp * R.mult),
+      ehp: Math.round(mon.hp * R.mult),
+      eBlock: 0, eStr: 0, eVuln: 0, eWeak: 0,
+      patternIdx: 0, intent: null,
+      pBlock: t.block, pStr: 0, pThorns: 0, pDrawPerTurn: 0, pWeak: 0,
+      atkStat: t.atk,
+      energyMax: 3, energy: 3,
+      draw: [], hand: [], discard: [], exhaust: [],
+      turn: 0, over: false, acting: false, log: []
+    };
+
+    // 덱 셔플
+    B.draw = U.shuffle(C.deckCards(st).slice());
+
+    ui.show('battle');
+    $('#enemy-icon').textContent = mon.icon;
+    $('#enemy-name').innerHTML = '<span class="r-' + rarity + '">' + mon.name + '</span> ' +
+      '<small class="muted">(' + R.name + ' · T' + mon.tier + ')</small>';
+
+    pushLog(mon.name + '이(가) 나타났다!');
+    nextIntent();
+    startPlayerTurn();
+  }
+
+  /* ================= 로그 ================= */
+  function pushLog(t) {
+    B.log.unshift(t);
+    B.log = B.log.slice(0, 8);
+    const box = $('#battle-log');
+    box.innerHTML = B.log.map(l => '<div>' + l + '</div>').join('');
+  }
+
+  /* ================= 턴 진행 ================= */
+  function startPlayerTurn() {
+    B.turn++;
+    B.energy = B.energyMax;
+    B.pBlock = C.totalStats(FG.state).block;   // 매 턴 방어도 초기화(장비 방어도만 유지)
+    drawCards(5 + B.pDrawPerTurn);
+    render();
+  }
+
+  function drawCards(n) {
+    for (let i = 0; i < n; i++) {
+      if (!B.draw.length) {
+        if (!B.discard.length) break;
+        B.draw = U.shuffle(B.discard.splice(0));
+        pushLog('버림 더미를 섞어 덱으로.');
+      }
+      if (B.hand.length >= 10) break;
+      B.hand.push(B.draw.pop());
+    }
+  }
+
+  function endTurn() {
+    if (!B || B.over || B.acting) return;
+    B.acting = true;
+    // 손패 버리기
+    B.discard.push.apply(B.discard, B.hand.splice(0));
+    // 플레이어에게 걸린 상태이상은 플레이어 턴이 끝날 때 감소
+    if (B.pWeak > 0) B.pWeak--;
+    render();
+    setTimeout(enemyTurn, 320);
+  }
+
+  function enemyTurn() {
+    if (B.over) { B.acting = false; return; }
+    const act = B.intent;
+    B.eBlock = 0;
+
+    if (act) {
+      if (act.k === 'attack') {
+        const times = act.times || 1;
+        for (let i = 0; i < times; i++) {
+          if (B.over) break;
+          let dmg = (act.v * B.dmgScale) + B.eStr;
+          if (B.eWeak > 0) dmg *= 0.75;
+          dealToPlayer(Math.round(dmg));
+        }
+      } else if (act.k === 'block') {
+        B.eBlock += Math.round(act.v * B.dmgScale);
+        pushLog(B.mon.name + '이(가) 방어 태세 (' + B.eBlock + ').');
+      } else if (act.k === 'buff') {
+        B.eStr += act.v;
+        pushLog(B.mon.name + '의 힘 +' + act.v + '.');
+      } else if (act.k === 'debuff') {
+        applyPlayerWeak(act.v);
+        pushLog(B.mon.name + '이(가) 당신을 약화시켰다 (' + act.v + ').');
+      }
+    }
+
+    // 적에게 걸린 상태이상은 적 턴이 끝날 때 감소
+    if (B.eVuln > 0) B.eVuln--;
+    if (B.eWeak > 0) B.eWeak--;
+
+    B.patternIdx = (B.patternIdx + 1) % B.mon.pattern.length;
+    nextIntent();
+    B.acting = false;
+    if (!B.over) startPlayerTurn();
+  }
+
+  function nextIntent() {
+    B.intent = B.mon.pattern[B.patternIdx];
+  }
+
+  function applyPlayerWeak(v) {
+    B.pWeak = (B.pWeak || 0) + v;
+  }
+
+  /* ================= 피해 처리 ================= */
+  function dealToEnemy(raw, source) {
+    let dmg = raw;
+    if (B.eVuln > 0) dmg = Math.round(dmg * 1.5);
+    const absorbed = Math.min(B.eBlock, dmg);
+    B.eBlock -= absorbed;
+    const real = dmg - absorbed;
+    B.ehp -= real;
+    flash('#battle-enemy');
+    pushLog((source || '공격') + ' → ' + B.mon.name + ' 피해 ' + real + (absorbed ? ' (방어 ' + absorbed + ')' : ''));
+    if (B.ehp <= 0) { B.ehp = 0; win(); }
+  }
+
+  function dealToPlayer(raw) {
+    const st = FG.state;
+    let dmg = raw;
+    const absorbed = Math.min(B.pBlock, dmg);
+    B.pBlock -= absorbed;
+    const real = dmg - absorbed;
+    st.hp -= real;
+    flash('#battle-player');
+    pushLog(B.mon.name + '의 공격 → 피해 ' + real + (absorbed ? ' (방어 ' + absorbed + ')' : ''));
+    // 반격
+    if (B.pThorns > 0 && real >= 0) {
+      B.ehp -= B.pThorns;
+      pushLog('가시 반격 ' + B.pThorns + '!');
+      if (B.ehp <= 0) { B.ehp = 0; win(); return; }
+    }
+    if (st.hp <= 0) { st.hp = 0; lose(); }
+  }
+
+  function flash(sel) {
+    const n = $(sel);
+    n.classList.add('hit');
+    setTimeout(() => n.classList.remove('hit'), 300);
+  }
+
+  /* ================= 카드 사용 ================= */
+  function playCard(idx) {
+    if (!B || B.over || B.acting) return;
+    const c = B.hand[idx];
+    if (!c) return;
+    const def = D.CARDS[c.def];
+    if (def.cost > B.energy) { ui.toast('에너지가 부족합니다.', 'bad'); return; }
+
+    B.energy -= def.cost;
+    B.hand.splice(idx, 1);
+    const e = C.cardEffects(c);
+    applyEffects(e, def);
+
+    if (e.exhaust) B.exhaust.push(c);
+    else B.discard.push(c);
+
+    if (!B.over) render();
+  }
+
+  function applyEffects(e, def) {
+    const st = FG.state;
+    let baseDmg = 0;
+
+    if (e.dmg != null) baseDmg = e.dmg;
+    if (e.dmgPerCodex != null) baseDmg = e.dmgPerCodex * C.codexCount(st);
+    if (e.dmgPerBlock != null) baseDmg = Math.round(e.dmgPerBlock * B.pBlock);
+
+    if (baseDmg > 0) {
+      const times = e.times || 1;
+      for (let i = 0; i < times; i++) {
+        if (B.over) break;
+        let dmg = baseDmg + B.pStr + B.atkStat;
+        if (B.pWeak > 0) dmg = Math.round(dmg * 0.75);
+        dealToEnemy(Math.max(0, Math.round(dmg)), def.name);
+      }
+    }
+    if (B.over) return;
+
+    if (e.block != null) B.pBlock += e.block;
+    if (e.blockPerCard != null) B.pBlock += e.blockPerCard * B.hand.length;
+    if (e.draw != null) drawCards(e.draw);
+    if (e.energy != null) B.energy += e.energy;
+    if (e.heal != null) {
+      st.hp = Math.min(st.hpMax, st.hp + e.heal);
+      pushLog('체력 ' + e.heal + ' 회복.');
+    }
+    if (e.vuln != null) { B.eVuln += e.vuln; pushLog(B.mon.name + ' 취약 +' + e.vuln); }
+    if (e.weak != null) { B.eWeak += e.weak; pushLog(B.mon.name + ' 약화 +' + e.weak); }
+    if (e.strength != null) { B.pStr += e.strength; pushLog('힘 +' + e.strength); }
+    if (e.thorns != null) { B.pThorns += e.thorns; pushLog('가시 +' + e.thorns); }
+    if (e.drawPerTurn != null) { B.pDrawPerTurn += e.drawPerTurn; pushLog('매 턴 뽑기 +' + e.drawPerTurn); }
+    if (e.selfDmg != null) {
+      st.hp -= e.selfDmg;
+      pushLog('반동 피해 ' + e.selfDmg + '.');
+      if (st.hp <= 0) { st.hp = 0; lose(); }
+    }
+  }
+
+  /* ================= 포션 ================= */
+  function openPotions() {
+    const st = FG.state;
+    const pots = st.inventory.filter(i => {
+      const def = C.itemDef(i);
+      return def && def.type === 'consumable' && def.inBattle;
+    });
+    const entries = pots.map(it => ({
+      value: it.uid,
+      html: '<span class="l-icon">' + C.displayIcon(it) + '</span>' +
+        '<div style="flex:1"><div>' + C.itemName(it) + ' <b>×' + it.stacks + '</b></div>' +
+        '<div class="muted small">' + ui.describeUse(C.itemDef(it).use) + '</div></div>'
+    }));
+    ui.chooser('🧪 포션 사용', entries, uid => usePotion(uid));
+  }
+
+  function usePotion(uid) {
+    const st = FG.state;
+    const it = C.Inv.get(st.inventory, uid);
+    if (!it) return;
+    const def = C.itemDef(it);
+    const use = def.use;
+    if (use.k === 'heal') { st.hp = Math.min(st.hpMax, st.hp + use.v); pushLog('포션: 체력 +' + use.v); }
+    else if (use.k === 'strength') { B.pStr += use.v; pushLog('포션: 힘 +' + use.v); }
+    else if (use.k === 'block') { B.pBlock += use.v; pushLog('포션: 방어 +' + use.v); }
+    else if (use.k === 'draw') { drawCards(use.v); pushLog('포션: ' + use.v + '장 뽑기'); }
+    it.stacks--;
+    if (it.stacks <= 0) C.Inv.remove(st.inventory, uid);
+    render();
+  }
+
+  /* ================= 승리 / 패배 / 도망 ================= */
+  function win() {
+    if (B.over) return;
+    B.over = true;
+    const st = FG.state, mon = B.mon;
+    const R = D.RARITY[B.rarity];
+    const t = C.totalStats(st);
+
+    const gold = Math.round(U.ri(mon.gold[0], mon.gold[1]) * R.mult);
+    const xp = Math.round(mon.xp * R.mult);
+    st.gold += gold;
+    const ups = C.addXp(st, xp);
+    st.stats.battlesWon++;
+    C.recordCodex(st, mon.id, B.rarity);
+
+    // 사체 + 추가 전리품
+    const loot = [];
+    const corpse = C.makeCorpse(mon, B.rarity);
+    loot.push(corpse);
+
+    const extra = 1 + Math.floor(t.luck / 6) + B.ri;
+    for (let i = 0; i < extra; i++) {
+      if (U.chance(0.55)) {
+        const defId = U.pick(mon.salvage);
+        loot.push(C.makeItem(defId, { stacks: U.ri(1, 2) }));
+      }
+    }
+    // 장비 드랍
+    if (U.chance(0.22 + t.luck * 0.012 + B.ri * 0.05)) {
+      const types = ['rod', 'reel', 'lure', 'bait', 'hat', 'outfit', 'weapon', 'knife'];
+      const type = U.pick(types);
+      const pool = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].type === type && D.ITEMS[id].tier <= mon.tier);
+      if (pool.length) {
+        const rar = C.rollRarity(t.rarityBonus + B.ri * 2, Math.min(5, mon.tier));
+        loot.push(C.makeItem(U.pick(pool), { rarity: rar }));
+      }
+    }
+    // 카드 드랍
+    let cardGot = null;
+    if (U.chance(0.30 + B.ri * 0.06)) {
+      const map = { common: 'common', magic: 'magic', rare: 'rare', epic: 'epic', legend: 'epic', mythic: 'epic' };
+      const want = map[B.rarity] || 'common';
+      let pool = D.CARD_LIST.filter(id => D.CARDS[id].rarity === want);
+      if (!pool.length) pool = D.CARD_LIST;
+      cardGot = C.makeCard(U.pick(pool));
+      st.cards.push(cardGot);
+    }
+
+    let overflow = 0;
+    const kept = [];
+    loot.forEach(it => {
+      if (C.Inv.add(st.inventory, it)) kept.push(it);
+      else { overflow += C.valueOf(it); st.gold += C.valueOf(it); }
+    });
+
+    let html = '<h2 style="color:#6ee7a0">승리!</h2>';
+    html += '<p class="center">' + mon.icon + ' <span class="r-' + B.rarity + '">' + mon.name + '</span> 을(를) 잡았다.</p>';
+    html += '<div class="loot-list">';
+    html += '<div class="loot-row"><span class="l-icon">🪙</span><div style="flex:1">골드 <b style="color:#ffd75e">+' + U.fmt(gold) + '</b></div></div>';
+    html += '<div class="loot-row"><span class="l-icon">✨</span><div style="flex:1">경험치 <b>+' + xp + '</b></div></div>';
+    kept.forEach(it => {
+      html += '<div class="loot-row"><span class="l-icon">' + C.displayIcon(it) + '</span>' +
+        '<div style="flex:1"><span class="r-' + it.rarity + '">' + C.displayName(it) + '</span>' +
+        (it.stacks > 1 ? ' <b>×' + it.stacks + '</b>' : '') + '</div></div>';
+    });
+    if (cardGot) {
+      html += '<div class="loot-row"><span class="l-icon">🃏</span><div style="flex:1">카드 획득: <b>' + C.cardName(cardGot) + '</b></div></div>';
+    }
+    html += '</div>';
+    if (overflow) html += '<p class="center muted small">인벤토리가 가득 차 일부는 자동 판매되었습니다 (+' + U.fmt(overflow) + 'G).</p>';
+    html += '<p class="center muted small">사체는 인벤토리에서 <b>칼로 분해</b>할 수 있습니다.</p>';
+    if (ups) html += '<p class="center" style="color:#6ee7a0">레벨 업! Lv.' + st.level + '</p>';
+
+    C.save(st);
+    ui.modal(html, [
+      { label: '🎣 계속 낚시', fn: () => { ui.show('fishing'); FG.fishing.reset(); } },
+      { label: '🎒 인벤토리', cls: 'ghost', fn: () => ui.show('inventory') }
+    ]);
+    ui.refreshHud();
+  }
+
+  function lose() {
+    if (B.over) return;
+    B.over = true;
+    const st = FG.state;
+    st.stats.battlesLost++;
+    const lost = Math.floor(st.gold * 0.2);
+    st.gold -= lost;
+    st.hp = Math.max(1, Math.floor(st.hpMax * 0.3));
+
+    C.save(st);
+    ui.modal(
+      '<h2 style="color:#e05555">패배…</h2>' +
+      '<p class="center">' + B.mon.name + '에게 끌려 내려갔다.</p>' +
+      '<p class="center muted">골드 ' + U.fmt(lost) + ' 손실 · 체력 ' + st.hp + '로 회복</p>' +
+      '<p class="center muted small">상점에서 휴식하거나 포션을 준비하세요.</p>',
+      [{ label: '지도로', fn: () => ui.show('map') }]
+    );
+    ui.refreshHud();
+  }
+
+  function flee() {
+    if (B.over) return;
+    ui.modal('<h2>도망치시겠습니까?</h2><p class="center muted">전리품을 얻지 못하고 골드 10%를 잃습니다.</p>', [
+      {
+        label: '도망친다', cls: 'danger', fn: () => {
+          B.over = true;
+          const st = FG.state;
+          const lost = Math.floor(st.gold * 0.1);
+          st.gold -= lost;
+          ui.toast('도망쳤습니다. 골드 ' + U.fmt(lost) + ' 손실.', 'bad');
+          C.save(st);
+          ui.show('fishing'); FG.fishing.reset(); ui.refreshHud();
+        }
+      },
+      { label: '계속 싸운다', cls: 'ghost' }
+    ]);
+  }
+
+  /* ================= 렌더 ================= */
+  function render() {
+    if (!B) return;
+    const st = FG.state;
+
+    // 적
+    $('#enemy-hp-fill').style.width = (B.ehp / B.ehpMax * 100) + '%';
+    $('#enemy-hp-text').textContent = B.ehp + ' / ' + B.ehpMax;
+    $('#enemy-status').innerHTML = chips([
+      B.eBlock > 0 ? ['blk', '🛡️ ' + B.eBlock] : null,
+      B.eVuln > 0 ? ['vuln', '취약 ' + B.eVuln] : null,
+      B.eWeak > 0 ? ['weak', '약화 ' + B.eWeak] : null,
+      B.eStr > 0 ? ['str', '힘 ' + B.eStr] : null
+    ]);
+    $('#enemy-intent').innerHTML = intentText();
+
+    // 플레이어
+    $('#player-hp-fill').style.width = (st.hp / st.hpMax * 100) + '%';
+    $('#player-hp-text').textContent = Math.max(0, st.hp) + ' / ' + st.hpMax;
+    $('#player-status').innerHTML = chips([
+      B.pBlock > 0 ? ['blk', '🛡️ ' + B.pBlock] : null,
+      B.pStr > 0 ? ['str', '힘 ' + B.pStr] : null,
+      B.pThorns > 0 ? ['str', '가시 ' + B.pThorns] : null,
+      B.pWeak > 0 ? ['weak', '약화 ' + B.pWeak] : null
+    ]);
+
+    $('#energy-val').textContent = B.energy;
+    $('#energy-orb').querySelector('small').textContent = '/' + B.energyMax;
+    $('#pile-draw').textContent = B.draw.length;
+    $('#pile-discard').textContent = B.discard.length;
+
+    // 손패
+    const hand = $('#hand');
+    hand.innerHTML = '';
+    B.hand.forEach((c, i) => {
+      const def = D.CARDS[c.def];
+      const n = ui.cardNode(c);
+      if (def.cost > B.energy) n.classList.add('unplayable');
+      n.onclick = () => playCard(i);
+      ui.bindTooltip(n, () => '<h4>' + C.cardName(c) + '</h4><div class="muted small">비용 ' + def.cost +
+        '</div><div style="margin-top:4px">' + C.cardDesc(c) + '</div>');
+      hand.appendChild(n);
+    });
+  }
+
+  function chips(list) {
+    return list.filter(Boolean).map(x => '<span class="status-chip ' + x[0] + '">' + x[1] + '</span>').join('');
+  }
+
+  function intentText() {
+    const a = B.intent;
+    if (!a) return '<span class="muted">…</span>';
+    if (a.k === 'attack') {
+      let dmg = Math.round(a.v * B.dmgScale + B.eStr);
+      if (B.eWeak > 0) dmg = Math.round(dmg * 0.75);
+      const times = a.times || 1;
+      return '⚔️ 공격 <b style="color:#ff8a3d">' + dmg + '</b>' + (times > 1 ? ' ×' + times : '');
+    }
+    if (a.k === 'block') return '🛡️ 방어 <b>' + Math.round(a.v * B.dmgScale) + '</b>';
+    if (a.k === 'buff') return '💪 강화 <b>+' + a.v + '</b>';
+    if (a.k === 'debuff') return '🌫️ 약화 <b>' + a.v + '</b>';
+    return '?';
+  }
+
+  /* ================= 초기화 ================= */
+  function init() {
+    $('#btn-end-turn').addEventListener('click', endTurn);
+    $('#btn-flee').addEventListener('click', flee);
+    $('#btn-potions').addEventListener('click', openPotions);
+    window.addEventListener('keydown', e => {
+      if (ui.currentScreen() !== 'battle' || !B || B.over) return;
+      if (e.key === 'Enter') { e.preventDefault(); endTurn(); }
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 9) { e.preventDefault(); playCard(n - 1); }
+    });
+  }
+
+  FG.battle = { start, init };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   inventory.js — 디아블로식 그리드 인벤토리 / 장비 / 분해
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data, C = FG.core, U = FG.U;
+  const ui = FG.ui, $ = ui.$, el = ui.el;
+
+  let selectedUid = null;
+  let drag = null;   // { uid, item, offX, offY, node, ghost }
+  let CELL = 44;
+
+  function readCell() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--cell');
+    const n = parseInt(v, 10);
+    if (n > 0) CELL = n;
+  }
+
+  /* ================= 렌더 ================= */
+  function render() {
+    readCell();
+    renderEquip();
+    renderGrid();
+    renderDetail();
+    const free = C.Inv.countFree(FG.state.inventory);
+    $('#inv-space').textContent = '빈 칸 ' + free + ' / ' + (C.INV_COLS * C.INV_ROWS);
+  }
+
+  function renderGrid() {
+    const st = FG.state;
+    const g = $('#inv-grid');
+    g.style.width = (C.INV_COLS * CELL + 1) + 'px';
+    g.style.height = (C.INV_ROWS * CELL + 1) + 'px';
+    g.innerHTML = '';
+
+    st.inventory.forEach(it => {
+      if (it.x < 0) return;
+      const n = el('div', 'inv-item b-' + it.rarity + (selectedUid === it.uid ? ' selected' : ''));
+      n.style.left = (it.x * CELL + 1) + 'px';
+      n.style.top = (it.y * CELL + 1) + 'px';
+      n.style.width = (it.w * CELL - 2) + 'px';
+      n.style.height = (it.h * CELL - 2) + 'px';
+      n.style.borderColor = (D.RARITY[it.rarity] || D.RARITY.common).color;
+      n.dataset.uid = it.uid;
+
+      let inner = '<div class="i-icon">' + C.displayIcon(it) + '</div>';
+      if (it.stacks > 1) inner += '<div class="i-stack">' + it.stacks + '</div>';
+      n.innerHTML = inner;
+
+      ui.bindTooltip(n, () => ui.itemTooltip(it));
+      n.addEventListener('pointerdown', ev => beginDrag(ev, it, n));
+      n.addEventListener('dblclick', () => quickAction(it));
+      g.appendChild(n);
+    });
+  }
+
+  function renderEquip() {
+    const st = FG.state;
+    const box = $('#equip-slots');
+    box.innerHTML = '';
+    D.SLOTS.forEach(S => {
+      const it = st.equipped[S.id];
+      const n = el('div', 'eslot' + (it ? ' filled b-' + it.rarity : ''));
+      if (it) n.style.borderColor = (D.RARITY[it.rarity] || D.RARITY.common).color;
+      n.innerHTML = '<div class="es-label">' + S.name + '</div>' +
+        '<div class="es-icon">' + (it ? C.displayIcon(it) : S.icon) + '</div>' +
+        '<div class="es-name ' + (it ? 'r-' + it.rarity : 'muted') + '">' +
+        (it ? C.itemName(it) + (it.type === 'bait' ? ' ×' + it.stacks : '') : '비어 있음') + '</div>';
+      if (it) {
+        ui.bindTooltip(n, () => ui.itemTooltip(it));
+        n.onclick = () => unequip(S.id);
+      } else {
+        n.onclick = () => {
+          const cands = st.inventory.filter(x => x.type === S.id);
+          if (!cands.length) { ui.toast(S.name + ' 아이템이 없습니다.', 'bad'); return; }
+          ui.chooser(S.icon + ' ' + S.name + ' 장착', cands.map(x => ({
+            value: x.uid,
+            html: '<span class="l-icon">' + C.displayIcon(x) + '</span><div style="flex:1">' +
+              '<div class="r-' + x.rarity + '">' + C.itemName(x) + '</div>' +
+              '<div class="muted small">' + statLine(x) + '</div></div>'
+          })), uid => equip(uid));
+        };
+      }
+      box.appendChild(n);
+    });
+
+    // 합산 스탯
+    const t = C.totalStats(st);
+    const tot = $('#equip-totals');
+    tot.innerHTML = '';
+    for (const k in D.STATS) {
+      if (!t[k]) continue;
+      tot.appendChild(el('div', 'trow', '<span>' + D.STATS[k].name + '</span><b>' + D.STATS[k].fmt(t[k]) + '</b>'));
+    }
+    tot.appendChild(el('div', 'trow', '<span>최대 체력</span><b>' + st.hpMax + '</b>'));
+  }
+
+  function statLine(it) {
+    const s = C.itemStats(it);
+    const parts = [];
+    for (const k in s) {
+      const S = D.STATS[k]; if (!S) continue;
+      parts.push(S.name + ' ' + S.fmt(s[k]));
+    }
+    return parts.join(' · ') || (D.RARITY[it.rarity] || D.RARITY.common).name;
+  }
+
+  /* ================= 상세 패널 ================= */
+  function renderDetail() {
+    const st = FG.state;
+    const box = $('#item-detail');
+    const it = selectedUid ? C.Inv.get(st.inventory, selectedUid) : null;
+    if (!it) { box.innerHTML = '<p class="muted">아이템을 선택하세요.</p>'; return; }
+
+    const R = D.RARITY[it.rarity] || D.RARITY.common;
+    box.innerHTML = '';
+
+    if (it.type === 'corpse') {
+      const m = D.MONSTER_BY_ID[it.monsterId];
+      box.appendChild(el('h3', 'r-' + it.rarity, C.displayIcon(it) + ' ' + C.corpseName(it)));
+      box.appendChild(el('div', 'd-sub', R.name + ' · 몬스터 사체 · ' + it.w + '×' + it.h));
+      if (m) {
+        const s = el('div', 'd-stats');
+        s.appendChild(el('div', 'srow', '<span>티어</span><b>' + m.tier + '</b>'));
+        s.appendChild(el('div', 'srow', '<span>분해 재료</span><b>' +
+          uniq(m.salvage).map(id => D.ITEMS[id].name).join(', ') + '</b>'));
+        box.appendChild(s);
+      }
+      box.appendChild(el('div', 'muted small', '판매가 🪙 ' + U.fmt(C.corpseValue(it))));
+      const acts = el('div', 'd-actions');
+      acts.appendChild(btn('🔪 분해', 'primary', () => dismantle(it)));
+      acts.appendChild(btn('🪙 판매', 'ghost', () => sell(it)));
+      box.appendChild(acts);
+      return;
+    }
+
+    const def = C.itemDef(it);
+    if (!def) { box.innerHTML = '<p class="muted">알 수 없는 아이템</p>'; return; }
+
+    box.appendChild(el('h3', 'r-' + it.rarity, def.icon + ' ' + C.itemName(it)));
+    const typeName = (D.SLOTS.find(s => s.id === def.type) || {}).name ||
+      (def.type === 'consumable' ? '소비 아이템' : '재료');
+    box.appendChild(el('div', 'd-sub', R.name + ' · ' + typeName + ' · ' + def.w + '×' + def.h +
+      (def.stack > 1 ? ' · ' + it.stacks + '개' : '')));
+
+    if (it.stats) {
+      const s = el('div', 'd-stats');
+      for (const k in it.stats) {
+        const S = D.STATS[k]; if (!S) continue;
+        s.appendChild(el('div', 'srow', '<span title="' + S.hint + '">' + S.name + '</span><b>' + S.fmt(it.stats[k]) + '</b>'));
+      }
+      box.appendChild(s);
+    }
+    if (it.affixes && it.affixes.length) {
+      const s = el('div', 'd-stats');
+      it.affixes.forEach(a => {
+        const S = D.STATS[a.k]; if (!S) return;
+        s.appendChild(el('div', 'srow d-affix', '<span>' + S.name + '</span><b class="d-affix">' + S.fmt(a.v) + '</b>'));
+      });
+      box.appendChild(s);
+    }
+    if (def.use) {
+      box.appendChild(el('div', 'small', '<span style="color:#9fe6ef">사용: ' + ui.describeUse(def.use) + '</span>'));
+      if (def.inBattle) box.appendChild(el('div', 'muted small', '전투 중에만 사용 가능'));
+    }
+    box.appendChild(el('div', 'muted small', '판매가 🪙 ' + U.fmt(C.itemValue(it))));
+    if (def.flavor) box.appendChild(el('div', 'd-flavor', def.flavor));
+
+    const acts = el('div', 'd-actions');
+    const slot = D.SLOTS.find(s => s.id === def.type);
+    if (slot) acts.appendChild(btn('장착', 'primary', () => equip(it.uid)));
+    if (def.use && !def.inBattle) acts.appendChild(btn('사용', 'primary', () => useItem(it)));
+    if (def.base) acts.appendChild(btn('🔪 분해', 'ghost', () => dismantle(it)));
+    acts.appendChild(btn('🪙 판매', 'ghost', () => sell(it)));
+    box.appendChild(acts);
+  }
+
+  function uniq(a) { return a.filter((v, i) => a.indexOf(v) === i); }
+
+  function btn(label, cls, fn) {
+    const b = el('button', cls, label);
+    b.onclick = fn;
+    return b;
+  }
+
+  /* ================= 장착 / 해제 ================= */
+  function equip(uid) {
+    const st = FG.state;
+    const it = C.Inv.get(st.inventory, uid);
+    if (!it) return;
+    const slot = it.type;
+    if (!D.SLOTS.find(s => s.id === slot)) { ui.toast('장착할 수 없는 아이템입니다.', 'bad'); return; }
+
+    const old = st.equipped[slot];
+    C.Inv.remove(st.inventory, uid);
+    it.x = -1; it.y = -1;
+    st.equipped[slot] = it;
+
+    if (old) {
+      if (!C.Inv.add(st.inventory, old)) {
+        // 되돌리기
+        st.equipped[slot] = old;
+        C.Inv.add(st.inventory, it);
+        ui.toast('인벤토리 공간이 부족합니다.', 'bad');
+        render(); return;
+      }
+    }
+    // 루어 교체 시 신선도 반영
+    if (slot === 'lure') {
+      st.recentLures = st.recentLures || [];
+      const fresh = st.recentLures.indexOf(it.def) < 0;
+      st.recentLures.unshift(it.def);
+      st.recentLures = st.recentLures.slice(0, 3);
+      st.lureFreshness = Math.min(6, st.lureFreshness + (fresh ? 3 : 1));
+      ui.toast('루어 신선도 +' + (fresh ? 3 : 1) + ' (현재 ' + st.lureFreshness + ')', 'good');
+    }
+
+    C.recomputeHp(st);
+    selectedUid = null;
+    ui.toast(C.itemName(it) + ' 장착', 'good');
+    render(); ui.refreshHud(); C.save(st);
+  }
+
+  function unequip(slot) {
+    const st = FG.state;
+    const it = st.equipped[slot];
+    if (!it) return;
+    if (!C.Inv.add(st.inventory, it)) { ui.toast('인벤토리 공간이 부족합니다.', 'bad'); return; }
+    st.equipped[slot] = null;
+    C.recomputeHp(st);
+    ui.toast(C.itemName(it) + ' 해제');
+    render(); ui.refreshHud(); C.save(st);
+  }
+
+  /* ================= 사용 ================= */
+  function useItem(it) {
+    const st = FG.state;
+    const def = C.itemDef(it);
+    const use = def.use;
+    if (use.k === 'heal') {
+      if (st.hp >= st.hpMax) { ui.toast('이미 체력이 가득합니다.', 'bad'); return; }
+      st.hp = Math.min(st.hpMax, st.hp + use.v);
+      ui.toast('체력 ' + use.v + ' 회복', 'good');
+    } else if (use.k === 'luckBuff') {
+      st.buffs.luck = use.v; st.buffs.luckCasts = 5;
+      ui.toast('행운 +' + use.v + ' (5회 캐스팅)', 'good');
+    } else if (use.k === 'rarityBuff') {
+      st.buffs.rarity = use.v; st.buffs.rarityCasts = 5;
+      ui.toast('등급 보정 +' + use.v + ' (5회 캐스팅)', 'good');
+    } else {
+      ui.toast('전투 중에만 사용할 수 있습니다.', 'bad'); return;
+    }
+    it.stacks--;
+    if (it.stacks <= 0) { C.Inv.remove(st.inventory, it.uid); selectedUid = null; }
+    render(); ui.refreshHud(); C.save(st);
+  }
+
+  function quickAction(it) {
+    const def = C.itemDef(it);
+    if (it.type === 'corpse') { dismantle(it); return; }
+    if (!def) return;
+    if (D.SLOTS.find(s => s.id === def.type)) { equip(it.uid); return; }
+    if (def.use && !def.inBattle) { useItem(it); return; }
+    ui.toast('여기서 사용할 수 없습니다.');
+  }
+
+  /* ================= 분해 ================= */
+  function dismantle(it) {
+    const st = FG.state;
+    const knife = st.equipped.knife;
+    if (!knife) { ui.toast('분해하려면 칼을 장착해야 합니다.', 'bad'); return; }
+    const salv = C.itemStats(knife).salvage || 1;
+
+    let outputs = [];
+    let title = '';
+
+    if (it.type === 'corpse') {
+      const m = D.MONSTER_BY_ID[it.monsterId];
+      if (!m) return;
+      title = C.corpseName(it);
+      const ri = D.RARITY_ORDER.indexOf(it.rarity);
+      const rolls = 1 + Math.floor(salv / 4) + ri;
+      const counts = {};
+      for (let i = 0; i < rolls; i++) {
+        const id = U.pick(m.salvage);
+        counts[id] = (counts[id] || 0) + U.ri(1, 1 + Math.floor(salv / 5));
+      }
+      // 고등급은 상위 재료 보너스
+      if (ri >= 3 && U.chance(0.5)) {
+        const up = m.tier >= 5 ? 'mat_core' : (m.tier >= 3 ? 'mat_rune' : 'mat_essence');
+        counts[up] = (counts[up] || 0) + 1;
+      }
+      outputs = Object.keys(counts).map(id => ({ id, n: counts[id] }));
+    } else {
+      const def = C.itemDef(it);
+      if (!def || !def.base) { ui.toast('분해할 수 없는 아이템입니다.', 'bad'); return; }
+      title = C.itemName(it);
+      const ri = D.RARITY_ORDER.indexOf(it.rarity);
+      const counts = {};
+      const base = def.tier >= 4 ? 'mat_rune' : (def.tier >= 3 ? 'mat_essence' : (def.tier >= 2 ? 'mat_fin' : 'mat_scale'));
+      counts[base] = 1 + Math.floor(salv / 5) + ri;
+      if (ri >= 2) counts['mat_essence'] = (counts['mat_essence'] || 0) + 1;
+      if (ri >= 4) counts['mat_core'] = (counts['mat_core'] || 0) + 1;
+      outputs = Object.keys(counts).map(id => ({ id, n: counts[id] }));
+    }
+
+    // 실행
+    C.Inv.remove(st.inventory, it.uid);
+    const gained = [];
+    let overflow = 0;
+    outputs.forEach(o => {
+      const mi = C.makeItem(o.id, { stacks: o.n });
+      if (C.Inv.add(st.inventory, mi)) gained.push({ id: o.id, n: o.n });
+      else { overflow += D.ITEMS[o.id].price * o.n; st.gold += D.ITEMS[o.id].price * o.n; }
+    });
+    st.stats.salvaged++;
+    selectedUid = null;
+
+    let html = '<h2>🔪 분해 완료</h2><p class="center muted">' + title + '</p><div class="loot-list">';
+    gained.forEach(g => {
+      html += '<div class="loot-row"><span class="l-icon">' + D.ITEMS[g.id].icon + '</span>' +
+        '<div style="flex:1">' + D.ITEMS[g.id].name + ' <b>×' + g.n + '</b></div></div>';
+    });
+    html += '</div>';
+    if (overflow) html += '<p class="center muted small">공간 부족으로 일부는 자동 판매 (+' + U.fmt(overflow) + 'G)</p>';
+    ui.modal(html, [{ label: '확인' }]);
+
+    render(); ui.refreshHud(); C.save(st);
+  }
+
+  /* ================= 판매 ================= */
+  function sell(it) {
+    const st = FG.state;
+    const v = C.valueOf(it);
+    C.Inv.remove(st.inventory, it.uid);
+    st.gold += v;
+    selectedUid = null;
+    ui.toast('판매: +' + U.fmt(v) + 'G', 'gold');
+    render(); ui.refreshHud(); C.save(st);
+  }
+
+  /* ================= 드래그 & 드롭 ================= */
+  function beginDrag(ev, it, node) {
+    if (ev.button != null && ev.button > 0) return;   // 우클릭 제외 (터치는 0)
+    ev.preventDefault();
+    selectedUid = it.uid;
+    renderDetail();
+    $$('.inv-item').forEach(n => n.classList.toggle('selected', n.dataset.uid === it.uid));
+
+    const g = $('#inv-grid');
+    const gr = g.getBoundingClientRect();
+    const ir = node.getBoundingClientRect();
+
+    drag = {
+      it: it, node: node,
+      offX: ev.clientX - ir.left,
+      offY: ev.clientY - ir.top,
+      gridRect: gr,
+      ghost: el('div', 'ghost-cell')
+    };
+    drag.ghost.style.width = (it.w * CELL - 2) + 'px';
+    drag.ghost.style.height = (it.h * CELL - 2) + 'px';
+    g.appendChild(drag.ghost);
+    node.classList.add('dragging');
+    ui.hideTooltip();
+
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+  }
+
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  function onDragMove(ev) {
+    if (!drag) return;
+    ev.preventDefault();          // 터치 중 화면 스크롤 방지
+    const gr = drag.gridRect;
+    // 아이템 좌상단이 놓일 셀
+    const localX = ev.clientX - drag.offX - gr.left;
+    const localY = ev.clientY - drag.offY - gr.top;
+    const cx = Math.round(localX / CELL);
+    const cy = Math.round(localY / CELL);
+    const tx = U.clamp(cx, 0, C.INV_COLS - drag.it.w);
+    const ty = U.clamp(cy, 0, C.INV_ROWS - drag.it.h);
+
+    drag.tx = tx; drag.ty = ty;
+    const ok = C.Inv.canPlace(FG.state.inventory, drag.it, tx, ty, drag.it.uid);
+    drag.ok = ok;
+    drag.ghost.className = 'ghost-cell ' + (ok ? 'ok' : 'bad');
+    drag.ghost.style.left = (tx * CELL + 1) + 'px';
+    drag.ghost.style.top = (ty * CELL + 1) + 'px';
+
+    // 드래그 중인 노드를 커서에 붙임
+    drag.node.style.left = (ev.clientX - drag.offX - gr.left) + 'px';
+    drag.node.style.top = (ev.clientY - drag.offY - gr.top) + 'px';
+  }
+
+  function onDragEnd() {
+    if (!drag) return;
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', onDragEnd);
+    window.removeEventListener('pointercancel', onDragEnd);
+
+    if (drag.ok && drag.tx != null) {
+      drag.it.x = drag.tx;
+      drag.it.y = drag.ty;
+      C.save(FG.state);
+    }
+    if (drag.ghost) drag.ghost.remove();
+    drag.node.classList.remove('dragging');
+    drag = null;
+    renderGrid();
+  }
+
+  /* ================= 초기화 ================= */
+  function init() {
+    $('#inv-grid').addEventListener('click', ev => {
+      const n = ev.target.closest('.inv-item');
+      if (!n) { selectedUid = null; renderGrid(); renderDetail(); return; }
+      selectedUid = n.dataset.uid;
+      renderGrid(); renderDetail();
+    });
+    $('#btn-sort-inv').addEventListener('click', () => {
+      C.Inv.sort(FG.state.inventory);
+      ui.toast('정렬 완료');
+      render(); C.save(FG.state);
+    });
+  }
+
+  ui.onEnter.inventory = render;
+  FG.inventory = { init, render };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   shops.js — 잡화 상점 / 카드 상점 / 덱 보관함 / 도감
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const D = FG.data, C = FG.core, U = FG.U;
+  const ui = FG.ui, $ = ui.$, el = ui.el;
+
+  /* =====================================================
+     잡화 상점
+     ===================================================== */
+  function tierCap() {
+    const lv = FG.state.level;
+    return U.clamp(1 + Math.floor(lv / 5), 1, 5);
+  }
+
+  function genShopStock() {
+    const st = FG.state;
+    const cap = tierCap();
+    const stock = [];
+    const types = ['rod', 'reel', 'lure', 'bait', 'hat', 'outfit', 'weapon', 'knife'];
+    U.shuffle(types);
+
+    // 장비 4종
+    for (let i = 0; i < 4; i++) {
+      const type = types[i];
+      const pool = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].type === type && D.ITEMS[id].tier <= cap);
+      if (!pool.length) continue;
+      const defId = U.weighted(pool.map(id => [id, Math.pow(1.4, D.ITEMS[id].tier)]));
+      const rar = C.rollRarity(1 + st.level * 0.1, Math.min(4, cap));
+      const it = C.makeItem(defId, { rarity: rar });
+      stock.push({ it: it, price: Math.round(C.itemValue(it) * 2.4) });
+    }
+    // 포션 3종
+    const pots = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].type === 'consumable' && D.ITEMS[id].tier <= cap);
+    U.shuffle(pots);
+    pots.slice(0, 3).forEach(id => {
+      const it = C.makeItem(id, { stacks: U.ri(1, 3) });
+      stock.push({ it: it, price: Math.round(D.ITEMS[id].price * 1.6 * it.stacks) });
+    });
+    // 생먹이 묶음
+    const baits = Object.keys(D.ITEMS).filter(id => D.ITEMS[id].type === 'bait' && D.ITEMS[id].tier <= cap);
+    const bid = U.pick(baits);
+    const bit = C.makeItem(bid, { stacks: 10 });
+    stock.push({ it: bit, price: Math.round(D.ITEMS[bid].price * 1.3 * 10 / 3) });
+
+    st.shopStock = stock;
+  }
+
+  function renderShop() {
+    const st = FG.state;
+    if (!st.shopStock) genShopStock();
+    const box = $('#shop-stock');
+    box.innerHTML = '';
+
+    // 휴식
+    const restCost = Math.max(20, (st.hpMax - st.hp) * 3);
+    const rest = el('div', 'shop-row');
+    rest.innerHTML = '<span class="s-icon">🛏️</span><div class="s-body">' +
+      '<div class="s-name">휴식 (체력 완전 회복)</div>' +
+      '<div class="s-meta">현재 ' + Math.max(0, st.hp) + ' / ' + st.hpMax + '</div></div>';
+    const rb = el('button', 'primary', st.hp >= st.hpMax ? '가득 찼음' : '🪙 ' + U.fmt(restCost));
+    rb.disabled = st.hp >= st.hpMax || st.gold < restCost;
+    rb.onclick = () => {
+      st.gold -= restCost; st.hp = st.hpMax;
+      ui.toast('푹 쉬었다. 체력 회복!', 'good');
+      renderShop(); ui.refreshHud(); C.save(st);
+    };
+    rest.appendChild(rb);
+    box.appendChild(rest);
+
+    st.shopStock.forEach((entry, i) => {
+      const it = entry.it;
+      const row = el('div', 'shop-row b-' + it.rarity);
+      row.innerHTML = '<span class="s-icon">' + C.displayIcon(it) + '</span>' +
+        '<div class="s-body"><div class="s-name r-' + it.rarity + '">' + C.displayName(it) +
+        (it.stacks > 1 ? ' ×' + it.stacks : '') + '</div>' +
+        '<div class="s-meta">' + shopMeta(it) + '</div></div>' +
+        '<span class="s-price">🪙 ' + U.fmt(entry.price) + '</span>';
+      ui.bindTooltip(row, () => ui.itemTooltip(it));
+      const b = el('button', 'primary', '구매');
+      b.disabled = st.gold < entry.price;
+      b.onclick = () => buy(i);
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+
+    renderSellList();
+    ui.refreshHud();
+  }
+
+  function shopMeta(it) {
+    const def = C.itemDef(it);
+    const R = D.RARITY[it.rarity];
+    if (!def) return R.name;
+    if (def.base) {
+      const s = C.itemStats(it);
+      const parts = [];
+      for (const k in s) { const S = D.STATS[k]; if (S) parts.push(S.name + ' ' + S.fmt(s[k])); }
+      return R.name + ' · ' + parts.join(' · ');
+    }
+    if (def.use) return ui.describeUse(def.use);
+    return R.name;
+  }
+
+  function buy(i) {
+    const st = FG.state;
+    const entry = st.shopStock[i];
+    if (!entry) return;
+    if (st.gold < entry.price) { ui.toast('골드가 부족합니다.', 'bad'); return; }
+    if (!C.Inv.add(st.inventory, entry.it)) { ui.toast('인벤토리 공간이 부족합니다.', 'bad'); return; }
+    st.gold -= entry.price;
+    st.shopStock.splice(i, 1);
+    ui.toast('구매: ' + C.displayName(entry.it), 'gold');
+    renderShop(); C.save(st);
+  }
+
+  function renderSellList() {
+    const st = FG.state;
+    const box = $('#shop-sell');
+    box.innerHTML = '';
+    if (!st.inventory.length) {
+      box.appendChild(el('p', 'muted', '팔 아이템이 없습니다.'));
+      return;
+    }
+    st.inventory.slice().sort((a, b) => C.valueOf(b) - C.valueOf(a)).forEach(it => {
+      const v = C.valueOf(it);
+      const row = el('div', 'shop-row');
+      row.innerHTML = '<span class="s-icon">' + C.displayIcon(it) + '</span>' +
+        '<div class="s-body"><div class="s-name r-' + it.rarity + '">' + C.displayName(it) +
+        (it.stacks > 1 ? ' ×' + it.stacks : '') + '</div>' +
+        '<div class="s-meta">' + shopMeta(it) + '</div></div>' +
+        '<span class="s-price">🪙 ' + U.fmt(v) + '</span>';
+      ui.bindTooltip(row, () => ui.itemTooltip(it));
+      const b = el('button', 'ghost', '판매');
+      b.onclick = () => {
+        C.Inv.remove(st.inventory, it.uid);
+        st.gold += v;
+        ui.toast('판매: +' + U.fmt(v) + 'G', 'gold');
+        renderShop(); C.save(st);
+      };
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+  }
+
+  /* =====================================================
+     카드 상점
+     ===================================================== */
+  function genCardStock() {
+    const st = FG.state;
+    const cap = tierCap();
+    const rarPool = ['common', 'common', 'magic', 'magic', 'rare'];
+    if (cap >= 3) rarPool.push('rare');
+    if (cap >= 4) rarPool.push('epic');
+    const stock = [];
+    for (let i = 0; i < 5; i++) {
+      const want = U.pick(rarPool);
+      let pool = D.CARD_LIST.filter(id => D.CARDS[id].rarity === want);
+      if (!pool.length) pool = D.CARD_LIST;
+      const defId = U.pick(pool);
+      const upgraded = U.chance(0.15);
+      stock.push({
+        def: defId, up: upgraded,
+        price: Math.round(D.CARDS[defId].price * (upgraded ? 1.8 : 1) * U.rand(0.9, 1.15))
+      });
+    }
+    st.cardShopStock = stock;
+  }
+
+  function renderCardShop() {
+    const st = FG.state;
+    if (!st.cardShopStock) genCardStock();
+    const box = $('#cardshop-stock');
+    box.innerHTML = '';
+    if (!st.cardShopStock.length) box.appendChild(el('p', 'muted', '재고가 없습니다. 새로고침하세요.'));
+
+    st.cardShopStock.forEach((entry, i) => {
+      const c = { uid: 'preview', def: entry.def, up: entry.up };
+      const n = ui.cardNode(c, { price: entry.price, badge: entry.up ? '강화' : null });
+      if (st.gold < entry.price) n.classList.add('unplayable');
+      n.onclick = () => {
+        if (st.gold < entry.price) { ui.toast('골드가 부족합니다.', 'bad'); return; }
+        st.gold -= entry.price;
+        const card = C.makeCard(entry.def, entry.up);
+        st.cards.push(card);
+        st.cardShopStock.splice(i, 1);
+        ui.toast('카드 구매: ' + C.cardName(card), 'gold');
+        renderCardShop(); C.save(st);
+      };
+      box.appendChild(n);
+    });
+
+    renderCraft();
+    ui.refreshHud();
+  }
+
+  function renderCraft() {
+    const st = FG.state;
+    const box = $('#cardshop-craft');
+    box.innerHTML = '';
+    D.RECIPES.forEach(r => {
+      const row = el('div', 'craft-row');
+      const costTxt = Object.keys(r.cost).map(k =>
+        k === 'gold' ? '🪙 ' + U.fmt(r.cost.gold)
+          : D.ITEMS[k].icon + ' ' + D.ITEMS[k].name + ' ×' + r.cost[k] + ' (보유 ' + C.countMaterial(st, k) + ')'
+      ).join(' · ');
+      row.innerHTML = '<div class="c-body"><div><b>' + r.name + '</b></div>' +
+        '<div class="muted small">' + r.desc + '</div>' +
+        '<div class="c-cost">' + costTxt + '</div></div>';
+      const b = el('button', 'primary', '실행');
+      b.disabled = !C.canAfford(st, r.cost);
+      b.onclick = () => runRecipe(r);
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+  }
+
+  function runRecipe(r) {
+    const st = FG.state;
+    if (!C.canAfford(st, r.cost)) { ui.toast('재료가 부족합니다.', 'bad'); return; }
+
+    if (r.kind === 'upgradeCard') {
+      const cands = st.cards.filter(c => !c.up);
+      if (!cands.length) { ui.toast('강화할 카드가 없습니다.', 'bad'); return; }
+      ui.chooser('강화할 카드 선택', cands.map(c => ({
+        value: c.uid,
+        html: '<span class="l-icon">' + D.CARDS[c.def].art + '</span><div style="flex:1">' +
+          '<div>' + C.cardName(c) + '</div><div class="muted small">' + C.cardDesc(c) + '</div></div>'
+      })), uid => {
+        const c = st.cards.find(x => x.uid === uid);
+        if (!c) return;
+        C.payCost(st, r.cost);
+        c.up = true;
+        ui.toast('강화 완료: ' + C.cardName(c), 'good');
+        renderCardShop(); C.save(st);
+      });
+      return;
+    }
+
+    if (r.kind === 'removeCard') {
+      if (st.cards.length <= 10) { ui.toast('카드가 10장 이하여서 제거할 수 없습니다.', 'bad'); return; }
+      ui.chooser('제거할 카드 선택', st.cards.map(c => ({
+        value: c.uid,
+        html: '<span class="l-icon">' + D.CARDS[c.def].art + '</span><div style="flex:1">' +
+          '<div>' + C.cardName(c) + '</div><div class="muted small">' + C.cardDesc(c) + '</div></div>'
+      })), uid => {
+        C.payCost(st, r.cost);
+        st.cards = st.cards.filter(x => x.uid !== uid);
+        st.decks.forEach(d => { d.cards = d.cards.filter(u => u !== uid); });
+        ui.toast('카드를 제거했습니다.');
+        renderCardShop(); C.save(st);
+      });
+      return;
+    }
+
+    if (r.kind === 'randomCard') {
+      C.payCost(st, r.cost);
+      let pool = D.CARD_LIST.filter(id => D.CARDS[id].rarity === r.rarity);
+      if (!pool.length) pool = D.CARD_LIST;
+      const c = C.makeCard(U.pick(pool));
+      st.cards.push(c);
+      ui.modal('<h2>🃏 합성 성공</h2><div class="center" style="display:flex;justify-content:center;margin-top:10px"></div>',
+        [{ label: '확인' }]);
+      $('#modal').querySelector('.center').appendChild(ui.cardNode(c));
+      renderCardShop(); C.save(st);
+      return;
+    }
+
+    if (r.kind === 'rerollAffix') {
+      const cands = st.inventory.filter(i => i.affixes && i.affixes.length);
+      const eq = Object.keys(st.equipped).map(k => st.equipped[k]).filter(i => i && i.affixes && i.affixes.length);
+      const all = cands.concat(eq);
+      if (!all.length) { ui.toast('랜덤 옵션이 있는 장비가 없습니다.', 'bad'); return; }
+      ui.chooser('재감정할 장비 선택', all.map(it => ({
+        value: it.uid,
+        html: '<span class="l-icon">' + C.displayIcon(it) + '</span><div style="flex:1">' +
+          '<div class="r-' + it.rarity + '">' + C.itemName(it) + '</div>' +
+          '<div class="muted small">' + it.affixes.map(a => D.STATS[a.k].name + ' ' + D.STATS[a.k].fmt(a.v)).join(' · ') + '</div></div>'
+      })), uid => {
+        const it = all.find(x => x.uid === uid);
+        if (!it) return;
+        C.payCost(st, r.cost);
+        // 접사 재생성
+        const fresh = C.makeItem(it.def, { rarity: it.rarity });
+        it.affixes = fresh.affixes;
+        it.prefix = fresh.prefix;
+        C.recomputeHp(st);
+        ui.modal('<h2>🔮 재감정 완료</h2><p class="center r-' + it.rarity + '">' + C.itemName(it) + '</p>' +
+          '<div class="loot-list">' + it.affixes.map(a =>
+            '<div class="loot-row"><span class="l-icon">✨</span><div style="flex:1" class="d-affix">' +
+            D.STATS[a.k].name + ' ' + D.STATS[a.k].fmt(a.v) + '</div></div>').join('') + '</div>',
+          [{ label: '확인' }]);
+        renderCardShop(); ui.refreshHud(); C.save(st);
+      });
+      return;
+    }
+  }
+
+  /* =====================================================
+     덱 보관함
+     ===================================================== */
+  let cardFilter = '';
+
+  function renderDeck() {
+    const st = FG.state;
+    const sel = $('#deck-select');
+    sel.innerHTML = '';
+    st.decks.forEach((d, i) => {
+      const o = el('option', null, d.name + ' (' + d.cards.length + ')');
+      o.value = i;
+      sel.appendChild(o);
+    });
+    sel.value = st.activeDeck;
+    sel.onchange = () => { st.activeDeck = parseInt(sel.value, 10); renderDeck(); C.save(st); };
+
+    const deck = C.activeDeck(st);
+    const inDeck = C.deckCards(st);
+    $('#deck-count').textContent = inDeck.length + '장' + (inDeck.length < 10 ? ' — 최소 10장 필요!' : '');
+    $('#deck-count').style.color = inDeck.length < 10 ? '#e05555' : '';
+
+    const dbox = $('#deck-cards');
+    dbox.innerHTML = '';
+    if (!inDeck.length) dbox.appendChild(el('p', 'muted', '덱이 비어 있습니다. 오른쪽에서 카드를 추가하세요.'));
+    inDeck.forEach(c => {
+      const n = ui.cardNode(c, { badge: '−' });
+      n.title = '클릭하여 덱에서 제외';
+      n.onclick = () => {
+        const i = deck.cards.indexOf(c.uid);
+        if (i >= 0) deck.cards.splice(i, 1);
+        renderDeck(); C.save(st);
+      };
+      dbox.appendChild(n);
+    });
+
+    const pool = st.cards.filter(c => deck.cards.indexOf(c.uid) < 0)
+      .filter(c => !cardFilter || C.cardName(c).indexOf(cardFilter) >= 0);
+    $('#pool-count').textContent = pool.length + '장';
+    const pbox = $('#pool-cards');
+    pbox.innerHTML = '';
+    if (!pool.length) pbox.appendChild(el('p', 'muted', '추가할 카드가 없습니다.'));
+    pool.forEach(c => {
+      const n = ui.cardNode(c, { badge: '+' });
+      n.title = '클릭하여 덱에 추가';
+      n.onclick = () => { deck.cards.push(c.uid); renderDeck(); C.save(st); };
+      pbox.appendChild(n);
+    });
+  }
+
+  /* =====================================================
+     도감
+     ===================================================== */
+  function renderCodex() {
+    const st = FG.state;
+    const box = $('#codex-list');
+    box.innerHTML = '';
+    D.MONSTERS.forEach(m => {
+      const rec = st.codex[m.id];
+      const n = el('div', 'codex-card' + (rec ? '' : ' unknown'));
+      n.innerHTML = '<div class="cx-icon">' + (rec ? m.icon : '❔') + '</div>' +
+        '<div class="cx-name">' + (rec ? m.name : '???') + '</div>' +
+        '<div class="cx-count">T' + m.tier + (rec ? ' · ' + rec.count + '마리' : ' · 미발견') + '</div>' +
+        (rec ? '<div class="cx-count r-' + rec.bestRarity + '">최고 ' + D.RARITY[rec.bestRarity].name + '</div>' : '');
+      if (rec) {
+        ui.bindTooltip(n, () => '<h4>' + m.name + '</h4>' +
+          '<div class="tt-stats">' +
+          '<div class="tt-row"><span>체력</span><b>' + m.hp + '</b></div>' +
+          '<div class="tt-row"><span>티어</span><b>' + m.tier + '</b></div>' +
+          '<div class="tt-row"><span>분해 재료</span><b>' +
+          m.salvage.filter((v, i, a) => a.indexOf(v) === i).map(id => D.ITEMS[id].name).join(', ') + '</b></div>' +
+          '</div>');
+      }
+      box.appendChild(n);
+    });
+  }
+
+  /* =====================================================
+     초기화
+     ===================================================== */
+  function init() {
+    $('#btn-reroll-shop').addEventListener('click', () => {
+      const st = FG.state;
+      if (st.gold < 50) { ui.toast('골드가 부족합니다.', 'bad'); return; }
+      st.gold -= 50; genShopStock(); renderShop(); C.save(st);
+    });
+    $('#btn-reroll-cardshop').addEventListener('click', () => {
+      const st = FG.state;
+      if (st.gold < 80) { ui.toast('골드가 부족합니다.', 'bad'); return; }
+      st.gold -= 80; genCardStock(); renderCardShop(); C.save(st);
+    });
+    $('#card-filter').addEventListener('input', e => {
+      cardFilter = e.target.value.trim();
+      renderDeck();
+    });
+  }
+
+  ui.onEnter.shop = renderShop;
+  ui.onEnter.cardshop = renderCardShop;
+  ui.onEnter.deck = renderDeck;
+  ui.onEnter.codex = renderCodex;
+
+  FG.shops = { init, renderShop, renderCardShop, renderDeck, renderCodex };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   main.js — 부트스트랩
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const C = FG.core, U = FG.U, ui = FG.ui, $ = ui.$;
+
+  function boot() {
+    // 상태 로드
+    const loaded = C.load();
+    FG.state = loaded || C.newGame();
+
+    // 내비게이션
+    ui.$$('[data-nav]').forEach(b => {
+      b.addEventListener('click', () => ui.show(b.dataset.nav));
+    });
+    $('#btn-save').addEventListener('click', () => {
+      if (C.save(FG.state)) ui.toast('저장했습니다.', 'good');
+      else ui.toast('저장에 실패했습니다.', 'bad');
+    });
+
+    // 모달 배경 클릭으로 닫기 방지 (선택 실수 방지) — ESC 로만 닫힘
+    $('#modal-backdrop').addEventListener('click', ev => {
+      if (ev.target.id === 'modal-backdrop') { /* 무시 */ }
+    });
+    window.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') ui.closeModal(true);
+    });
+
+    // 시스템 초기화
+    FG.fishing.init();
+    FG.battle.init();
+    FG.inventory.init();
+    FG.shops.init();
+
+    ui.show('map');
+    ui.refreshHud();
+
+    // 자동 저장
+    setInterval(() => C.save(FG.state), 20000);
+    window.addEventListener('beforeunload', () => C.save(FG.state));
+
+    if (!FG.state.seenIntro) {
+      FG.state.seenIntro = true;
+      intro();
+    } else if (loaded) {
+      ui.toast('저장된 게임을 불러왔습니다.', 'good');
+    }
+  }
+
+  function intro() {
+    ui.modal(
+      '<h2>🎣 심연의 낚시꾼</h2>' +
+      '<p class="center muted">물속에는 물고기만 있는 게 아니다.</p>' +
+      '<div class="loot-list">' +
+      '<div class="loot-row"><span class="l-icon">🎣</span><div style="flex:1"><b>낚시</b><div class="muted small">캐스팅 → 입질에 챔질 → 릴링. 화면을 <b>누르고 있으면</b> 릴을 감고, 놓으면 장력이 빠집니다.</div></div></div>' +
+      '<div class="loot-row"><span class="l-icon">🐡</span><div style="flex:1"><b>몬스터 전투</b><div class="muted small">몬스터가 낚이면 카드 배틀이 시작됩니다. 이기면 사체와 전리품을 얻습니다.</div></div></div>' +
+      '<div class="loot-row"><span class="l-icon">🪝</span><div style="flex:1"><b>루어 교체</b><div class="muted small">새로운 루어로 바꿀 때마다 <b>신선도</b>가 올라 더 높은 등급의 몬스터가 낚입니다.</div></div></div>' +
+      '<div class="loot-row"><span class="l-icon">🔪</span><div style="flex:1"><b>분해</b><div class="muted small">칼을 장착하고 사체·장비를 분해해 재료를 얻어 카드 상점에서 사용하세요.</div></div></div>' +
+      '<div class="loot-row"><span class="l-icon">🃏</span><div style="flex:1"><b>카드</b><div class="muted small">카드도 낚입니다. 덱 보관함에서 최소 10장의 덱을 구성하세요.</div></div></div>' +
+      '</div>',
+      [{ label: '🗺️ 시작하기', fn: () => { C.save(FG.state); } }]
+    );
+  }
+
+  // 디버그/초기화용
+  FG.reset = function () {
+    C.wipe();
+    location.reload();
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(window.FG);
+</script>
+</body>
+</html>

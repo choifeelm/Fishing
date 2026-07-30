@@ -525,13 +525,18 @@
       swapLure();
     });
 
-    // 낚시 화면 클릭 = 주 동작 (캐스팅 / 챔질)
-    $('#fish-scene').addEventListener('mousedown', e => {
+    // 낚시 화면 누름 = 주 동작 (캐스팅 / 챔질), 릴링 중에는 누르고 있으면 감김
+    // pointer 이벤트라 마우스와 터치가 같은 코드로 동작한다
+    $('#fish-scene').addEventListener('pointerdown', e => {
       if (ui.currentScreen() !== 'fishing') return;
       if (phase === 'fight') { holding = true; e.preventDefault(); return; }
       onPrimary();
     });
-    window.addEventListener('mouseup', () => { holding = false; });
+    const release = () => { holding = false; };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    // 화면 밖으로 손가락이 나가도 놓은 것으로 처리
+    window.addEventListener('blur', release);
     // 스페이스바 지원
     window.addEventListener('keydown', e => {
       if (ui.currentScreen() !== 'fishing') return;

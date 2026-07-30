@@ -53,7 +53,7 @@
       '<h2>🎣 심연의 낚시꾼</h2>' +
       '<p class="center muted">물속에는 물고기만 있는 게 아니다.</p>' +
       '<div class="loot-list">' +
-      '<div class="loot-row"><span class="l-icon">🎣</span><div style="flex:1"><b>낚시</b><div class="muted small">캐스팅 → 입질에 챔질 → 릴링 미니게임. 마우스를 누르고 있으면 릴을 감습니다.</div></div></div>' +
+      '<div class="loot-row"><span class="l-icon">🎣</span><div style="flex:1"><b>낚시</b><div class="muted small">캐스팅 → 입질에 챔질 → 릴링. 화면을 <b>누르고 있으면</b> 릴을 감고, 놓으면 장력이 빠집니다.</div></div></div>' +
       '<div class="loot-row"><span class="l-icon">🐡</span><div style="flex:1"><b>몬스터 전투</b><div class="muted small">몬스터가 낚이면 카드 배틀이 시작됩니다. 이기면 사체와 전리품을 얻습니다.</div></div></div>' +
       '<div class="loot-row"><span class="l-icon">🪝</span><div style="flex:1"><b>루어 교체</b><div class="muted small">새로운 루어로 바꿀 때마다 <b>신선도</b>가 올라 더 높은 등급의 몬스터가 낚입니다.</div></div></div>' +
       '<div class="loot-row"><span class="l-icon">🔪</span><div style="flex:1"><b>분해</b><div class="muted small">칼을 장착하고 사체·장비를 분해해 재료를 얻어 카드 상점에서 사용하세요.</div></div></div>' +
