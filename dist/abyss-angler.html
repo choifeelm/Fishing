@@ -645,11 +645,12 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 /* 독이 화면 왼쪽을 차지하므로 본문을 밀어준다 */
 #hud,.screen{padding-left:98px}
 #screen-battle{padding-left:0}
-/* 전투 중에는 집중을 위해 독을 치운다 */
+/* 전투 중에는 집중을 위해 독을 흐린다.
+   화면 밖으로 밀어내면 상태가 꼬였을 때 되돌릴 방법이 없으므로
+   제자리에 두고 투명도와 클릭만 끈다. */
 body.in-battle #dock{
   opacity:0;pointer-events:none;
-  transform:translateY(-50%) translateX(-110px);
-  transition:opacity .25s, transform .25s;
+  transition:opacity .25s;
 }
 
 /* =====================================================
@@ -722,7 +723,8 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
     left:50%;top:auto;bottom:calc(100% + 10px);
     transform:translateX(-50%) scale(.9);
   }
-  body.in-battle #dock{transform:translateX(-50%) translateY(120px)}
+  /* 모바일도 제자리에서 흐리기만 한다 (translate 로 밀어내지 않는다) */
+  body.in-battle #dock{transform:translateX(-50%)}
 
   /* 독이 아래를 가리므로 여백은 아래쪽 .screen 규칙에서 한 번에 준다 */
   #hud{padding-left:8px}
