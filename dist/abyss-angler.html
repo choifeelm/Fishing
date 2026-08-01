@@ -1094,6 +1094,993 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   .fx-shake-soft,.fx-shake-mid,.fx-shake-hard{animation:none}
 }
 </style>
+<style>
+/* =========================================================
+   aaa.css — 마감 레이어 (main.css 다음에 로드)
+   토큰 · 재질 · 환경 깊이 · 카드 프레임
+   ========================================================= */
+
+:root{
+  /* 타입 스케일 — 임의 값을 쓰지 않는다 */
+  --fs-micro:11px;   /* 라벨·캡션 */
+  --fs-small:12.5px; /* 보조 설명 */
+  --fs-body:14px;    /* 본문 */
+  --fs-lead:16px;    /* 강조 본문 */
+  --fs-h3:19px;
+  --fs-h2:24px;
+  --fs-display:34px;
+
+  /* 간격 스케일 (4의 배수) */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+
+  /* 모서리 — 4단계로 통일 */
+  --r-sm:6px; --r-md:10px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
+
+  /* 고도(그림자) */
+  --e-1:0 1px 2px rgba(0,0,0,.5);
+  --e-2:0 4px 12px rgba(0,0,0,.5);
+  --e-3:0 10px 30px rgba(0,0,0,.55);
+  --e-4:0 22px 60px rgba(0,0,0,.65);
+
+  /* 재질: 위에서 오는 빛 + 안쪽 테두리 */
+  --rim:inset 0 1px 0 rgba(255,255,255,.07);
+  --rim-strong:inset 0 1px 0 rgba(255,255,255,.13);
+
+  /* 심해 색온도 */
+  --deep-0:#050810;
+  --deep-1:#0a1220;
+  --deep-2:#122032;
+  --teal:#4ec9d4;
+  --teal-dim:#2b7f89;
+  --amber:#ffb45e;
+}
+
+/* ===== 타이포그래피 정돈 ===== */
+body{font-size:var(--fs-body);letter-spacing:.1px}
+.small,.muted.small{font-size:var(--fs-small)}
+.screen-title{
+  font-size:var(--fs-h2);letter-spacing:-.3px;font-weight:800;
+  display:flex;align-items:center;gap:var(--sp-2);
+  margin-bottom:var(--sp-3);
+}
+h3{font-size:var(--fs-h3);letter-spacing:-.2px;font-weight:700}
+/* 숫자는 자리폭 고정 — 값이 흔들리지 않는다 */
+.hud-stats,.hpbar span,.fx-num,#energy-orb,.pilecount,.s-price,.totals,.d-stats,.bar-row{
+  font-variant-numeric:tabular-nums;
+}
+/* 마이크로 라벨은 대문자 자간 */
+.card .c-type,.eslot .es-label,.map-node .sub,.pilecount{
+  text-transform:none;letter-spacing:.6px;font-size:var(--fs-micro);
+}
+.muted{color:#93a1b4}          /* 대비 상향 (기존 #7b8798 은 어두웠다) */
+
+/* ===== 패널 재질 ===== */
+.panel{
+  border-radius:var(--r-lg);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 38%),
+    linear-gradient(180deg, #1a2233, #10161f);
+  border:1px solid rgba(140,180,215,.14);
+  box-shadow:var(--e-2), var(--rim);
+  padding:var(--sp-4);
+}
+
+/* ===== 버튼: 3상태 + 눌림 깊이 ===== */
+button.primary{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg,#3aa3b0,#1d6069);
+  border:1px solid rgba(120,235,245,.55);
+  box-shadow:var(--e-2), var(--rim-strong);
+  font-weight:700;letter-spacing:.2px;
+  padding:10px 18px;
+  transition:filter .14s, transform .1s, box-shadow .14s;
+}
+button.primary:hover{filter:brightness(1.16);box-shadow:var(--e-3), var(--rim-strong), 0 0 20px rgba(78,201,212,.35)}
+button.primary:active{transform:translateY(1px);box-shadow:var(--e-1), inset 0 2px 6px rgba(0,0,0,.45)}
+button.ghost{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(140,180,215,.18);
+  box-shadow:var(--rim);
+  transition:background .14s, border-color .14s, transform .1s;
+}
+button.ghost:hover{background:rgba(120,180,220,.14);border-color:rgba(140,200,235,.4)}
+button.ghost:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ===== 전투 무대: 환경 깊이 ===== */
+#battle-stage{
+  background:
+    radial-gradient(90% 60% at 50% 108%, rgba(60,180,200,.13), transparent 62%),
+    radial-gradient(70% 44% at 50% -8%, rgba(90,200,230,.16), transparent 70%),
+    linear-gradient(180deg, var(--deep-0) 0%, var(--deep-1) 42%, var(--deep-2) 100%);
+  overflow:hidden;
+}
+/* 수면에서 내려오는 빛기둥 */
+#battle-stage::before{
+  content:"";position:absolute;left:0;right:0;top:-12%;height:86%;
+  background:
+    linear-gradient(101deg, transparent 32%, rgba(150,225,245,.09) 36%, transparent 40%),
+    linear-gradient(94deg,  transparent 52%, rgba(150,225,245,.07) 55%, transparent 59%),
+    linear-gradient(86deg,  transparent 68%, rgba(150,225,245,.10) 72%, transparent 76%);
+  filter:blur(1px);
+  animation:aaa-rays 14s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes aaa-rays{
+  from{transform:translateX(-2%) scaleY(1)}
+  to  {transform:translateX(2%)  scaleY(1.04)}
+}
+/* 바닥면 — 캐릭터가 설 자리 */
+#battle-stage::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:
+    linear-gradient(180deg, transparent, rgba(10,40,56,.55) 62%, rgba(6,26,38,.9)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 2px, transparent 2px 76px);
+  pointer-events:none;
+}
+/* 떠다니는 기포 */
+#battle-bg{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+#battle-bg i{
+  position:absolute;bottom:-30px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, rgba(220,250,255,.75), rgba(120,200,225,.18) 62%, transparent 70%);
+  animation:aaa-bubble linear infinite;
+}
+@keyframes aaa-bubble{
+  0%  {transform:translateY(0) translateX(0) scale(.7);opacity:0}
+  12% {opacity:.75}
+  88% {opacity:.5}
+  100%{transform:translateY(-102vh) translateX(var(--drift,14px)) scale(1.05);opacity:0}
+}
+
+/* 캐릭터 발판 + 림라이트 */
+.combatant{position:relative}
+.combatant .portrait{position:relative;z-index:1}
+.combatant .portrait::before{
+  content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  width:118px;height:26px;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(90,200,225,.30), rgba(60,150,180,.10) 62%, transparent 72%);
+  z-index:-1;
+}
+.combatant .portrait::after{
+  width:104px;height:16px;margin-top:2px;
+  background:radial-gradient(closest-side, rgba(0,0,0,.62), transparent 76%);
+}
+.combatant .portrait .spr{filter:drop-shadow(0 0 14px rgba(120,215,240,.22)) drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+
+/* ===== 체력바: 프레임 + 눈금 + 광택 ===== */
+.hpbar{
+  height:26px;border-radius:var(--r-sm);
+  background:linear-gradient(180deg,#1b0f11,#0e0809);
+  border:1px solid rgba(255,150,150,.22);
+  box-shadow:var(--e-1), inset 0 2px 6px rgba(0,0,0,.7);
+  overflow:hidden;
+}
+.hpbar i{
+  background:linear-gradient(180deg,#ff7a6a,#c4302b 55%,#8e1f1c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+}
+.hpbar::after{           /* 10칸 눈금 */
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.4) calc(10% - 1px) 10%);
+}
+.hpbar span{font-size:var(--fs-micro);font-weight:800;letter-spacing:.4px;
+  text-shadow:0 1px 2px rgba(0,0,0,.95)}
+
+/* 적/플레이어 이름 */
+.combatant .cname{font-size:var(--fs-lead);font-weight:800;letter-spacing:-.2px}
+
+/* 의도 배지: 위협 표시 */
+.intent{
+  border-radius:var(--r-pill);
+  background:linear-gradient(180deg, rgba(60,26,20,.92), rgba(30,12,10,.92));
+  border:1px solid rgba(255,150,90,.42);
+  box-shadow:var(--e-2), var(--rim), 0 0 18px rgba(255,140,70,.18);
+  font-weight:700;font-size:var(--fs-body);
+  padding:6px 15px;
+}
+
+/* ===== HUD: 캡슐 프레임 ===== */
+#hud{
+  background:linear-gradient(180deg, rgba(24,33,48,.96), rgba(11,16,24,.96));
+  border-bottom:1px solid rgba(140,180,215,.14);
+  box-shadow:0 6px 22px rgba(0,0,0,.45), var(--rim);
+  padding:10px 18px;
+}
+.hud-stats{gap:var(--sp-2)}
+.hud-stats .stat{
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(140,180,215,.12);
+  border-radius:var(--r-pill);
+  padding:5px 13px;font-size:var(--fs-small);font-weight:700;
+  box-shadow:var(--rim);
+}
+.brand{font-size:var(--fs-lead);letter-spacing:-.2px}
+.xpbar{width:110px;height:8px;border-radius:var(--r-pill);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.xpbar i{box-shadow:0 0 10px rgba(78,201,212,.6)}
+
+/* ===== 전투 하단 바 ===== */
+#battle-bottom{
+  background:linear-gradient(180deg, rgba(16,23,34,.97), rgba(7,11,17,.99));
+  border-top:1px solid rgba(140,180,215,.16);
+  box-shadow:0 -10px 34px rgba(0,0,0,.5), var(--rim);
+}
+#energy-orb{
+  width:66px;height:66px;
+  background:
+    radial-gradient(circle at 34% 28%, #b8f6ff, #4ec9d4 34%, #12525c 78%);
+  border:2px solid rgba(150,240,250,.75);
+  box-shadow:0 0 26px rgba(78,201,212,.5), var(--e-2), inset 0 -6px 14px rgba(0,0,0,.4);
+}
+#energy-orb b{font-size:26px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.pilecount{
+  background:rgba(255,255,255,.045);border:1px solid rgba(140,180,215,.12);
+  border-radius:var(--r-pill);padding:3px 11px;color:#a9b7c8;
+}
+#battle-log{
+  font-size:var(--fs-micro);color:#7f8fa3;
+  background:linear-gradient(90deg, rgba(6,11,18,.7), transparent);
+  border-left:2px solid rgba(120,180,210,.25);
+  padding:6px 10px;border-radius:0 var(--r-sm) var(--r-sm) 0;
+}
+
+/* ===== 카드: 등급 프레임 + 아트 창 ===== */
+.card{
+  border-radius:var(--r-md);
+  border-width:1px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 26%),
+    linear-gradient(180deg, #232e40, #131a26 62%, #0e131c);
+  box-shadow:var(--e-2), var(--rim);
+  padding:9px 9px 10px;
+  gap:6px;
+}
+/* 등급색 테두리를 이중으로 (외곽 얇은 선 + 내부 발광) */
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 22px rgba(0,0,0,.5);
+}
+.card .c-name{
+  font-size:13.5px;font-weight:800;letter-spacing:-.2px;
+  margin-top:8px;text-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+/* 아트 창 */
+.card .c-art{
+  margin:2px 0;padding:8px 0;border-radius:var(--r-sm);
+  background:
+    radial-gradient(70% 90% at 50% 20%, rgba(120,200,230,.14), transparent 72%),
+    linear-gradient(180deg, #0c1219, #070b11);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.card .c-type{
+  color:#8a99ad;border-top:1px solid rgba(255,255,255,.07);
+  border-bottom:1px solid rgba(0,0,0,.4);
+  padding:4px 0;background:rgba(0,0,0,.22);
+}
+.card .c-desc{font-size:var(--fs-small);color:#cdd7e4;padding:0 2px}
+.card .c-desc b{color:#ffd75e;text-shadow:0 0 8px rgba(255,215,94,.35)}
+/* 비용 보석 */
+.card .c-cost{
+  width:34px;height:34px;top:-12px;left:-12px;
+  background:radial-gradient(circle at 34% 28%, #b8f6ff, #4ec9d4 38%, #12525c 82%);
+  border:2px solid rgba(160,245,255,.85);
+  box-shadow:0 0 16px rgba(78,201,212,.6), var(--e-2), inset 0 -4px 8px rgba(0,0,0,.4);
+  font-size:17px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+/* 유형별 색 강조 */
+.card.t-attack{background:
+  linear-gradient(180deg, rgba(255,140,110,.10), rgba(255,255,255,0) 30%),
+  linear-gradient(180deg, #2b2532, #17131b 62%, #100d14)}
+.card.t-skill{background:
+  linear-gradient(180deg, rgba(110,170,255,.10), rgba(255,255,255,0) 30%),
+  linear-gradient(180deg, #212b3d, #121924 62%, #0d1219)}
+.card.t-power{background:
+  linear-gradient(180deg, rgba(190,120,255,.11), rgba(255,255,255,0) 30%),
+  linear-gradient(180deg, #2a2438, #17121f 62%, #100c16)}
+/* 강화 카드는 은은한 광택이 흐른다 */
+.card.up{border-color:#7bffcf !important}
+.card.up::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg, transparent 38%, rgba(180,255,230,.16) 47%, transparent 56%);
+  background-size:250% 100%;
+  animation:aaa-foil 3.4s ease-in-out infinite;
+}
+@keyframes aaa-foil{0%{background-position:130% 0}55%,100%{background-position:-40% 0}}
+
+/* ===== 인벤토리 격자 재질 ===== */
+#inv-grid{
+  border-radius:var(--r-md);
+  background:
+    repeating-linear-gradient(0deg, rgba(120,170,210,.10) 0 1px, transparent 1px var(--cell)),
+    repeating-linear-gradient(90deg, rgba(120,170,210,.10) 0 1px, transparent 1px var(--cell)),
+    linear-gradient(180deg,#0c111a,#080c13);
+  border:1px solid rgba(140,180,215,.16);
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.7);
+}
+.inv-item{
+  border-radius:var(--r-sm);
+  background:linear-gradient(180deg, rgba(58,72,96,.92), rgba(24,31,44,.94));
+  box-shadow:var(--e-1), var(--rim);
+}
+.inv-item:hover{box-shadow:var(--e-2), var(--rim), 0 0 16px rgba(120,200,235,.35)}
+/* 고등급은 은은히 빛난다 */
+.inv-item.b-legend{box-shadow:var(--e-1), var(--rim), 0 0 14px rgba(255,138,61,.35)}
+.inv-item.b-mythic{box-shadow:var(--e-1), var(--rim), 0 0 16px rgba(123,255,207,.4)}
+.inv-item.b-epic  {box-shadow:var(--e-1), var(--rim), 0 0 12px rgba(196,107,255,.3)}
+.i-stack{
+  background:rgba(0,0,0,.72);border-radius:var(--r-sm);padding:0 4px;
+  font-size:var(--fs-micro);
+}
+.eslot{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg,#111825,#0a0f17);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.6);
+}
+.eslot.filled{box-shadow:inset 0 2px 8px rgba(0,0,0,.5), var(--rim)}
+
+/* ===== 목록 행 ===== */
+.shop-row,.loot-row,.craft-row{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+  border:1px solid rgba(140,180,215,.12);
+  box-shadow:var(--rim);
+}
+.shop-row:hover{border-color:rgba(140,200,235,.34);background:rgba(120,180,220,.09)}
+
+/* ===== 지도 ===== */
+#map-canvas{
+  border-radius:var(--r-lg);
+  border:1px solid rgba(140,180,215,.16);
+  box-shadow:var(--e-3), var(--rim);
+  background:
+    radial-gradient(60% 50% at 22% 28%, rgba(45,120,150,.34), transparent 70%),
+    radial-gradient(52% 44% at 76% 66%, rgba(30,90,120,.30), transparent 72%),
+    radial-gradient(90% 70% at 50% 120%, rgba(10,40,60,.7), transparent 70%),
+    linear-gradient(180deg,#0d1b26,#060f18);
+}
+.map-node .pin{
+  border-radius:var(--r-pill);
+  background:radial-gradient(circle at 36% 28%, #2c3f56, #0f1620 76%);
+  border:2px solid rgba(140,180,215,.28);
+  box-shadow:var(--e-2), var(--rim-strong), 0 0 0 5px rgba(0,0,0,.32);
+}
+.map-node:hover .pin{border-color:var(--teal);box-shadow:var(--e-3), 0 0 22px rgba(78,201,212,.5)}
+.map-node.selected .pin{
+  border-color:var(--teal);
+  box-shadow:0 0 0 5px rgba(0,0,0,.32), 0 0 28px rgba(78,201,212,.65);
+}
+.map-node .label{font-size:var(--fs-small);font-weight:700}
+
+/* ===== 모달 ===== */
+#modal{
+  border-radius:var(--r-xl);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0) 24%),
+    linear-gradient(180deg,#1b2434,#0d131c);
+  border:1px solid rgba(140,190,225,.22);
+  box-shadow:var(--e-4), var(--rim-strong), 0 0 60px rgba(40,120,150,.14);
+  padding:var(--sp-5);
+}
+#modal h2{font-size:var(--fs-h2);letter-spacing:-.3px}
+#modal-backdrop{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+
+/* ===== 독 ===== */
+#dock{border-radius:var(--r-xl);box-shadow:var(--e-4), var(--rim-strong)}
+.dock-item{border-radius:var(--r-lg)}
+
+/* ===== 툴팁 ===== */
+#tooltip{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg,#141d2a,#0a0f16);
+  border:1px solid rgba(140,190,225,.26);
+  box-shadow:var(--e-3), var(--rim);
+  font-size:var(--fs-small);
+}
+
+/* ===== 도감 카드 ===== */
+.codex-card{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+  border:1px solid rgba(140,180,215,.13);
+  box-shadow:var(--rim);
+  transition:transform .16s, box-shadow .16s, border-color .16s;
+}
+.codex-card:not(.unknown):hover{
+  transform:translateY(-3px);
+  border-color:rgba(140,200,235,.4);
+  box-shadow:var(--e-2), 0 0 20px rgba(78,201,212,.25);
+}
+
+/* ===== 낚시터 씬 ===== */
+#fish-scene{
+  border-radius:var(--r-lg);
+  border:1px solid rgba(140,180,215,.16);
+  box-shadow:var(--e-3), var(--rim);
+}
+#fight-ui{
+  border-radius:var(--r-lg);
+  background:linear-gradient(180deg, rgba(14,21,31,.94), rgba(6,10,16,.96));
+  border:1px solid rgba(140,190,225,.24);
+  box-shadow:var(--e-4), var(--rim);
+}
+.gear-chip{
+  border-radius:var(--r-pill);
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border:1px solid rgba(140,180,215,.14);
+  box-shadow:var(--rim);
+  font-size:var(--fs-small);
+}
+.freshness{
+  border-radius:var(--r-pill);
+  background:linear-gradient(180deg, rgba(40,110,120,.55), rgba(20,60,68,.55));
+  border:1px solid rgba(90,220,235,.45);
+  box-shadow:var(--rim), 0 0 16px rgba(78,201,212,.18);
+  font-size:var(--fs-small);font-weight:700;
+}
+.bar{height:14px;border-radius:var(--r-pill);box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+.bar i{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* =========================================================
+   R3 — 카드 내부 배분 · 무대 구도 · 가독성
+   ========================================================= */
+
+/* 설명이 남는 공간을 채우고 세로 중앙에 앉는다 (카드 하단 공백 제거) */
+.card{min-height:198px}
+.card .c-desc{
+  flex:1;display:grid;place-items:center;
+  padding:4px 3px 2px;line-height:1.45;
+}
+.cardwrap .card{min-height:186px}
+/* 유형을 알려주는 하단 띠 */
+.card::after{
+  content:"";position:absolute;left:10px;right:10px;bottom:5px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);
+  opacity:.5;
+}
+.card.t-attack::after{color:#ff8a6a}
+.card.t-skill::after {color:#6fa8ff}
+.card.t-power::after {color:#c88aff}
+/* 강화 카드는 광택 오버레이가 ::after 를 쓰므로 띠를 숨긴다 */
+.card.up::after{background:linear-gradient(115deg, transparent 38%, rgba(180,255,230,.16) 47%, transparent 56%);
+  background-size:250% 100%;left:0;right:0;bottom:0;height:auto;inset:0;opacity:1;border-radius:inherit}
+
+/* 카드 이름이 비용 보석과 겹치지 않게 */
+.card .c-name{margin-top:10px;padding-left:14px;padding-right:2px;min-height:2.6em;
+  display:grid;place-items:center}
+
+/* ===== 무대 구도: 인물을 키우고 바닥을 올린다 ===== */
+#battle-stage{padding:20px 40px 92px;align-items:end}
+#battle-stage::after{height:46%}
+.combatant .portrait .spr{--spr-size:132px}
+.combatant .portrait::before{width:150px;height:32px;bottom:-8px}
+.combatant .portrait::after{width:130px;height:20px}
+.combatant{gap:10px}
+.hpbar{width:250px}
+
+/* 체력 눈금을 부드럽게 (배터리처럼 보이지 않게) */
+.hpbar::after{
+  background:repeating-linear-gradient(90deg,
+    transparent 0 calc(20% - 1px), rgba(0,0,0,.28) calc(20% - 1px) 20%);
+}
+/* 체력바 위 광택 */
+.hpbar i::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),transparent);
+}
+.hpbar i{position:relative}
+
+/* ===== 전투 로그: 읽히게 ===== */
+#battle-log{
+  width:270px;max-height:92px;bottom:14px;left:16px;
+  color:#93a5ba;font-size:var(--fs-small);line-height:1.5;
+  background:linear-gradient(90deg, rgba(8,14,22,.82), rgba(8,14,22,.25));
+  border-left:2px solid rgba(120,190,220,.4);
+  padding:8px 12px;
+}
+#battle-log div:first-child{color:#d6e4f2}
+
+/* ===== 상태 칩 ===== */
+.status-chip{
+  border-radius:var(--r-pill);font-size:var(--fs-micro);font-weight:700;
+  padding:3px 10px;box-shadow:var(--e-1), var(--rim);
+}
+
+/* =========================================================
+   R4 — 카드 설명 줄바꿈 회귀 수정
+   place-items:center 는 그리드 열을 min-content 로 줄여
+   "피해 / 4 / 를" 처럼 한 글자씩 쪼갰다.
+   열을 1fr 로 못박고 세로만 가운데 정렬한다.
+   ========================================================= */
+.card .c-desc{
+  display:grid;
+  grid-template-columns:1fr;   /* 열이 줄어들지 않게 */
+  align-content:center;
+  place-items:initial;
+  text-align:center;
+  word-break:keep-all;         /* 한국어 단어 중간에서 끊지 않는다 */
+}
+.card .c-name{
+  grid-template-columns:1fr;
+  place-items:initial;
+  align-content:center;
+  word-break:keep-all;
+}
+/* 손패 카드는 높이를 맞춰 바닥선을 정렬 */
+#hand .card{height:206px;min-height:0;margin:0 -4px}
+#hand .card:hover{z-index:12}
+
+/* =========================================================
+   R5 — 지도: 항로 · 안개 · 제목 도트
+   ========================================================= */
+.screen-title .spr,.fish-top h2 .spr{--spr-size:30px}
+
+#map-routes{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;
+}
+#map-routes .route{
+  fill:none;stroke:rgba(120,170,205,.16);stroke-width:2;
+  vector-effect:non-scaling-stroke;stroke-dasharray:5 7;stroke-linecap:round;
+}
+#map-routes .route.open{stroke:rgba(120,205,225,.42)}
+#map-routes .route.next{
+  stroke:rgba(255,190,110,.6);stroke-width:2.5;
+  animation:aaa-route 2.4s linear infinite;
+}
+@keyframes aaa-route{to{stroke-dashoffset:-24}}
+
+#map-nodes{z-index:1}
+/* 잠긴 곳은 안개에 잠긴다 */
+.map-node.locked .pin{
+  filter:grayscale(.85) brightness(.55);
+  border-color:rgba(140,180,215,.16);
+  box-shadow:var(--e-1), inset 0 0 20px rgba(0,0,0,.7);
+}
+.map-node.locked .label{color:#8b98a8;text-shadow:0 1px 3px #000}
+.map-node.locked::before{
+  content:"";position:absolute;left:50%;top:32px;transform:translate(-50%,-50%);
+  width:110px;height:110px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side, rgba(120,150,180,.14), transparent 70%);
+}
+/* 갈 수 있는 곳은 은은히 맥동한다 */
+.map-node:not(.locked) .pin{animation:aaa-pin 3.6s ease-in-out infinite}
+@keyframes aaa-pin{
+  0%,100%{box-shadow:var(--e-2), var(--rim-strong), 0 0 0 5px rgba(0,0,0,.32)}
+  50%    {box-shadow:var(--e-2), var(--rim-strong), 0 0 0 5px rgba(0,0,0,.32), 0 0 18px rgba(78,201,212,.34)}
+}
+.map-node.selected .pin{animation:none}
+
+/* 지도 상세 패널이 비어 보이지 않게 */
+#map-detail{min-height:104px;display:flex;flex-direction:column;justify-content:center}
+#map-detail h3{display:flex;align-items:center;gap:8px}
+#map-detail h3 .spr{--spr-size:30px}
+
+/* =========================================================
+   R6 — 인벤토리 레이아웃 · 스탯 목록
+   ========================================================= */
+/* 패널이 내용에 맞게 서도록 (격자 아래 죽은 공간 제거) */
+.inv-layout{align-items:start}
+.inv-layout .panel{overflow:visible}
+#inv-grid{margin-inline:auto}
+
+/* 스탯 목록: 값 정렬 + 합계 강조 */
+.totals .trow{
+  border-bottom:1px solid rgba(140,180,215,.10);
+  padding:5px 2px;font-size:var(--fs-small);
+}
+.totals .trow span{color:#9db0c6}
+.totals .trow b{color:#8fe3ee;font-weight:800}
+.totals .trow.total{
+  margin-top:6px;border-top:1px solid rgba(140,200,235,.3);border-bottom:0;
+  padding-top:8px;font-size:var(--fs-body);
+}
+.totals .trow.total span{color:#d8e2ee;font-weight:700}
+.totals .trow.total b{color:#ff9b8a}
+
+/* 상세 패널 */
+#item-detail h3{font-size:var(--fs-h3);display:flex;align-items:center;gap:8px}
+.d-sub{font-size:var(--fs-small);letter-spacing:.3px}
+.d-stats{gap:3px;margin:10px 0}
+.d-stats .srow{
+  display:flex;justify-content:space-between;gap:12px;
+  font-size:var(--fs-small);padding:3px 0;
+  border-bottom:1px dotted rgba(140,180,215,.14);
+}
+.d-stats .srow b{font-weight:800}
+.d-flavor{font-size:var(--fs-small);line-height:1.55;opacity:.85}
+.d-actions{gap:8px;margin-top:14px}
+
+/* 장비 슬롯 라벨 */
+.eslot .es-label{color:#7f8ea1;letter-spacing:.5px}
+.eslot .es-name{font-size:var(--fs-micro);font-weight:700;line-height:1.25}
+
+/* 격자 안내문 */
+.grid-panel > .muted.small{margin-top:10px;opacity:.75}
+
+/* =========================================================
+   R7 — 낚시터: 하늘 · 수평선 · 수중 광선 · 부유물 · 파문
+   ========================================================= */
+#fish-scene{position:relative;overflow:hidden;min-height:340px}
+
+/* 하늘 */
+#fish-sky{
+  inset:0 0 52% 0;
+  background:linear-gradient(180deg,#16283c 0%,#274563 55%,#3d6a85 88%,#5b8fa6 100%);
+}
+#fish-sky .cloud{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(210,235,250,.16), transparent 72%);
+  filter:blur(2px);
+  animation:aaa-cloud linear infinite;
+}
+#fish-sky .c1{width:340px;height:70px;top:22%;left:-18%;animation-duration:78s}
+#fish-sky .c2{width:240px;height:52px;top:44%;left:-14%;animation-duration:112s;animation-delay:-40s}
+#fish-sky .c3{width:420px;height:84px;top:9%;left:-24%;animation-duration:150s;animation-delay:-90s}
+@keyframes aaa-cloud{to{transform:translateX(160vw)}}
+
+/* 수평선: 빛띠 + 반사 */
+#fish-horizon{
+  position:absolute;left:0;right:0;top:52%;height:3px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(190,235,255,.55),rgba(190,235,255,.3) 60%,transparent);
+  box-shadow:0 0 18px rgba(150,220,250,.4), 0 6px 26px rgba(90,180,220,.22);
+}
+
+/* 물속 */
+#fish-water{
+  inset:52% 0 0 0;
+  background:linear-gradient(180deg,#1d5a6e 0%,#124254 26%,#0a2634 62%,#04121c 100%);
+}
+/* 물결(코스틱) */
+#fish-caustics{
+  position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  background:
+    repeating-linear-gradient(104deg, rgba(160,235,255,.10) 0 2px, transparent 2px 58px),
+    repeating-linear-gradient(76deg,  rgba(160,235,255,.07) 0 2px, transparent 2px 82px);
+  animation:aaa-caustic 11s linear infinite;
+}
+@keyframes aaa-caustic{
+  0%  {transform:translate3d(0,0,0) scaleY(1)}
+  50% {transform:translate3d(-26px,10px,0) scaleY(1.03)}
+  100%{transform:translate3d(0,0,0) scaleY(1)}
+}
+/* 물속 빛기둥 */
+#fish-water::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:62%;pointer-events:none;
+  background:
+    linear-gradient(97deg, transparent 24%, rgba(170,235,255,.11) 28%, transparent 33%),
+    linear-gradient(88deg, transparent 55%, rgba(170,235,255,.08) 59%, transparent 64%),
+    linear-gradient(82deg, transparent 76%, rgba(170,235,255,.10) 80%, transparent 85%);
+  filter:blur(1px);
+  animation:aaa-rays 17s ease-in-out infinite alternate;
+}
+/* 부유물 */
+#fish-motes{position:absolute;inset:0;pointer-events:none}
+#fish-motes i{
+  position:absolute;border-radius:50%;background:rgba(200,240,255,.5);
+  animation:aaa-mote linear infinite;
+}
+@keyframes aaa-mote{
+  0%  {transform:translateY(0);opacity:0}
+  15% {opacity:.6}
+  85% {opacity:.35}
+  100%{transform:translateY(-320px);opacity:0}
+}
+
+/* 화면 가장자리 어둡게 (시선 집중) */
+#fish-vignette{
+  position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(120% 85% at 50% 45%, transparent 52%, rgba(2,8,14,.55) 100%);
+}
+
+/* 찌: 구슬 + 파문 */
+#fish-bobber{font-size:0;width:22px;height:22px;z-index:4;margin-left:-11px}
+#fish-bobber .bob{
+  position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;
+  background:
+    linear-gradient(180deg,#ff5a4e 0 50%, #f2f5f8 50% 100%);
+  border:1px solid rgba(0,0,0,.5);
+  box-shadow:0 3px 8px rgba(0,0,0,.6), inset 0 2px 3px rgba(255,255,255,.5);
+}
+#fish-bobber .ripple{
+  position:absolute;left:50%;top:70%;transform:translate(-50%,-50%);
+  width:26px;height:9px;border-radius:50%;
+  border:1px solid rgba(190,235,255,.55);
+  animation:aaa-ripple 2.6s ease-out infinite;
+}
+#fish-bobber .ripple.r2{animation-delay:1.3s}
+@keyframes aaa-ripple{
+  0%  {opacity:.8;width:16px;height:6px}
+  100%{opacity:0;width:96px;height:30px}
+}
+#fish-bobber.bite .bob{animation:aaa-bob .22s infinite}
+#fish-bobber.bite .ripple{animation-duration:.7s}
+@keyframes aaa-bob{50%{transform:translateY(7px) rotate(14deg)}}
+
+/* 낚시터별 색 테마 */
+#fish-scene[data-spot="s_bog"]   #fish-water{background:linear-gradient(180deg,#2e5238,#1b3524 32%,#0e1f16 70%,#050d09)}
+#fish-scene[data-spot="s_bog"]   #fish-sky{background:linear-gradient(180deg,#1d2a1e,#3a5136 60%,#6b7f52)}
+#fish-scene[data-spot="s_storm"] #fish-sky{background:linear-gradient(180deg,#161b26,#2b3242 58%,#454f63)}
+#fish-scene[data-spot="s_storm"] #fish-water{background:linear-gradient(180deg,#1b3b4c,#122b39 30%,#08171f 70%,#030a0e)}
+#fish-scene[data-spot="s_wreck"] #fish-sky{background:linear-gradient(180deg,#171f2e,#2a3a4e 58%,#44607a)}
+#fish-scene[data-spot="s_rift"]  #fish-sky{background:linear-gradient(180deg,#120d1c,#241832 60%,#3b2450)}
+#fish-scene[data-spot="s_rift"]  #fish-water{background:linear-gradient(180deg,#2a1a44,#1c1130 30%,#0d0818 70%,#040209)}
+#fish-scene[data-spot="s_end"]   #fish-sky{background:linear-gradient(180deg,#08080d,#12121c 60%,#1d1d2b)}
+#fish-scene[data-spot="s_end"]   #fish-water{background:linear-gradient(180deg,#141426,#0c0c18 34%,#050509 72%,#010102)}
+
+/* 안내 문구 */
+#fish-message{
+  z-index:5;font-size:var(--fs-h3);font-weight:800;letter-spacing:-.2px;
+  text-shadow:0 2px 10px rgba(0,0,0,.9), 0 0 26px rgba(80,180,210,.35);
+}
+/* 릴링 패널이 장면 위에 확실히 뜨도록 */
+#fight-ui,#cast-meter{z-index:6}
+
+/* =========================================================
+   R8 — 낚시터 회귀 수정
+   · 하늘(bottom:52%)과 물(top:52%) 사이에 4% 틈이 생겨
+     수평선에 검은 띠가 보였다 → 경계를 48% 로 맞춘다.
+   · 코스틱이 screen 블렌드 .5 라 물이 수영장처럼 밝아졌다 → 약화.
+   ========================================================= */
+#fish-sky{inset:0 0 52% 0}
+#fish-water{inset:48% 0 0 0}
+#fish-horizon{top:48%}
+
+/* 물은 깊이감 있게 어둡게 */
+#fish-water{
+  background:linear-gradient(180deg,#12414f 0%,#0b2c3a 24%,#061b26 58%,#020c13 100%);
+}
+/* 코스틱: 한 방향만, 아주 약하게, 흐리게 */
+#fish-caustics{
+  opacity:.16;mix-blend-mode:soft-light;filter:blur(1.5px);
+  background:repeating-linear-gradient(98deg,
+    rgba(190,245,255,.5) 0 3px, transparent 3px 66px);
+}
+/* 수면 바로 아래 밝은 층 */
+#fish-water::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:12%;
+  background:linear-gradient(180deg, rgba(150,225,245,.22), transparent);
+  pointer-events:none;
+}
+/* 물속 빛기둥도 절제 */
+#fish-water::after{opacity:.55}
+
+/* 낚시터별 물색 재정의 (위 규칙보다 뒤에 와야 한다) */
+#fish-scene[data-spot="s_bog"]   #fish-water{background:linear-gradient(180deg,#24422c,#16301f 26%,#0b1c13 60%,#040a07)}
+#fish-scene[data-spot="s_storm"] #fish-water{background:linear-gradient(180deg,#153241,#0e2532 26%,#06141c 60%,#02080c)}
+#fish-scene[data-spot="s_wreck"] #fish-water{background:linear-gradient(180deg,#123a4a,#0b2734 26%,#05161f 60%,#020a0e)}
+#fish-scene[data-spot="s_rift"]  #fish-water{background:linear-gradient(180deg,#231640,#180f2c 26%,#0b0718 60%,#030109)}
+#fish-scene[data-spot="s_end"]   #fish-water{background:linear-gradient(180deg,#101024,#0a0a16 28%,#040409 62%,#010102)}
+
+/* =========================================================
+   R9 — 수평선 실루엣 · 낚싯줄 · 찌 확대
+   ========================================================= */
+/* 원경 실루엣: 낚시터마다 다른 지형이 수평선에 걸린다 */
+#fish-far{
+  position:absolute;left:0;right:0;bottom:52%;height:74px;z-index:1;
+  pointer-events:none;opacity:.55;
+  background:#060d14;
+  -webkit-mask-image:linear-gradient(180deg,#000,#000);
+          mask-image:linear-gradient(180deg,#000,#000);
+  clip-path:polygon(0 100%, 0 78%, 7% 74%, 13% 82%, 22% 70%, 30% 79%, 38% 66%,
+                    47% 76%, 55% 71%, 64% 80%, 72% 68%, 81% 77%, 90% 72%, 100% 80%, 100% 100%);
+}
+/* 부두: 기둥이 늘어선다 */
+#fish-scene[data-spot="s_pier"] #fish-far{
+  clip-path:polygon(0 100%, 0 86%, 6% 86%, 6% 52%, 9% 52%, 9% 86%, 20% 86%, 20% 48%,
+                    23% 48%, 23% 86%, 34% 86%, 34% 54%, 37% 54%, 37% 86%, 100% 86%, 100% 100%);
+  opacity:.62;
+}
+/* 늪: 갈대가 촘촘하다 */
+#fish-scene[data-spot="s_bog"] #fish-far{
+  clip-path:polygon(0 100%, 0 84%, 4% 42%, 6% 84%, 11% 38%, 13% 84%, 19% 50%, 21% 84%,
+                    28% 34%, 30% 84%, 37% 46%, 39% 84%, 47% 40%, 49% 84%, 58% 52%, 60% 84%,
+                    69% 36%, 71% 84%, 80% 48%, 82% 84%, 91% 42%, 93% 84%, 100% 84%, 100% 100%);
+  opacity:.6;
+}
+/* 폭풍: 높은 절벽 */
+#fish-scene[data-spot="s_storm"] #fish-far{
+  height:110px;opacity:.7;
+  clip-path:polygon(0 100%, 0 46%, 9% 28%, 17% 52%, 26% 22%, 35% 48%, 44% 34%,
+                    53% 58%, 62% 30%, 72% 54%, 82% 26%, 92% 50%, 100% 38%, 100% 100%);
+}
+/* 침몰선: 기울어진 돛대 */
+#fish-scene[data-spot="s_wreck"] #fish-far{
+  height:120px;opacity:.66;
+  clip-path:polygon(0 100%, 0 88%, 46% 88%, 52% 10%, 56% 10%, 58% 88%,
+                    66% 88%, 70% 44%, 73% 44%, 74% 88%, 100% 88%, 100% 100%);
+}
+/* 균열·해구: 지형 없음 */
+#fish-scene[data-spot="s_rift"] #fish-far,
+#fish-scene[data-spot="s_end"]  #fish-far{opacity:0}
+
+/* 낚싯줄 */
+#fish-line{
+  position:absolute;height:1px;z-index:3;transform-origin:0 50%;
+  background:linear-gradient(90deg, rgba(220,245,255,.10), rgba(220,245,255,.55));
+  pointer-events:none;
+  transition:width .4s ease-out, transform .4s ease-out, top .4s, left .4s;
+}
+
+/* 찌를 키워 눈에 띄게 */
+#fish-bobber{width:30px;height:30px;margin-left:-15px}
+#fish-bobber .bob{width:30px;height:30px}
+#fish-bobber .ripple{top:66%}
+
+/* =========================================================
+   R10 — 실루엣 좌표 교정
+   요소 폭이 1800px 대라 x축 1% 도 18px 이다. 돛대·기둥처럼
+   가는 형태는 퍼센트 폭을 아주 좁게 잡아야 한다.
+   ========================================================= */
+/* 침몰선: 기울어진 선체 + 가는 돛대 두 개 */
+#fish-scene[data-spot="s_wreck"] #fish-far{
+  height:132px;opacity:.7;
+  clip-path:polygon(
+    0 100%, 0 92%,
+    38% 92%, 41% 74%, 60% 70%, 63% 92%,          /* 선체 */
+    50.2% 92%, 50.2% 14%, 51.4% 12%, 51.4% 92%,  /* 큰 돛대 */
+    56.4% 92%, 56.4% 42%, 57.3% 41%, 57.3% 92%,  /* 작은 돛대 */
+    100% 92%, 100% 100%);
+}
+/* 부두: 가는 말뚝 */
+#fish-scene[data-spot="s_pier"] #fish-far{
+  height:96px;opacity:.66;
+  clip-path:polygon(
+    0 100%, 0 88%,
+    5% 88%, 5% 40%, 6.2% 40%, 6.2% 88%,
+    14% 88%, 14% 34%, 15.2% 34%, 15.2% 88%,
+    23% 88%, 23% 44%, 24.2% 44%, 24.2% 88%,
+    32% 88%, 32% 38%, 33.2% 38%, 33.2% 88%,
+    41% 88%, 41% 46%, 42.2% 46%, 42.2% 88%,
+    100% 88%, 100% 100%);
+}
+/* 늪: 가는 갈대 */
+#fish-scene[data-spot="s_bog"] #fish-far{
+  height:104px;opacity:.6;
+  clip-path:polygon(
+    0 100%, 0 90%,
+    4% 90%, 4.5% 30%, 5.3% 30%, 5.8% 90%,
+    11% 90%, 11.5% 44%, 12.3% 44%, 12.8% 90%,
+    19% 90%, 19.5% 22%, 20.3% 22%, 20.8% 90%,
+    28% 90%, 28.5% 38%, 29.3% 38%, 29.8% 90%,
+    38% 90%, 38.5% 26%, 39.3% 26%, 39.8% 90%,
+    49% 90%, 49.5% 42%, 50.3% 42%, 50.8% 90%,
+    61% 90%, 61.5% 20%, 62.3% 20%, 62.8% 90%,
+    73% 90%, 73.5% 36%, 74.3% 36%, 74.8% 90%,
+    85% 90%, 85.5% 28%, 86.3% 28%, 86.8% 90%,
+    100% 90%, 100% 100%);
+}
+
+/* =========================================================
+   R11 — 모바일 스케일 교정
+   R3 에서 넣은 데스크톱 치수(체력바 250px, 초상화 132px)가
+   모바일까지 적용돼 적이 화면 밖으로 밀리고 카드 글자가 쪼개졌다.
+   ========================================================= */
+/* 체력바는 화면 폭에 따라 줄어든다 */
+.hpbar{width:min(250px, 40vw)}
+
+@media (max-width:820px){
+  #battle-stage{padding:8px 6px 16px;gap:4px}
+  .combatant .portrait .spr{--spr-size:72px}
+  .combatant .portrait::before{width:86px;height:20px;bottom:-4px}
+  .combatant .portrait::after{width:74px;height:12px}
+  .combatant{gap:6px}
+  .combatant .cname{font-size:var(--fs-small)}
+  .hpbar{width:min(160px, 43vw);height:20px}
+  .hpbar span{font-size:10px}
+  .intent{font-size:var(--fs-micro);padding:4px 9px;max-width:44vw}
+  #battle-stage::after{height:38%}
+
+  /* 카드: 글자가 쪼개지지 않을 만큼 넓게 */
+  .card{width:122px;padding:7px}
+  #hand .card{height:188px;margin:0 2px}
+  .card .c-name{font-size:11.5px;margin-top:7px;padding-left:12px;min-height:2.4em}
+  .card .c-desc{font-size:11px;line-height:1.35;word-break:normal}
+  .card .c-art .spr{--spr-size:30px}
+  .card .c-art{padding:5px 0}
+  .card .c-cost{width:26px;height:26px;top:-9px;left:-9px;font-size:13px}
+  .card .c-type{font-size:9.5px;padding:3px 0}
+
+  /* 배너가 체력바를 덮지 않게 위로 */
+  .fx-banner{top:22%;font-size:26px}
+
+  /* HUD 압축 */
+  #hud{padding:6px 8px;gap:6px}
+  .hud-stats .stat{padding:4px 9px;font-size:var(--fs-micro)}
+  .brand{font-size:var(--fs-small)}
+
+  /* 하단 바 */
+  #battle-bottom{padding:6px 8px 8px;gap:6px}
+  #energy-orb{width:52px;height:52px}
+  #energy-orb b{font-size:20px}
+  .pilecount{padding:2px 8px;font-size:10px}
+
+  /* 낚시터 원경은 낮게 */
+  #fish-far{height:56px !important}
+  #fish-message{font-size:var(--fs-lead)}
+  .screen-title{font-size:var(--fs-h3)}
+  .screen-title .spr{--spr-size:24px}
+}
+@media (max-width:390px){
+  .card{width:112px}
+  #hand .card{height:180px}
+}
+
+/* =========================================================
+   R12 — 카드 글자 쪼개짐의 진짜 원인 수정
+   .c-desc 를 grid 로 두면 "피해 <b>6</b>." 의 텍스트 조각마다
+   익명 그리드 아이템이 생겨 각자 한 줄을 차지한다(3~5줄).
+   그리드를 걷어내고, flex 자동 여백으로 세로 중앙에 앉힌다.
+   ========================================================= */
+.card .c-desc{
+  display:block !important;
+  grid-template-columns:none;
+  margin-block:auto;          /* flex 컬럼에서 위아래 균등 여백 = 세로 중앙 */
+  flex:0 0 auto;
+  text-align:center;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.card .c-name{
+  display:block !important;
+  margin-block:0;
+}
+
+/* =========================================================
+   R13 — 마감: 손패 스크롤 힌트 · 모바일 여백 · 전환
+   ========================================================= */
+/* 손패가 옆으로 더 있다는 것을 가장자리 페이드로 알린다 */
+#battle-bottom{position:relative}
+#hand{position:relative;scroll-behavior:smooth}
+@media (max-width:820px){
+  #hand{
+    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 26px), transparent 100%);
+            mask-image:linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 26px), transparent 100%);
+  }
+  /* 모바일에서 브랜드는 공간만 차지한다 */
+  .hud-left{display:none}
+  .hud-stats{width:100%;justify-content:space-evenly;order:0}
+  /* 무대 상단 여백을 줄여 인물을 조금 더 크게 */
+  #battle-stage{align-items:center;padding-top:0;padding-bottom:8px}
+  .combatant .portrait .spr{--spr-size:84px}
+}
+
+/* 화면 전환 시 부드럽게 나타난다 */
+.screen.active{animation:aaa-screen-in .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes aaa-screen-in{
+  from{opacity:0;transform:translateY(8px)}
+  to  {opacity:1;transform:translateY(0)}
+}
+/* 모달 등장 */
+#modal{animation:aaa-modal-in .24s cubic-bezier(.2,1.2,.35,1)}
+@keyframes aaa-modal-in{
+  from{opacity:0;transform:translateY(14px) scale(.96)}
+  to  {opacity:1;transform:translateY(0) scale(1)}
+}
+/* 토스트 */
+.toast{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg, rgba(24,33,48,.98), rgba(12,17,25,.98));
+  border:1px solid rgba(140,190,225,.2);
+  box-shadow:var(--e-3), var(--rim);
+  font-size:var(--fs-small);font-weight:600;
+}
+
+/* 상점 가격 강조 */
+.shop-row .s-price{font-size:var(--fs-body);font-weight:800;color:#ffd75e;
+  text-shadow:0 0 10px rgba(255,215,94,.3)}
+
+/* 도감 미발견 카드 */
+.codex-card.unknown{filter:grayscale(1) brightness(.4);opacity:.7}
+
+@media (prefers-reduced-motion: reduce){
+  .screen.active,#modal{animation:none}
+  #fish-sky .cloud,#fish-caustics,#fish-water::after,#battle-stage::before,
+  #fish-bobber .ripple,.map-node:not(.locked) .pin{animation:none}
+}
+</style>
 </head>
 <body>
 
@@ -1137,8 +2124,9 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
 
   <!-- ================= 지도 ================= -->
   <section class="screen" id="screen-map">
-    <h2 class="screen-title">🗺️ 세계 지도</h2>
+    <h2 class="screen-title"><i class="spr s-ui_map"></i> 세계 지도</h2>
     <div id="map-canvas">
+      <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div id="map-nodes"></div>
     </div>
     <div id="map-detail" class="panel">
@@ -1155,10 +2143,16 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
     </div>
 
     <div id="fish-scene">
-      <div id="fish-sky"></div>
+      <div id="fish-sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+      <div id="fish-far"></div>
+      <div id="fish-horizon"></div>
+      <div id="fish-line"></div>
       <div id="fish-water">
-        <div id="fish-bobber">🔴</div>
+        <div id="fish-caustics"></div>
+        <div id="fish-motes"></div>
+        <div id="fish-bobber"><i class="bob"></i><i class="ripple"></i><i class="ripple r2"></i></div>
       </div>
+      <div id="fish-vignette"></div>
       <div id="fish-message">캐스팅하여 낚시를 시작하세요</div>
 
       <!-- 캐스팅 파워 -->
@@ -1204,6 +2198,7 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   <!-- ================= 전투 ================= -->
   <section class="screen" id="screen-battle">
     <div id="battle-stage">
+      <div id="battle-bg"></div>
       <div id="battle-enemy" class="combatant">
         <div class="intent" id="enemy-intent"></div>
         <div class="portrait" id="enemy-icon">🐡</div>
@@ -1237,7 +2232,7 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
 
   <!-- ================= 인벤토리 ================= -->
   <section class="screen" id="screen-inventory">
-    <h2 class="screen-title">🎒 인벤토리</h2>
+    <h2 class="screen-title"><i class="spr s-ui_bag"></i> 인벤토리</h2>
     <div class="inv-layout">
       <div class="panel equip-panel">
         <h3>장비</h3>
@@ -1265,7 +2260,7 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
 
   <!-- ================= 덱 보관함 ================= -->
   <section class="screen" id="screen-deck">
-    <h2 class="screen-title">🃏 덱 보관함</h2>
+    <h2 class="screen-title"><i class="spr s-ui_deck"></i> 덱 보관함</h2>
     <div class="deck-layout">
       <div class="panel">
         <div class="grid-head">
@@ -1289,7 +2284,7 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   <section class="screen" id="screen-shop">
     <div class="fish-top">
       <button class="ghost" data-nav="map">← 지도로</button>
-      <h2>🏪 잡화 상점</h2>
+      <h2><i class="spr s-p_shop"></i> 잡화 상점</h2>
       <div class="muted">🪙 <b id="shop-gold">0</b></div>
     </div>
     <div class="shop-layout">
@@ -1308,7 +2303,7 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   <section class="screen" id="screen-cardshop">
     <div class="fish-top">
       <button class="ghost" data-nav="map">← 지도로</button>
-      <h2>🃏 카드 상점</h2>
+      <h2><i class="spr s-p_cardshop"></i> 카드 상점</h2>
       <div class="muted">🪙 <b id="cardshop-gold">0</b></div>
     </div>
     <div class="shop-layout">
@@ -1325,7 +2320,7 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
 
   <!-- ================= 도감 ================= -->
   <section class="screen" id="screen-codex">
-    <h2 class="screen-title">📖 몬스터 도감</h2>
+    <h2 class="screen-title"><i class="spr s-ui_book"></i> 몬스터 도감</h2>
     <div id="codex-list" class="codexwrap"></div>
   </section>
 
@@ -2645,7 +3640,30 @@ window.FG = window.FG || {};
     if (l) l.innerHTML = '';
   }
 
-  FG.fx = { popNumber, shake, impact, shieldPop, healBurst, playCard, banner, hurtVignette, clear };
+  /* ================= 배경 기포 ================= */
+  // 전투 무대에 떠오르는 기포를 한 번만 만들어 둔다 (CSS 애니메이션이 굴린다)
+  let bubblesReady = false;
+  function initBubbles() {
+    if (bubblesReady) return;
+    const box = $('#battle-bg');
+    if (!box) return;
+    bubblesReady = true;
+    if (reduced()) return;
+    const n = 16;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const size = 3 + Math.random() * 9;
+      const dur = 9 + Math.random() * 12;
+      html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+              'width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;' +
+              'animation-duration:' + dur.toFixed(1) + 's;' +
+              'animation-delay:-' + (Math.random() * dur).toFixed(1) + 's;' +
+              '--drift:' + (Math.random() * 60 - 30).toFixed(0) + 'px"></i>';
+    }
+    box.innerHTML = html;
+  }
+
+  FG.fx = { popNumber, shake, impact, shieldPop, healBurst, playCard, banner, hurtVignette, clear, initBubbles };
 })(window.FG);
 </script>
 <script>
@@ -2695,9 +3713,29 @@ window.FG = window.FG || {};
       nodes.appendChild(n);
     });
 
+    drawRoutes();
+
     if (!selected) {
       $('#map-detail').innerHTML = '<p class="muted">지도에서 장소를 선택하세요.</p>';
     }
+  }
+
+  // 낚시터를 순서대로 잇는 항로. 다음 목적지는 강조하고, 미개척 구간은 흐리게.
+  function drawRoutes() {
+    const svg = document.getElementById('map-routes');
+    if (!svg) return;
+    let out = '';
+    for (let i = 0; i < D.SPOTS.length - 1; i++) {
+      const a = D.SPOTS[i], b = D.SPOTS[i + 1];
+      const aOpen = isUnlocked(a.id), bOpen = isUnlocked(b.id);
+      const cls = bOpen ? 'route open' : (aOpen ? 'route next' : 'route');
+      // 살짝 휘어진 항로로 그린다
+      const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.12;
+      const my = (a.y + b.y) / 2 - (b.x - a.x) * 0.12;
+      out += '<path class="' + cls + '" d="M' + a.x + ' ' + a.y +
+             ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + b.x + ' ' + b.y + '"/>';
+    }
+    svg.innerHTML = out;
   }
 
   function tierDots(a, b) {
@@ -2790,12 +3828,34 @@ window.FG = window.FG || {};
   ui.onEnter.fishing = function () {
     const s = spot();
     $('#fish-spot-name').innerHTML = C.spr(s.id, s.icon) + ' ' + s.name;
+    $('#fish-scene').dataset.spot = s.id;   // 낚시터별 색 테마
     $('#fish-spot-info').innerHTML =
       '등급대 <span class="tierdots">' + dots(s.tiers[0], s.tiers[1]) + '</span>';
     reset();
     renderGear();
+    initMotes();
   };
   ui.onLeave.fishing = function () { stopLoop(); reset(); };
+
+  // 물속 부유물은 한 번만 만들어 두고 CSS 가 굴린다
+  let motesReady = false;
+  function initMotes() {
+    if (motesReady) return;
+    const box = $('#fish-motes');
+    if (!box) return;
+    motesReady = true;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let html = '';
+    for (let i = 0; i < 22; i++) {
+      const sz = (1 + Math.random() * 2.6).toFixed(1);
+      const dur = (12 + Math.random() * 16).toFixed(1);
+      html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+              'top:' + (30 + Math.random() * 70).toFixed(1) + '%;' +
+              'width:' + sz + 'px;height:' + sz + 'px;' +
+              'animation-duration:' + dur + 's;animation-delay:-' + (Math.random() * dur).toFixed(1) + 's"></i>';
+    }
+    box.innerHTML = html;
+  }
 
   function dots(a, b) {
     let t = '';
@@ -2812,12 +3872,30 @@ window.FG = window.FG || {};
     $('#fish-bobber').classList.remove('bite');
     $('#fish-bobber').style.left = '50%';
     $('#fish-bobber').style.top = '-14px';
+    updateLine();
     $('#btn-cast').disabled = false;
     $('#btn-cast').textContent = '🎣 캐스팅';
     msg('캐스팅하여 낚시를 시작하세요');
   }
 
   function msg(t) { $('#fish-message').innerHTML = t; }
+
+  // 화면 왼쪽 위(낚싯대 끝)에서 찌까지 줄을 잇는다
+  function updateLine() {
+    const line = $('#fish-line'), bob = $('#fish-bobber'), scene = $('#fish-scene');
+    if (!line || !bob || !scene) return;
+    const sr = scene.getBoundingClientRect(), br = bob.getBoundingClientRect();
+    if (!sr.width) return;
+    const x0 = 0, y0 = sr.height * 0.07;                    // 낚싯대 끝(화면 밖 왼쪽 위)
+    const x1 = br.left - sr.left + br.width / 2;
+    const y1 = br.top - sr.top + br.height / 2;
+    const dx = x1 - x0, dy = y1 - y0;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    line.style.width = len + 'px';
+    line.style.left = x0 + 'px';
+    line.style.top = y0 + 'px';
+    line.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+  }
 
   /* ================= 장비 표시 ================= */
   function renderGear() {
@@ -2918,6 +3996,7 @@ window.FG = window.FG || {};
     const bob = $('#fish-bobber');
     bob.style.left = (18 + castLocked * 0.64) + '%';
     bob.style.top = '4px';
+    updateLine();
 
     const t = C.totalStats(FG.state);
     const speed = 1 + t.biteSpeed / 100;
@@ -3357,6 +4436,7 @@ window.FG = window.FG || {};
 
     ui.show('battle');
     FG.fx.clear();
+    FG.fx.initBubbles();
     $('#enemy-icon').innerHTML = C.spr(mon.id, mon.icon);
     $('#enemy-name').innerHTML = '<span class="r-' + rarity + '">' + mon.name + '</span> ' +
       '<small class="muted">(' + R.name + ' · T' + mon.tier + ')</small>';
@@ -3938,7 +5018,7 @@ window.FG = window.FG || {};
       if (!t[k]) continue;
       tot.appendChild(el('div', 'trow', '<span>' + D.STATS[k].name + '</span><b>' + D.STATS[k].fmt(t[k]) + '</b>'));
     }
-    tot.appendChild(el('div', 'trow', '<span>최대 체력</span><b>' + st.hpMax + '</b>'));
+    tot.appendChild(el('div', 'trow total', '<span>총 체력</span><b>' + st.hpMax + '</b>'));
   }
 
   function statLine(it) {

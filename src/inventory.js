@@ -95,7 +95,7 @@
       if (!t[k]) continue;
       tot.appendChild(el('div', 'trow', '<span>' + D.STATS[k].name + '</span><b>' + D.STATS[k].fmt(t[k]) + '</b>'));
     }
-    tot.appendChild(el('div', 'trow', '<span>최대 체력</span><b>' + st.hpMax + '</b>'));
+    tot.appendChild(el('div', 'trow total', '<span>총 체력</span><b>' + st.hpMax + '</b>'));
   }
 
   function statLine(it) {

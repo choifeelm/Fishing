@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles/sprites.css">
 <link rel="stylesheet" href="styles/main.css">
 <link rel="stylesheet" href="styles/fx.css">
+<link rel="stylesheet" href="styles/aaa.css">
 </head>
 <body>
 
@@ -53,8 +54,9 @@
 
   <!-- ================= 지도 ================= -->
   <section class="screen" id="screen-map">
-    <h2 class="screen-title">🗺️ 세계 지도</h2>
+    <h2 class="screen-title"><i class="spr s-ui_map"></i> 세계 지도</h2>
     <div id="map-canvas">
+      <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div id="map-nodes"></div>
     </div>
     <div id="map-detail" class="panel">
@@ -71,10 +73,16 @@
     </div>
 
     <div id="fish-scene">
-      <div id="fish-sky"></div>
+      <div id="fish-sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+      <div id="fish-far"></div>
+      <div id="fish-horizon"></div>
+      <div id="fish-line"></div>
       <div id="fish-water">
-        <div id="fish-bobber">🔴</div>
+        <div id="fish-caustics"></div>
+        <div id="fish-motes"></div>
+        <div id="fish-bobber"><i class="bob"></i><i class="ripple"></i><i class="ripple r2"></i></div>
       </div>
+      <div id="fish-vignette"></div>
       <div id="fish-message">캐스팅하여 낚시를 시작하세요</div>
 
       <!-- 캐스팅 파워 -->
@@ -120,6 +128,7 @@
   <!-- ================= 전투 ================= -->
   <section class="screen" id="screen-battle">
     <div id="battle-stage">
+      <div id="battle-bg"></div>
       <div id="battle-enemy" class="combatant">
         <div class="intent" id="enemy-intent"></div>
         <div class="portrait" id="enemy-icon">🐡</div>
@@ -153,7 +162,7 @@
 
   <!-- ================= 인벤토리 ================= -->
   <section class="screen" id="screen-inventory">
-    <h2 class="screen-title">🎒 인벤토리</h2>
+    <h2 class="screen-title"><i class="spr s-ui_bag"></i> 인벤토리</h2>
     <div class="inv-layout">
       <div class="panel equip-panel">
         <h3>장비</h3>
@@ -181,7 +190,7 @@
 
   <!-- ================= 덱 보관함 ================= -->
   <section class="screen" id="screen-deck">
-    <h2 class="screen-title">🃏 덱 보관함</h2>
+    <h2 class="screen-title"><i class="spr s-ui_deck"></i> 덱 보관함</h2>
     <div class="deck-layout">
       <div class="panel">
         <div class="grid-head">
@@ -205,7 +214,7 @@
   <section class="screen" id="screen-shop">
     <div class="fish-top">
       <button class="ghost" data-nav="map">← 지도로</button>
-      <h2>🏪 잡화 상점</h2>
+      <h2><i class="spr s-p_shop"></i> 잡화 상점</h2>
       <div class="muted">🪙 <b id="shop-gold">0</b></div>
     </div>
     <div class="shop-layout">
@@ -224,7 +233,7 @@
   <section class="screen" id="screen-cardshop">
     <div class="fish-top">
       <button class="ghost" data-nav="map">← 지도로</button>
-      <h2>🃏 카드 상점</h2>
+      <h2><i class="spr s-p_cardshop"></i> 카드 상점</h2>
       <div class="muted">🪙 <b id="cardshop-gold">0</b></div>
     </div>
     <div class="shop-layout">
@@ -241,7 +250,7 @@
 
   <!-- ================= 도감 ================= -->
   <section class="screen" id="screen-codex">
-    <h2 class="screen-title">📖 몬스터 도감</h2>
+    <h2 class="screen-title"><i class="spr s-ui_book"></i> 몬스터 도감</h2>
     <div id="codex-list" class="codexwrap"></div>
   </section>
 

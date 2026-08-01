@@ -44,9 +44,29 @@
       nodes.appendChild(n);
     });
 
+    drawRoutes();
+
     if (!selected) {
       $('#map-detail').innerHTML = '<p class="muted">지도에서 장소를 선택하세요.</p>';
     }
+  }
+
+  // 낚시터를 순서대로 잇는 항로. 다음 목적지는 강조하고, 미개척 구간은 흐리게.
+  function drawRoutes() {
+    const svg = document.getElementById('map-routes');
+    if (!svg) return;
+    let out = '';
+    for (let i = 0; i < D.SPOTS.length - 1; i++) {
+      const a = D.SPOTS[i], b = D.SPOTS[i + 1];
+      const aOpen = isUnlocked(a.id), bOpen = isUnlocked(b.id);
+      const cls = bOpen ? 'route open' : (aOpen ? 'route next' : 'route');
+      // 살짝 휘어진 항로로 그린다
+      const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.12;
+      const my = (a.y + b.y) / 2 - (b.x - a.x) * 0.12;
+      out += '<path class="' + cls + '" d="M' + a.x + ' ' + a.y +
+             ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + b.x + ' ' + b.y + '"/>';
+    }
+    svg.innerHTML = out;
   }
 
   function tierDots(a, b) {

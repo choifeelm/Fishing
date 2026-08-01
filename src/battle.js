@@ -39,6 +39,7 @@
 
     ui.show('battle');
     FG.fx.clear();
+    FG.fx.initBubbles();
     $('#enemy-icon').innerHTML = C.spr(mon.id, mon.icon);
     $('#enemy-name').innerHTML = '<span class="r-' + rarity + '">' + mon.name + '</span> ' +
       '<small class="muted">(' + R.name + ' · T' + mon.tier + ')</small>';

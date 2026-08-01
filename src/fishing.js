@@ -28,12 +28,34 @@
   ui.onEnter.fishing = function () {
     const s = spot();
     $('#fish-spot-name').innerHTML = C.spr(s.id, s.icon) + ' ' + s.name;
+    $('#fish-scene').dataset.spot = s.id;   // 낚시터별 색 테마
     $('#fish-spot-info').innerHTML =
       '등급대 <span class="tierdots">' + dots(s.tiers[0], s.tiers[1]) + '</span>';
     reset();
     renderGear();
+    initMotes();
   };
   ui.onLeave.fishing = function () { stopLoop(); reset(); };
+
+  // 물속 부유물은 한 번만 만들어 두고 CSS 가 굴린다
+  let motesReady = false;
+  function initMotes() {
+    if (motesReady) return;
+    const box = $('#fish-motes');
+    if (!box) return;
+    motesReady = true;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let html = '';
+    for (let i = 0; i < 22; i++) {
+      const sz = (1 + Math.random() * 2.6).toFixed(1);
+      const dur = (12 + Math.random() * 16).toFixed(1);
+      html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+              'top:' + (30 + Math.random() * 70).toFixed(1) + '%;' +
+              'width:' + sz + 'px;height:' + sz + 'px;' +
+              'animation-duration:' + dur + 's;animation-delay:-' + (Math.random() * dur).toFixed(1) + 's"></i>';
+    }
+    box.innerHTML = html;
+  }
 
   function dots(a, b) {
     let t = '';
@@ -50,12 +72,30 @@
     $('#fish-bobber').classList.remove('bite');
     $('#fish-bobber').style.left = '50%';
     $('#fish-bobber').style.top = '-14px';
+    updateLine();
     $('#btn-cast').disabled = false;
     $('#btn-cast').textContent = '🎣 캐스팅';
     msg('캐스팅하여 낚시를 시작하세요');
   }
 
   function msg(t) { $('#fish-message').innerHTML = t; }
+
+  // 화면 왼쪽 위(낚싯대 끝)에서 찌까지 줄을 잇는다
+  function updateLine() {
+    const line = $('#fish-line'), bob = $('#fish-bobber'), scene = $('#fish-scene');
+    if (!line || !bob || !scene) return;
+    const sr = scene.getBoundingClientRect(), br = bob.getBoundingClientRect();
+    if (!sr.width) return;
+    const x0 = 0, y0 = sr.height * 0.07;                    // 낚싯대 끝(화면 밖 왼쪽 위)
+    const x1 = br.left - sr.left + br.width / 2;
+    const y1 = br.top - sr.top + br.height / 2;
+    const dx = x1 - x0, dy = y1 - y0;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    line.style.width = len + 'px';
+    line.style.left = x0 + 'px';
+    line.style.top = y0 + 'px';
+    line.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+  }
 
   /* ================= 장비 표시 ================= */
   function renderGear() {
@@ -156,6 +196,7 @@
     const bob = $('#fish-bobber');
     bob.style.left = (18 + castLocked * 0.64) + '%';
     bob.style.top = '4px';
+    updateLine();
 
     const t = C.totalStats(FG.state);
     const speed = 1 + t.biteSpeed / 100;

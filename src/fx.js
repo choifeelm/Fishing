@@ -191,5 +191,28 @@
     if (l) l.innerHTML = '';
   }
 
-  FG.fx = { popNumber, shake, impact, shieldPop, healBurst, playCard, banner, hurtVignette, clear };
+  /* ================= 배경 기포 ================= */
+  // 전투 무대에 떠오르는 기포를 한 번만 만들어 둔다 (CSS 애니메이션이 굴린다)
+  let bubblesReady = false;
+  function initBubbles() {
+    if (bubblesReady) return;
+    const box = $('#battle-bg');
+    if (!box) return;
+    bubblesReady = true;
+    if (reduced()) return;
+    const n = 16;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const size = 3 + Math.random() * 9;
+      const dur = 9 + Math.random() * 12;
+      html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+              'width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;' +
+              'animation-duration:' + dur.toFixed(1) + 's;' +
+              'animation-delay:-' + (Math.random() * dur).toFixed(1) + 's;' +
+              '--drift:' + (Math.random() * 60 - 30).toFixed(0) + 'px"></i>';
+    }
+    box.innerHTML = html;
+  }
+
+  FG.fx = { popNumber, shake, impact, shieldPop, healBurst, playCard, banner, hurtVignette, clear, initBubbles };
 })(window.FG);
