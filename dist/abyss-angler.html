@@ -724,10 +724,8 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   }
   body.in-battle #dock{transform:translateX(-50%) translateY(120px)}
 
-  /* 독이 아래를 가리므로 여백 확보 */
-  #hud,.screen{padding-left:8px}
-  .screen{padding-bottom:78px}
-  #screen-battle{padding-bottom:0}
+  /* 독이 아래를 가리므로 여백은 아래쪽 .screen 규칙에서 한 번에 준다 */
+  #hud{padding-left:8px}
 
   :root{--cell:30px}
   body{font-size:13px}
@@ -741,7 +739,9 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   .hud-nav button{padding:6px 8px;font-size:16px;line-height:1}
   .hud-nav button .nav-label{display:none}
 
-  .screen{padding:8px}
+  /* 하단 독(68px)에 가려지지 않도록 아래 여백을 크게 준다 */
+  .screen{padding:8px 8px 86px}
+  #screen-battle{padding:0}
   .screen-title{font-size:17px;margin-bottom:6px}
   .panel{padding:9px}
 
