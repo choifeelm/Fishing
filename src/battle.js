@@ -38,6 +38,7 @@
     B.draw = U.shuffle(C.deckCards(st).slice());
 
     ui.show('battle');
+    FG.fx.clear();
     $('#enemy-icon').innerHTML = C.spr(mon.id, mon.icon);
     $('#enemy-name').innerHTML = '<span class="r-' + rarity + '">' + mon.name + '</span> ' +
       '<small class="muted">(' + R.name + ' · T' + mon.tier + ')</small>';
@@ -58,6 +59,7 @@
   /* ================= 턴 진행 ================= */
   function startPlayerTurn() {
     B.turn++;
+    FG.fx.banner('당신의 턴');
     B.energy = B.energyMax;
     B.pBlock = C.totalStats(FG.state).block;   // 매 턴 방어도 초기화(장비 방어도만 유지)
     drawCards(5 + B.pDrawPerTurn);
@@ -89,6 +91,7 @@
 
   function enemyTurn() {
     if (B.over) { B.acting = false; return; }
+    FG.fx.banner(B.mon.name + '의 턴', 'enemy');
     const act = B.intent;
     B.eBlock = 0;
 
@@ -103,12 +106,16 @@
         }
       } else if (act.k === 'block') {
         B.eBlock += Math.round(act.v * B.dmgScale);
+        FG.fx.shieldPop($('#battle-enemy'));
+        FG.fx.popNumber($('#battle-enemy'), '+' + B.eBlock + ' 방어', 'block');
         pushLog(B.mon.name + '이(가) 방어 태세 (' + B.eBlock + ').');
       } else if (act.k === 'buff') {
         B.eStr += act.v;
+        FG.fx.popNumber($('#battle-enemy'), '힘 +' + act.v, 'buff');
         pushLog(B.mon.name + '의 힘 +' + act.v + '.');
       } else if (act.k === 'debuff') {
         applyPlayerWeak(act.v);
+        FG.fx.popNumber($('#battle-player'), '약화 +' + act.v, 'buff');
         pushLog(B.mon.name + '이(가) 당신을 약화시켰다 (' + act.v + ').');
       }
     }
@@ -133,25 +140,45 @@
 
   /* ================= 피해 처리 ================= */
   function dealToEnemy(raw, source) {
+    const FX = FG.fx;
     let dmg = raw;
-    if (B.eVuln > 0) dmg = Math.round(dmg * 1.5);
+    const crit = B.eVuln > 0;
+    if (crit) dmg = Math.round(dmg * 1.5);
     const absorbed = Math.min(B.eBlock, dmg);
     B.eBlock -= absorbed;
     const real = dmg - absorbed;
     B.ehp -= real;
-    flash('#battle-enemy');
+
+    const node = $('#battle-enemy');
+    const power = real >= 25 ? 3 : (real >= 12 ? 2 : 1);
+    FX.impact(node, { dir: 1, power: power, slash: real > 0, color: '#ff9a5c' });
+    FX.shake(power);
+    if (absorbed > 0) FX.popNumber(node, '🛡 ' + absorbed, 'block');
+    if (real > 0) FX.popNumber(node, '-' + real, power >= 3 || crit ? 'big' : 'dmg');
+    else if (absorbed > 0) FX.popNumber(node, '막힘', 'miss');
+
     pushLog((source || '공격') + ' → ' + B.mon.name + ' 피해 ' + real + (absorbed ? ' (방어 ' + absorbed + ')' : ''));
     if (B.ehp <= 0) { B.ehp = 0; win(); }
   }
 
   function dealToPlayer(raw) {
-    const st = FG.state;
+    const st = FG.state, FX = FG.fx;
     let dmg = raw;
     const absorbed = Math.min(B.pBlock, dmg);
     B.pBlock -= absorbed;
     const real = dmg - absorbed;
     st.hp -= real;
-    flash('#battle-player');
+
+    const node = $('#battle-player');
+    const power = real >= 20 ? 3 : (real >= 10 ? 2 : 1);
+    FX.impact(node, { dir: -1, power: power, slash: real > 0, color: '#e05555' });
+    if (real > 0) {
+      FX.shake(power);
+      FX.hurtVignette();
+      FX.popNumber(node, '-' + real, power >= 3 ? 'big' : 'dmg');
+    }
+    if (absorbed > 0) { FX.shieldPop(node); FX.popNumber(node, '🛡 ' + absorbed, 'block'); }
+
     pushLog(B.mon.name + '의 공격 → 피해 ' + real + (absorbed ? ' (방어 ' + absorbed + ')' : ''));
     // 반격
     if (B.pThorns > 0 && real >= 0) {
@@ -177,8 +204,17 @@
     if (def.cost > B.energy) { ui.toast('에너지가 부족합니다.', 'bad'); return; }
 
     B.energy -= def.cost;
+    const node = $('#hand') ? $('#hand').children[idx] : null;
     B.hand.splice(idx, 1);
+
+    const orb = $('#energy-orb');
+    if (orb && def.cost > 0) {
+      orb.classList.remove('fx-spend'); void orb.offsetWidth; orb.classList.add('fx-spend');
+    }
+
     const e = C.cardEffects(c);
+    // 카드가 무대로 날아간 뒤 효과가 터지도록 살짝 지연
+    FG.fx.playCard(node, () => {});
     applyEffects(e, def);
 
     if (e.exhaust) B.exhaust.push(c);
@@ -206,19 +242,23 @@
     }
     if (B.over) return;
 
-    if (e.block != null) B.pBlock += e.block;
-    if (e.blockPerCard != null) B.pBlock += e.blockPerCard * B.hand.length;
-    if (e.draw != null) drawCards(e.draw);
-    if (e.energy != null) B.energy += e.energy;
+    const FX = FG.fx, pNode = $('#battle-player'), eNode = $('#battle-enemy');
+    let gainedBlock = 0;
+    if (e.block != null) { B.pBlock += e.block; gainedBlock += e.block; }
+    if (e.blockPerCard != null) { const b = e.blockPerCard * B.hand.length; B.pBlock += b; gainedBlock += b; }
+    if (gainedBlock > 0) { FX.shieldPop(pNode); FX.popNumber(pNode, '+' + gainedBlock + ' 방어', 'block'); }
+    if (e.draw != null) { drawCards(e.draw); FX.popNumber(pNode, '+' + e.draw + ' 뽑기', 'buff'); }
+    if (e.energy != null) { B.energy += e.energy; FX.popNumber(pNode, '+' + e.energy + ' 에너지', 'buff'); }
     if (e.heal != null) {
       st.hp = Math.min(st.hpMax, st.hp + e.heal);
+      FX.healBurst(pNode); FX.popNumber(pNode, '+' + e.heal, 'heal');
       pushLog('체력 ' + e.heal + ' 회복.');
     }
-    if (e.vuln != null) { B.eVuln += e.vuln; pushLog(B.mon.name + ' 취약 +' + e.vuln); }
-    if (e.weak != null) { B.eWeak += e.weak; pushLog(B.mon.name + ' 약화 +' + e.weak); }
-    if (e.strength != null) { B.pStr += e.strength; pushLog('힘 +' + e.strength); }
-    if (e.thorns != null) { B.pThorns += e.thorns; pushLog('가시 +' + e.thorns); }
-    if (e.drawPerTurn != null) { B.pDrawPerTurn += e.drawPerTurn; pushLog('매 턴 뽑기 +' + e.drawPerTurn); }
+    if (e.vuln != null) { B.eVuln += e.vuln; FX.popNumber(eNode, '취약 +' + e.vuln, 'buff'); pushLog(B.mon.name + ' 취약 +' + e.vuln); }
+    if (e.weak != null) { B.eWeak += e.weak; FX.popNumber(eNode, '약화 +' + e.weak, 'buff'); pushLog(B.mon.name + ' 약화 +' + e.weak); }
+    if (e.strength != null) { B.pStr += e.strength; FX.popNumber(pNode, '힘 +' + e.strength, 'buff'); pushLog('힘 +' + e.strength); }
+    if (e.thorns != null) { B.pThorns += e.thorns; FX.popNumber(pNode, '가시 +' + e.thorns, 'buff'); pushLog('가시 +' + e.thorns); }
+    if (e.drawPerTurn != null) { B.pDrawPerTurn += e.drawPerTurn; FX.popNumber(pNode, '뽑기 +' + e.drawPerTurn, 'buff'); pushLog('매 턴 뽑기 +' + e.drawPerTurn); }
     if (e.selfDmg != null) {
       st.hp -= e.selfDmg;
       pushLog('반동 피해 ' + e.selfDmg + '.');
@@ -382,6 +422,7 @@
     const st = FG.state;
 
     // 적
+    setTrail('#enemy-hp-fill', B.ehp / B.ehpMax * 100);
     $('#enemy-hp-fill').style.width = (B.ehp / B.ehpMax * 100) + '%';
     $('#enemy-hp-text').textContent = B.ehp + ' / ' + B.ehpMax;
     $('#enemy-status').innerHTML = chips([
@@ -390,9 +431,16 @@
       B.eWeak > 0 ? ['weak', '약화 ' + B.eWeak] : null,
       B.eStr > 0 ? ['str', '힘 ' + B.eStr] : null
     ]);
-    $('#enemy-intent').innerHTML = intentText();
+    const intentBox = $('#enemy-intent');
+    const nextTxt = intentText();
+    if (intentBox.innerHTML !== nextTxt) {
+      intentBox.innerHTML = nextTxt;
+      intentBox.classList.remove('fx-intent'); void intentBox.offsetWidth;
+      intentBox.classList.add('fx-intent');
+    }
 
     // 플레이어
+    setTrail('#player-hp-fill', st.hp / st.hpMax * 100);
     $('#player-hp-fill').style.width = (st.hp / st.hpMax * 100) + '%';
     $('#player-hp-text').textContent = Math.max(0, st.hp) + ' / ' + st.hpMax;
     $('#player-status').innerHTML = chips([
@@ -415,10 +463,28 @@
       const n = ui.cardNode(c);
       if (def.cost > B.energy) n.classList.add('unplayable');
       n.onclick = () => playCard(i);
-      ui.bindTooltip(n, () => '<h4>' + C.cardName(c) + '</h4><div class="muted small">비용 ' + def.cost +
-        '</div><div style="margin-top:4px">' + C.cardDesc(c) + '</div>');
+      // 카드 앞면에 이름·비용·설명이 이미 있으므로 툴팁은 달지 않는다
+      n.style.animationDelay = (i * 45) + 'ms';
       hand.appendChild(n);
     });
+  }
+
+  // 체력바 뒤에 천천히 줄어드는 잔상을 둔다 (닳는 양이 눈에 보이도록)
+  function setTrail(fillSel, pct) {
+    const fill = $(fillSel);
+    if (!fill) return;
+    const bar = fill.parentNode;
+    let trail = bar.querySelector('.trail');
+    if (!trail) {
+      trail = el('i', 'trail');
+      trail.style.width = pct + '%';
+      bar.insertBefore(trail, fill);
+      return;
+    }
+    const cur = parseFloat(trail.style.width) || 0;
+    // 늘어날 때(회복)는 즉시, 줄어들 때만 천천히 따라온다
+    if (pct >= cur) trail.style.width = pct + '%';
+    else setTimeout(() => { trail.style.width = pct + '%'; }, 40);
   }
 
   function chips(list) {

@@ -9,6 +9,7 @@
 <title>심연의 낚시꾼 — Abyss Angler</title>
 <link rel="stylesheet" href="styles/sprites.css">
 <link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/fx.css">
 </head>
 <body>
 
@@ -29,14 +30,26 @@
       <span class="stat" title="체력">❤️ <b id="hud-hp">60/60</b></span>
       <span class="stat" title="도감 수집 수">📖 <b id="hud-collection">0</b></span>
     </div>
-    <nav class="hud-nav">
-      <button data-nav="map">🗺️<span class="nav-label"> 지도</span></button>
-      <button data-nav="inventory">🎒<span class="nav-label"> 인벤토리</span></button>
-      <button data-nav="deck">🃏<span class="nav-label"> 덱 보관함</span></button>
-      <button data-nav="codex">📖<span class="nav-label"> 도감</span></button>
-      <button id="btn-save" title="저장">💾</button>
-    </nav>
   </header>
+
+  <!-- ================= 독 (호버 확대 내비게이션) ================= -->
+  <nav id="dock" aria-label="주 메뉴">
+    <button class="dock-item" data-nav="map">
+      <i class="spr s-ui_map"></i><span class="dock-label">지도</span>
+    </button>
+    <button class="dock-item" data-nav="inventory">
+      <i class="spr s-ui_bag"></i><span class="dock-label">인벤토리</span>
+    </button>
+    <button class="dock-item" data-nav="deck">
+      <i class="spr s-ui_deck"></i><span class="dock-label">덱</span>
+    </button>
+    <button class="dock-item" data-nav="codex">
+      <i class="spr s-ui_book"></i><span class="dock-label">도감</span>
+    </button>
+    <button class="dock-item" id="btn-save">
+      <i class="spr s-ui_save"></i><span class="dock-label">저장</span>
+    </button>
+  </nav>
 
   <!-- ================= 지도 ================= -->
   <section class="screen" id="screen-map">
@@ -242,6 +255,7 @@
 <script src="src/data.js"></script>
 <script src="src/core.js"></script>
 <script src="src/ui.js"></script>
+<script src="src/fx.js"></script>
 <script src="src/map.js"></script>
 <script src="src/fishing.js"></script>
 <script src="src/battle.js"></script>

@@ -23,7 +23,9 @@
     if (onLeave[current]) { try { onLeave[current](); } catch (e) { console.error(e); } }
     current = screen;
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + screen));
-    $$('.hud-nav button[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === screen));
+    $$('#dock [data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === screen));
+    // 전투 중에는 독을 치워 화면에 집중시킨다
+    document.body.classList.toggle('in-battle', screen === 'battle');
     hideTooltip();
     if (onEnter[screen]) { try { onEnter[screen](); } catch (e) { console.error(e); } }
     refreshHud();

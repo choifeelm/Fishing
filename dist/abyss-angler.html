@@ -12,7 +12,7 @@
    sprites.css — 자동 생성 파일. 직접 고치지 마세요.
    원화는 art/shapes.js, 색은 art/sprites.js 에서 고치고
    node tools/build-sprites.js 로 다시 만드세요.
-   시트 192×160px · 스프라이트 109개 · 16×16 도트
+   시트 192×160px · 스프라이트 114개 · 16×16 도트
    ========================================================= */
 
 .spr{
@@ -23,7 +23,7 @@
   width:var(--_s);
   height:var(--_s);
   flex:0 0 auto;
-  background-image:url("data:image/png;base64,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");
+  background-image:url("data:image/png;base64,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");
   background-repeat:no-repeat;
   background-size:calc(var(--_s) * 12) calc(var(--_s) * 10);
   background-position:calc(var(--_s) * var(--spr-col) * -1) calc(var(--_s) * var(--spr-row) * -1);
@@ -133,14 +133,19 @@
 .s-c_abyssal{--spr-col:2;--spr-row:8}
 .s-ui_player{--spr-col:3;--spr-row:8}
 .s-ui_lock{--spr-col:4;--spr-row:8}
-.s-slot_rod{--spr-col:5;--spr-row:8}
-.s-slot_reel{--spr-col:6;--spr-row:8}
-.s-slot_lure{--spr-col:7;--spr-row:8}
-.s-slot_bait{--spr-col:8;--spr-row:8}
-.s-slot_hat{--spr-col:9;--spr-row:8}
-.s-slot_outfit{--spr-col:10;--spr-row:8}
-.s-slot_weapon{--spr-col:11;--spr-row:8}
-.s-slot_knife{--spr-col:0;--spr-row:9}
+.s-ui_map{--spr-col:5;--spr-row:8}
+.s-ui_bag{--spr-col:6;--spr-row:8}
+.s-ui_deck{--spr-col:7;--spr-row:8}
+.s-ui_book{--spr-col:8;--spr-row:8}
+.s-ui_save{--spr-col:9;--spr-row:8}
+.s-slot_rod{--spr-col:10;--spr-row:8}
+.s-slot_reel{--spr-col:11;--spr-row:8}
+.s-slot_lure{--spr-col:0;--spr-row:9}
+.s-slot_bait{--spr-col:1;--spr-row:9}
+.s-slot_hat{--spr-col:2;--spr-row:9}
+.s-slot_outfit{--spr-col:3;--spr-row:9}
+.s-slot_weapon{--spr-col:4;--spr-row:9}
+.s-slot_knife{--spr-col:5;--spr-row:9}
 </style>
 <style>
 /* ===== 심연의 낚시꾼 — Abyss Angler ===== */
@@ -167,7 +172,7 @@
   --r-legend:#ff8a3d;
   --r-mythic:#7bffcf;
 
-  --cell:44px;
+  --cell:54px;
 }
 
 *{box-sizing:border-box}
@@ -254,11 +259,11 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #map-nodes{position:absolute;inset:0}
 .map-node{
   position:absolute;transform:translate(-50%,-50%);
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  cursor:pointer;text-align:center;width:112px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;text-align:center;width:126px;
 }
 .map-node .pin{
-  width:52px;height:52px;border-radius:50%;
+  width:64px;height:64px;border-radius:50%;
   display:grid;place-items:center;font-size:24px;
   background:radial-gradient(#243347,#131b26);
   border:2px solid var(--line2);
@@ -268,7 +273,7 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .map-node:hover .pin{transform:scale(1.1);border-color:var(--accent)}
 .map-node.selected .pin{border-color:var(--accent);box-shadow:0 0 18px rgba(78,201,212,.55)}
 .map-node.locked .pin{filter:grayscale(1) brightness(.6)}
-.map-node .label{font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.map-node .label{font-size:13.5px;font-weight:600;text-shadow:0 1px 3px #000}
 .map-node .sub{font-size:10px;color:var(--muted)}
 #map-detail{margin-top:12px;flex:0 0 auto;min-height:96px}
 #map-detail h3{margin-bottom:4px}
@@ -418,12 +423,12 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .pilecount{font-size:11px;color:var(--muted)}
 #hand{
   flex:1;display:flex;justify-content:center;align-items:flex-end;
-  min-height:186px;
+  min-height:224px;
 }
 
 /* ===== 카드 ===== */
 .card{
-  position:relative;width:132px;min-height:180px;flex:0 0 auto;
+  position:relative;width:158px;min-height:214px;flex:0 0 auto;
   background:linear-gradient(#222c3d,#141b26);
   border:2px solid var(--line2);border-radius:10px;padding:8px;
   display:flex;flex-direction:column;gap:5px;cursor:pointer;
@@ -435,21 +440,22 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .card.unplayable{opacity:.5;filter:grayscale(.6)}
 .card.selected{transform:translateY(-26px) scale(1.08);box-shadow:0 0 0 2px var(--accent),0 12px 28px #000;z-index:6}
 .card .c-cost{
-  position:absolute;top:-9px;left:-9px;width:26px;height:26px;border-radius:50%;
+  position:absolute;top:-11px;left:-11px;width:32px;height:32px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#4ec9d4,#123f47);
-  border:2px solid var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700;
+  border:2px solid var(--accent);display:grid;place-items:center;font-size:16px;font-weight:700;
+  box-shadow:0 0 12px rgba(78,201,212,.5);
 }
-.card .c-name{font-size:12.5px;font-weight:700;text-align:center;line-height:1.25;margin-top:6px}
+.card .c-name{font-size:14px;font-weight:700;text-align:center;line-height:1.25;margin-top:6px}
 .card .c-art{font-size:30px;text-align:center;margin:2px 0}
-.card .c-type{font-size:10px;text-align:center;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0}
-.card .c-desc{font-size:11px;line-height:1.35;text-align:center;flex:1}
+.card .c-type{font-size:11px;text-align:center;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0}
+.card .c-desc{font-size:12.5px;line-height:1.4;text-align:center;flex:1}
 .card .c-desc b{color:var(--gold)}
 .card.t-attack{border-color:#8e4a3d}
 .card.t-skill{border-color:#3d6a8e}
 .card.t-power{border-color:#7a4a8e}
 .card.up .c-name{color:var(--accent)}
-.cardwrap{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;overflow:auto;max-height:min(52vh,460px);padding:6px}
-.cardwrap .card{width:118px;min-height:160px}
+.cardwrap{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;overflow:auto;flex:1;min-height:0;padding:8px}
+.cardwrap .card{width:132px;min-height:180px}
 .cardwrap .card:hover{transform:translateY(-6px)}
 .card .c-price{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:11px;color:var(--gold);background:rgba(0,0,0,.5);border-radius:0 0 8px 8px}
 .card .c-badge{position:absolute;top:-8px;right:-6px;font-size:10px;background:#333f56;border:1px solid var(--line2);border-radius:10px;padding:1px 6px}
@@ -459,13 +465,13 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .inv-layout .panel{overflow:auto}
 #equip-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eslot{
-  position:relative;height:74px;border:1px dashed var(--line2);border-radius:8px;
+  position:relative;height:88px;border:1px dashed var(--line2);border-radius:8px;
   background:#0e131c;display:flex;flex-direction:column;align-items:center;justify-content:center;
   cursor:pointer;transition:border-color .15s;
 }
 .eslot:hover{border-color:var(--accent)}
 .eslot .es-label{font-size:10px;color:var(--muted);position:absolute;top:3px;left:5px}
-.eslot .es-icon{font-size:26px}
+.eslot .es-icon{font-size:30px}
 .eslot .es-name{font-size:10px;text-align:center;padding:0 4px;line-height:1.2;max-height:24px;overflow:hidden}
 .eslot.filled{border-style:solid}
 .totals{margin-top:10px;font-size:12px;display:grid;gap:3px}
@@ -519,12 +525,12 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .deck-layout .panel,.shop-layout .panel{display:flex;flex-direction:column;min-height:0}
 .shoplist{display:grid;gap:6px;overflow:auto;padding-right:4px}
 .shop-row{
-  display:flex;align-items:center;gap:10px;
-  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;
+  display:flex;align-items:center;gap:12px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 13px;
 }
 .shop-row .s-icon{font-size:22px;width:28px;text-align:center}
 .shop-row .s-body{flex:1;min-width:0}
-.shop-row .s-name{font-size:13px;font-weight:600}
+.shop-row .s-name{font-size:14.5px;font-weight:600}
 .shop-row .s-meta{font-size:11px;color:var(--muted)}
 .shop-row .s-price{color:var(--gold);font-weight:700;white-space:nowrap}
 #cardshop-craft{display:grid;gap:8px;overflow:auto}
@@ -533,7 +539,7 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .craft-row .c-cost{font-size:11px;color:var(--muted)}
 
 /* ===== 도감 ===== */
-.codexwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto}
+.codexwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;overflow:auto}
 .codex-card{
   background:var(--panel2);border:1px solid var(--line);border-radius:10px;
   padding:10px;text-align:center;
@@ -557,7 +563,7 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #modal h2{text-align:center}
 .modal-actions{display:flex;justify-content:center;gap:10px;margin-top:16px}
 .loot-list{display:grid;gap:6px;margin:12px 0}
-.loot-row{display:flex;align-items:center;gap:10px;background:#0f141d;border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+.loot-row{display:flex;align-items:center;gap:12px;background:#0f141d;border:1px solid var(--line);border-radius:9px;padding:9px 13px}
 .loot-row .l-icon{font-size:20px}
 
 #toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:7px;z-index:200}
@@ -581,23 +587,82 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #tooltip .tt-row{display:flex;justify-content:space-between;gap:12px}
 #tooltip .tt-row b{color:#9fe6ef}
 
-/* 스크롤바 */
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:#0b0f16}
-::-webkit-scrollbar-thumb{background:#2c3646;border-radius:5px}
-::-webkit-scrollbar-thumb:hover{background:#3a4760}
+/* =====================================================
+   스크롤바 숨김 — 스크롤은 되지만 막대는 보이지 않게
+   ===================================================== */
+*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0;height:0;display:none}
+
+/* =====================================================
+   독(dock) — 호버하면 확대되는 떠 있는 내비게이션
+   ===================================================== */
+#dock{
+  position:fixed;left:14px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:6px;
+  padding:10px 8px;border-radius:22px;
+  background:linear-gradient(rgba(24,32,46,.82),rgba(13,18,26,.88));
+  border:1px solid rgba(120,160,200,.20);
+  box-shadow:0 12px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  z-index:60;
+}
+.dock-item{
+  position:relative;
+  width:60px;height:60px;padding:0;
+  display:grid;place-items:center;
+  background:transparent;border:0;border-radius:16px;
+  cursor:pointer;
+  transition:transform .18s cubic-bezier(.2,1.4,.4,1), background .18s;
+  transform-origin:left center;
+}
+.dock-item .spr{--spr-size:38px;transition:filter .18s}
+.dock-item:hover,.dock-item:focus-visible{
+  background:rgba(78,201,212,.14);
+  transform:scale(1.34);
+  outline:none;
+}
+.dock-item:hover .spr{filter:drop-shadow(0 0 8px rgba(78,201,212,.7))}
+.dock-item:active{transform:scale(1.16)}
+/* 이웃 칸도 살짝 커져 독 특유의 물결 느낌을 낸다 */
+.dock-item:hover + .dock-item,
+.dock-item:has(+ .dock-item:hover){transform:scale(1.14)}
+.dock-item.active{background:rgba(78,201,212,.22)}
+.dock-item.active::before{
+  content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:4px;height:26px;border-radius:2px;background:var(--accent);
+  box-shadow:0 0 10px var(--accent);
+}
+.dock-label{
+  position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%) scale(.76);
+  white-space:nowrap;font-size:13px;font-weight:600;
+  background:rgba(10,15,22,.94);border:1px solid var(--line2);
+  padding:5px 11px;border-radius:9px;
+  opacity:0;pointer-events:none;transition:opacity .15s;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);
+}
+.dock-item:hover .dock-label{opacity:1}
+
+/* 독이 화면 왼쪽을 차지하므로 본문을 밀어준다 */
+#hud,.screen{padding-left:98px}
+#screen-battle{padding-left:0}
+/* 전투 중에는 집중을 위해 독을 치운다 */
+body.in-battle #dock{
+  opacity:0;pointer-events:none;
+  transform:translateY(-50%) translateX(-110px);
+  transition:opacity .25s, transform .25s;
+}
 
 /* =====================================================
    도트 스프라이트 크기 (.spr 은 --spr-size 로 크기가 결정된다)
    시트와 좌표는 styles/sprites.css (자동 생성) 에 있다.
    ===================================================== */
 .combatant .portrait .spr{--spr-size:104px}
-.card .c-art .spr        {--spr-size:34px}
-.codex-card .cx-icon .spr{--spr-size:40px}
-.map-node .pin .spr      {--spr-size:32px}
-.shop-row .s-icon .spr   {--spr-size:28px}
-.loot-row .l-icon .spr   {--spr-size:26px}
-.eslot .es-icon .spr     {--spr-size:30px}
+.card .c-art .spr        {--spr-size:46px}
+.codex-card .cx-icon .spr{--spr-size:52px}
+.map-node .pin .spr      {--spr-size:40px}
+.shop-row .s-icon .spr   {--spr-size:34px}
+.loot-row .l-icon .spr   {--spr-size:34px}
+.eslot .es-icon .spr     {--spr-size:38px}
 .gear-chip .g-icon .spr  {--spr-size:20px}
 #item-detail h3 .spr     {--spr-size:26px}
 #fish-spot-name .spr     {--spr-size:26px}
@@ -637,6 +702,33 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
 
 /* ===== 모바일 (세로) ===== */
 @media (max-width:820px){
+  /* 독을 하단 가로 배치로 바꾼다 (왼쪽 세로 독은 화면 폭을 너무 먹는다) */
+  #dock{
+    left:50%;right:auto;top:auto;bottom:10px;
+    transform:translateX(-50%);
+    flex-direction:row;gap:2px;
+    padding:7px 10px;border-radius:20px;
+  }
+  .dock-item{width:52px;height:52px;transform-origin:bottom center}
+  .dock-item .spr{--spr-size:30px}
+  .dock-item:hover,.dock-item:focus-visible{transform:scale(1.2) translateY(-4px)}
+  .dock-item:hover + .dock-item,
+  .dock-item:has(+ .dock-item:hover){transform:scale(1.08)}
+  .dock-item.active::before{
+    left:50%;top:auto;bottom:-3px;transform:translateX(-50%);
+    width:22px;height:3px;
+  }
+  .dock-label{
+    left:50%;top:auto;bottom:calc(100% + 10px);
+    transform:translateX(-50%) scale(.9);
+  }
+  body.in-battle #dock{transform:translateX(-50%) translateY(120px)}
+
+  /* 독이 아래를 가리므로 여백 확보 */
+  #hud,.screen{padding-left:8px}
+  .screen{padding-bottom:78px}
+  #screen-battle{padding-bottom:0}
+
   :root{--cell:30px}
   body{font-size:13px}
 
@@ -759,6 +851,247 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
   .card{min-height:126px}
 }
 </style>
+<style>
+/* =========================================================
+   fx.css — 전투 연출
+   ========================================================= */
+
+#fx-layer{
+  position:fixed;inset:0;pointer-events:none;z-index:90;
+  overflow:hidden;
+}
+
+/* ===== 떠오르는 숫자 ===== */
+.fx-num{
+  position:absolute;transform:translate(-50%,-50%);
+  font-weight:900;font-size:34px;line-height:1;
+  text-shadow:0 3px 0 rgba(0,0,0,.65), 0 0 14px rgba(0,0,0,.9);
+  animation:fx-rise 1s cubic-bezier(.16,.9,.3,1) forwards;
+  white-space:nowrap;letter-spacing:-.5px;
+}
+.fx-num.fx-dmg  {color:#ff8a5c}
+.fx-num.fx-big  {color:#ffd75e;font-size:52px;animation:fx-rise-big 1.1s cubic-bezier(.16,.9,.3,1) forwards}
+.fx-num.fx-block{color:#8fc4ff}
+.fx-num.fx-heal {color:#6ee7a0}
+.fx-num.fx-buff {color:#e0a8ff;font-size:26px}
+.fx-num.fx-miss {color:#9aa7b6;font-size:24px}
+
+@keyframes fx-rise{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  18% {opacity:1;transform:translate(-50%,-50%) scale(1.25)}
+  32% {transform:translate(-50%,-60%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-190%) scale(.92)}
+}
+@keyframes fx-rise-big{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}
+  16% {opacity:1;transform:translate(-50%,-50%) scale(1.5) rotate(3deg)}
+  30% {transform:translate(-50%,-58%) scale(1.1) rotate(0deg)}
+  100%{opacity:0;transform:translate(-50%,-200%) scale(1)}
+}
+
+/* ===== 화면 흔들림 ===== */
+@keyframes fx-shake-s{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(-4px,2px)} 50%{transform:translate(3px,-2px)} 75%{transform:translate(-2px,1px)}
+}
+@keyframes fx-shake-m{
+  0%,100%{transform:translate(0,0)}
+  15%{transform:translate(-9px,4px)} 35%{transform:translate(8px,-5px)}
+  55%{transform:translate(-6px,3px)} 75%{transform:translate(4px,-2px)}
+}
+@keyframes fx-shake-h{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  10%{transform:translate(-15px,7px) rotate(-.7deg)} 25%{transform:translate(14px,-9px) rotate(.7deg)}
+  40%{transform:translate(-12px,6px) rotate(-.5deg)} 60%{transform:translate(9px,-5px) rotate(.4deg)}
+  80%{transform:translate(-5px,3px) rotate(0)}
+}
+.fx-shake-soft{animation:fx-shake-s .26s ease-out}
+.fx-shake-mid {animation:fx-shake-m .38s ease-out}
+.fx-shake-hard{animation:fx-shake-h .46s ease-out}
+
+/* ===== 피격 ===== */
+@keyframes fx-knock-right{
+  0%{transform:translateX(0)} 30%{transform:translateX(26px)} 100%{transform:translateX(0)}
+}
+@keyframes fx-knock-left{
+  0%{transform:translateX(0)} 30%{transform:translateX(-26px)} 100%{transform:translateX(0)}
+}
+.fx-knock-r{animation:fx-knock-right .34s cubic-bezier(.2,.9,.3,1)}
+.fx-knock-l{animation:fx-knock-left .34s cubic-bezier(.2,.9,.3,1)}
+
+.fx-flash{filter:brightness(3.2) saturate(.2) drop-shadow(0 0 18px #fff)}
+
+/* 충격 링 */
+.fx-ring{
+  position:absolute;transform:translate(-50%,-50%);
+  width:40px;height:40px;border-radius:50%;
+  border:4px solid rgba(255,190,120,.95);
+  animation:fx-ring-out .5s cubic-bezier(.1,.8,.3,1) forwards;
+}
+.fx-ring.big{border-width:6px;border-color:rgba(255,225,140,.95)}
+@keyframes fx-ring-out{
+  0%  {opacity:1;width:24px;height:24px}
+  100%{opacity:0;width:190px;height:190px;border-width:1px}
+}
+
+/* 베기 자국 */
+.fx-slash{
+  position:absolute;width:180px;height:12px;border-radius:6px;
+  background:linear-gradient(90deg,transparent,#fff 30%,#ffd0a0 55%,transparent);
+  filter:drop-shadow(0 0 10px rgba(255,190,140,.9));
+  animation:fx-slash-go .3s ease-out forwards;
+}
+@keyframes fx-slash-go{
+  0%  {opacity:0;transform:translate(-50%,-50%) scaleX(.2)}
+  30% {opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.25)}
+}
+
+/* 파편 */
+.fx-debris{
+  position:absolute;width:7px;height:7px;border-radius:2px;
+  transform:translate(-50%,-50%);
+  animation:fx-debris-fly .6s cubic-bezier(.2,.7,.4,1) forwards;
+}
+@keyframes fx-debris-fly{
+  0%  {opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3) rotate(180deg)}
+}
+
+/* 방어막 */
+.fx-shield{
+  position:absolute;transform:translate(-50%,-50%);
+  width:120px;height:120px;border-radius:50%;
+  border:4px solid rgba(140,196,255,.9);
+  box-shadow:0 0 30px rgba(90,143,214,.7), inset 0 0 30px rgba(90,143,214,.5);
+  animation:fx-shield-pop .6s ease-out forwards;
+}
+@keyframes fx-shield-pop{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  35% {opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}
+}
+
+/* 회복 반짝임 */
+.fx-spark{
+  position:absolute;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(#dfffe9,#6ee7a0);
+  box-shadow:0 0 12px #6ee7a0;
+  transform:translate(-50%,-50%);
+  animation:fx-spark-up .85s ease-out forwards;
+}
+@keyframes fx-spark-up{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  25% {opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-260%) scale(.4)}
+}
+
+/* ===== 카드 사용 연출 ===== */
+.fx-card-ghost{
+  position:absolute;margin:0;
+  transition:transform .22s cubic-bezier(.2,.8,.3,1), opacity .22s;
+  transform:translate(0,0) scale(1);
+  z-index:95;
+  box-shadow:0 18px 50px rgba(0,0,0,.7), 0 0 40px rgba(78,201,212,.45);
+}
+.fx-card-ghost.fx-card-burst{
+  animation:fx-card-burst .3s ease-out forwards;
+}
+@keyframes fx-card-burst{
+  0%  {filter:brightness(1)}
+  40% {filter:brightness(2.6) saturate(.4)}
+  100%{opacity:0;filter:brightness(3.4);transform:translate(var(--tx,0),var(--ty,0)) scale(1.7)}
+}
+
+/* ===== 턴 배너 ===== */
+.fx-banner{
+  position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);
+  font-size:40px;font-weight:900;letter-spacing:2px;
+  color:#eaf6ff;text-shadow:0 4px 0 rgba(0,0,0,.6), 0 0 26px rgba(78,201,212,.9);
+  animation:fx-banner-go 1.2s cubic-bezier(.2,.9,.3,1) forwards;
+  white-space:nowrap;
+}
+.fx-banner.enemy{color:#ffc9c9;text-shadow:0 4px 0 rgba(0,0,0,.6), 0 0 26px rgba(224,85,85,.9)}
+@keyframes fx-banner-go{
+  0%  {opacity:0;transform:translate(-50%,-50%) scale(.6) skewX(-14deg)}
+  18% {opacity:1;transform:translate(-50%,-50%) scale(1.08) skewX(0)}
+  70% {opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.14)}
+}
+
+/* ===== 피격 시 화면 가장자리 ===== */
+#fx-vignette{
+  position:absolute;inset:0;opacity:0;
+  background:radial-gradient(120% 90% at 50% 50%, transparent 52%, rgba(190,30,30,.62) 100%);
+}
+#fx-vignette.on{animation:fx-vig .5s ease-out}
+@keyframes fx-vig{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+
+/* ===== 카드 자체를 더 강하게 ===== */
+#hand .card{
+  transition:transform .17s cubic-bezier(.2,1.3,.4,1), box-shadow .17s, filter .17s;
+}
+#hand .card:hover{
+  transform:translateY(-34px) scale(1.12) !important;
+  box-shadow:0 18px 44px rgba(0,0,0,.75), 0 0 26px rgba(78,201,212,.55);
+  filter:brightness(1.12);
+  z-index:10;
+}
+#hand .card.t-attack:hover{box-shadow:0 18px 44px rgba(0,0,0,.75), 0 0 28px rgba(224,110,80,.7)}
+#hand .card.t-skill:hover {box-shadow:0 18px 44px rgba(0,0,0,.75), 0 0 28px rgba(90,150,220,.7)}
+#hand .card.t-power:hover {box-shadow:0 18px 44px rgba(0,0,0,.75), 0 0 28px rgba(170,90,220,.7)}
+
+/* 낼 수 있는 카드는 은은히 맥동 */
+#hand .card:not(.unplayable)::after{
+  content:"";position:absolute;inset:-2px;border-radius:10px;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(120,220,235,.28);
+  animation:fx-card-idle 2.6s ease-in-out infinite;
+}
+@keyframes fx-card-idle{
+  0%,100%{box-shadow:0 0 0 1px rgba(120,220,235,.18)}
+  50%    {box-shadow:0 0 0 1px rgba(120,220,235,.5), 0 0 14px rgba(78,201,212,.28)}
+}
+#hand .card.unplayable{filter:grayscale(.7) brightness(.62)}
+
+/* 손패에 들어올 때 딜링 */
+@keyframes fx-deal{
+  0%  {opacity:0;transform:translateY(60px) scale(.7) rotate(-8deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+#hand .card{animation:fx-deal .3s cubic-bezier(.2,1.1,.35,1) backwards}
+
+/* 에너지 오브 반응 */
+#energy-orb{transition:transform .18s, box-shadow .18s}
+#energy-orb.fx-spend{
+  animation:fx-orb .38s ease-out;
+}
+@keyframes fx-orb{
+  0%{transform:scale(1)} 35%{transform:scale(1.28);box-shadow:0 0 26px var(--accent)} 100%{transform:scale(1)}
+}
+
+/* 체력바 잔상 (닳는 부분이 천천히 따라온다) */
+.hpbar .trail{
+  position:absolute;left:0;top:0;bottom:0;
+  background:rgba(255,215,120,.55);
+  transition:width .55s ease-out .18s;
+  z-index:0;
+}
+.hpbar i{position:relative;z-index:1}
+.hpbar span{z-index:2}
+
+/* 적 의도 강조 */
+.intent{transition:transform .2s, box-shadow .2s}
+.intent.fx-intent{animation:fx-intent-pop .4s ease-out}
+@keyframes fx-intent-pop{
+  0%{transform:scale(1)} 40%{transform:scale(1.18);box-shadow:0 0 20px rgba(255,138,61,.8)} 100%{transform:scale(1)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .fx-num,.fx-ring,.fx-slash,.fx-debris,.fx-shield,.fx-spark,.fx-banner,
+  #hand .card,#hand .card:not(.unplayable)::after{animation:none}
+  .fx-shake-soft,.fx-shake-mid,.fx-shake-hard{animation:none}
+}
+</style>
 </head>
 <body>
 
@@ -779,14 +1112,26 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
       <span class="stat" title="체력">❤️ <b id="hud-hp">60/60</b></span>
       <span class="stat" title="도감 수집 수">📖 <b id="hud-collection">0</b></span>
     </div>
-    <nav class="hud-nav">
-      <button data-nav="map">🗺️<span class="nav-label"> 지도</span></button>
-      <button data-nav="inventory">🎒<span class="nav-label"> 인벤토리</span></button>
-      <button data-nav="deck">🃏<span class="nav-label"> 덱 보관함</span></button>
-      <button data-nav="codex">📖<span class="nav-label"> 도감</span></button>
-      <button id="btn-save" title="저장">💾</button>
-    </nav>
   </header>
+
+  <!-- ================= 독 (호버 확대 내비게이션) ================= -->
+  <nav id="dock" aria-label="주 메뉴">
+    <button class="dock-item" data-nav="map">
+      <i class="spr s-ui_map"></i><span class="dock-label">지도</span>
+    </button>
+    <button class="dock-item" data-nav="inventory">
+      <i class="spr s-ui_bag"></i><span class="dock-label">인벤토리</span>
+    </button>
+    <button class="dock-item" data-nav="deck">
+      <i class="spr s-ui_deck"></i><span class="dock-label">덱</span>
+    </button>
+    <button class="dock-item" data-nav="codex">
+      <i class="spr s-ui_book"></i><span class="dock-label">도감</span>
+    </button>
+    <button class="dock-item" id="btn-save">
+      <i class="spr s-ui_save"></i><span class="dock-label">저장</span>
+    </button>
+  </nav>
 
   <!-- ================= 지도 ================= -->
   <section class="screen" id="screen-map">
@@ -1901,7 +2246,9 @@ window.FG = window.FG || {};
     if (onLeave[current]) { try { onLeave[current](); } catch (e) { console.error(e); } }
     current = screen;
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + screen));
-    $$('.hud-nav button[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === screen));
+    $$('#dock [data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === screen));
+    // 전투 중에는 독을 치워 화면에 집중시킨다
+    document.body.classList.toggle('in-battle', screen === 'battle');
     hideTooltip();
     if (onEnter[screen]) { try { onEnter[screen](); } catch (e) { console.error(e); } }
     refreshHud();
@@ -2100,6 +2447,203 @@ window.FG = window.FG || {};
     refreshHud, toast, showTooltip, hideTooltip, bindTooltip, moveTooltip,
     itemTooltip, describeUse, cardNode, modal, closeModal, chooser, modalIsForced
   };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
+   fx.js — 전투 연출 (피해 숫자 / 화면 흔들림 / 타격 / 카드 연출)
+   순수 DOM + CSS 애니메이션. 캔버스를 쓰지 않는다.
+   ========================================================= */
+(function (FG) {
+  'use strict';
+  const ui = FG.ui, $ = ui.$, el = ui.el;
+
+  function layer() {
+    let l = $('#fx-layer');
+    if (!l) {
+      l = el('div', null);
+      l.id = 'fx-layer';
+      document.body.appendChild(l);
+    }
+    return l;
+  }
+
+  const reduced = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function centerOf(node) {
+    if (!node) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const r = node.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  /* ================= 떠오르는 숫자 ================= */
+  // kind: dmg | big | block | heal | buff | miss
+  function popNumber(target, text, kind) {
+    const p = centerOf(target);
+    const n = el('div', 'fx-num fx-' + (kind || 'dmg'), text);
+    // 같은 자리에 겹치지 않도록 살짝 흩뿌린다
+    n.style.left = (p.x + (Math.random() * 46 - 23)) + 'px';
+    n.style.top = (p.y - 18 + (Math.random() * 20 - 10)) + 'px';
+    layer().appendChild(n);
+    setTimeout(() => n.remove(), 1100);
+  }
+
+  /* ================= 화면 흔들림 ================= */
+  let shakeTimer = null;
+  function shake(power) {
+    if (reduced()) return;
+    const stage = $('#battle-stage');
+    if (!stage) return;
+    const lv = power >= 3 ? 'hard' : (power >= 2 ? 'mid' : 'soft');
+    stage.classList.remove('fx-shake-soft', 'fx-shake-mid', 'fx-shake-hard');
+    // 리플로우를 강제해 같은 애니메이션을 다시 재생시킨다
+    void stage.offsetWidth;
+    stage.classList.add('fx-shake-' + lv);
+    clearTimeout(shakeTimer);
+    shakeTimer = setTimeout(() => {
+      stage.classList.remove('fx-shake-soft', 'fx-shake-mid', 'fx-shake-hard');
+    }, 460);
+  }
+
+  /* ================= 타격 ================= */
+  // 대상에 섬광 + 밀려남 + 충격파
+  function impact(target, opts) {
+    opts = opts || {};
+    if (!target) return;
+    const dir = opts.dir || 1;
+    const power = opts.power || 1;
+
+    if (!reduced()) {
+      target.classList.remove('fx-knock-l', 'fx-knock-r');
+      void target.offsetWidth;
+      target.classList.add(dir > 0 ? 'fx-knock-r' : 'fx-knock-l');
+      setTimeout(() => target.classList.remove('fx-knock-l', 'fx-knock-r'), 360);
+    }
+
+    // 하얀 섬광
+    const por = target.querySelector('.portrait') || target;
+    por.classList.add('fx-flash');
+    setTimeout(() => por.classList.remove('fx-flash'), 180);
+
+    // 충격 링
+    const p = centerOf(por);
+    const ring = el('div', 'fx-ring' + (power >= 2 ? ' big' : ''));
+    ring.style.left = p.x + 'px';
+    ring.style.top = p.y + 'px';
+    layer().appendChild(ring);
+    setTimeout(() => ring.remove(), 520);
+
+    // 베기 자국
+    if (opts.slash) {
+      const s = el('div', 'fx-slash');
+      s.style.left = p.x + 'px';
+      s.style.top = p.y + 'px';
+      s.style.transform = 'translate(-50%,-50%) rotate(' + (Math.random() * 50 - 25 - 20) + 'deg)';
+      layer().appendChild(s);
+      setTimeout(() => s.remove(), 340);
+    }
+
+    // 파편
+    if (!reduced() && opts.debris !== false) {
+      const count = Math.min(10, 4 + Math.round(power * 3));
+      for (let i = 0; i < count; i++) {
+        const d = el('div', 'fx-debris');
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 30 + Math.random() * 60 * power;
+        d.style.left = p.x + 'px';
+        d.style.top = p.y + 'px';
+        d.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        d.style.setProperty('--dy', (Math.sin(ang) * dist - 20) + 'px');
+        d.style.background = opts.color || '#ff9a5c';
+        layer().appendChild(d);
+        setTimeout(() => d.remove(), 620);
+      }
+    }
+  }
+
+  /* ================= 방어 ================= */
+  function shieldPop(target) {
+    if (!target) return;
+    const p = centerOf(target.querySelector('.portrait') || target);
+    const s = el('div', 'fx-shield');
+    s.style.left = p.x + 'px';
+    s.style.top = p.y + 'px';
+    layer().appendChild(s);
+    setTimeout(() => s.remove(), 620);
+  }
+
+  /* ================= 회복 ================= */
+  function healBurst(target) {
+    if (!target) return;
+    const p = centerOf(target.querySelector('.portrait') || target);
+    for (let i = 0; i < 8; i++) {
+      const d = el('div', 'fx-spark');
+      d.style.left = (p.x + (Math.random() * 60 - 30)) + 'px';
+      d.style.top = (p.y + (Math.random() * 40 - 10)) + 'px';
+      d.style.animationDelay = (i * 45) + 'ms';
+      layer().appendChild(d);
+      setTimeout(() => d.remove(), 900 + i * 45);
+    }
+  }
+
+  /* ================= 카드 사용 연출 ================= */
+  // 손패의 카드가 무대 중앙으로 날아가 커졌다가 사라진다
+  function playCard(cardNode, onArrive) {
+    if (!cardNode || reduced()) { if (onArrive) onArrive(); return; }
+    const r = cardNode.getBoundingClientRect();
+    const stage = $('#battle-stage');
+    const sr = stage ? stage.getBoundingClientRect()
+                     : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+
+    const ghost = cardNode.cloneNode(true);
+    ghost.classList.add('fx-card-ghost');
+    ghost.style.left = r.left + 'px';
+    ghost.style.top = r.top + 'px';
+    ghost.style.width = r.width + 'px';
+    ghost.style.height = r.height + 'px';
+    layer().appendChild(ghost);
+
+    const tx = sr.left + sr.width / 2 - (r.left + r.width / 2);
+    const ty = sr.top + sr.height * 0.62 - (r.top + r.height / 2);
+
+    requestAnimationFrame(() => {
+      ghost.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(1.35) rotate(2deg)';
+      ghost.style.opacity = '1';
+    });
+    setTimeout(() => {
+      ghost.classList.add('fx-card-burst');
+      if (onArrive) onArrive();
+    }, 220);
+    setTimeout(() => ghost.remove(), 520);
+  }
+
+  /* ================= 턴 배너 ================= */
+  function banner(text, kind) {
+    const b = el('div', 'fx-banner ' + (kind || ''), text);
+    layer().appendChild(b);
+    setTimeout(() => b.remove(), 1200);
+  }
+
+  /* ================= 화면 가장자리 붉은 섬광 ================= */
+  function hurtVignette() {
+    let v = $('#fx-vignette');
+    if (!v) {
+      v = el('div', null); v.id = 'fx-vignette';
+      layer().appendChild(v);
+    }
+    v.classList.remove('on');
+    void v.offsetWidth;
+    v.classList.add('on');
+  }
+
+  /* ================= 정리 ================= */
+  function clear() {
+    const l = $('#fx-layer');
+    if (l) l.innerHTML = '';
+  }
+
+  FG.fx = { popNumber, shake, impact, shieldPop, healBurst, playCard, banner, hurtVignette, clear };
 })(window.FG);
 </script>
 <script>
@@ -2810,6 +3354,7 @@ window.FG = window.FG || {};
     B.draw = U.shuffle(C.deckCards(st).slice());
 
     ui.show('battle');
+    FG.fx.clear();
     $('#enemy-icon').innerHTML = C.spr(mon.id, mon.icon);
     $('#enemy-name').innerHTML = '<span class="r-' + rarity + '">' + mon.name + '</span> ' +
       '<small class="muted">(' + R.name + ' · T' + mon.tier + ')</small>';
@@ -2830,6 +3375,7 @@ window.FG = window.FG || {};
   /* ================= 턴 진행 ================= */
   function startPlayerTurn() {
     B.turn++;
+    FG.fx.banner('당신의 턴');
     B.energy = B.energyMax;
     B.pBlock = C.totalStats(FG.state).block;   // 매 턴 방어도 초기화(장비 방어도만 유지)
     drawCards(5 + B.pDrawPerTurn);
@@ -2861,6 +3407,7 @@ window.FG = window.FG || {};
 
   function enemyTurn() {
     if (B.over) { B.acting = false; return; }
+    FG.fx.banner(B.mon.name + '의 턴', 'enemy');
     const act = B.intent;
     B.eBlock = 0;
 
@@ -2875,12 +3422,16 @@ window.FG = window.FG || {};
         }
       } else if (act.k === 'block') {
         B.eBlock += Math.round(act.v * B.dmgScale);
+        FG.fx.shieldPop($('#battle-enemy'));
+        FG.fx.popNumber($('#battle-enemy'), '+' + B.eBlock + ' 방어', 'block');
         pushLog(B.mon.name + '이(가) 방어 태세 (' + B.eBlock + ').');
       } else if (act.k === 'buff') {
         B.eStr += act.v;
+        FG.fx.popNumber($('#battle-enemy'), '힘 +' + act.v, 'buff');
         pushLog(B.mon.name + '의 힘 +' + act.v + '.');
       } else if (act.k === 'debuff') {
         applyPlayerWeak(act.v);
+        FG.fx.popNumber($('#battle-player'), '약화 +' + act.v, 'buff');
         pushLog(B.mon.name + '이(가) 당신을 약화시켰다 (' + act.v + ').');
       }
     }
@@ -2905,25 +3456,45 @@ window.FG = window.FG || {};
 
   /* ================= 피해 처리 ================= */
   function dealToEnemy(raw, source) {
+    const FX = FG.fx;
     let dmg = raw;
-    if (B.eVuln > 0) dmg = Math.round(dmg * 1.5);
+    const crit = B.eVuln > 0;
+    if (crit) dmg = Math.round(dmg * 1.5);
     const absorbed = Math.min(B.eBlock, dmg);
     B.eBlock -= absorbed;
     const real = dmg - absorbed;
     B.ehp -= real;
-    flash('#battle-enemy');
+
+    const node = $('#battle-enemy');
+    const power = real >= 25 ? 3 : (real >= 12 ? 2 : 1);
+    FX.impact(node, { dir: 1, power: power, slash: real > 0, color: '#ff9a5c' });
+    FX.shake(power);
+    if (absorbed > 0) FX.popNumber(node, '🛡 ' + absorbed, 'block');
+    if (real > 0) FX.popNumber(node, '-' + real, power >= 3 || crit ? 'big' : 'dmg');
+    else if (absorbed > 0) FX.popNumber(node, '막힘', 'miss');
+
     pushLog((source || '공격') + ' → ' + B.mon.name + ' 피해 ' + real + (absorbed ? ' (방어 ' + absorbed + ')' : ''));
     if (B.ehp <= 0) { B.ehp = 0; win(); }
   }
 
   function dealToPlayer(raw) {
-    const st = FG.state;
+    const st = FG.state, FX = FG.fx;
     let dmg = raw;
     const absorbed = Math.min(B.pBlock, dmg);
     B.pBlock -= absorbed;
     const real = dmg - absorbed;
     st.hp -= real;
-    flash('#battle-player');
+
+    const node = $('#battle-player');
+    const power = real >= 20 ? 3 : (real >= 10 ? 2 : 1);
+    FX.impact(node, { dir: -1, power: power, slash: real > 0, color: '#e05555' });
+    if (real > 0) {
+      FX.shake(power);
+      FX.hurtVignette();
+      FX.popNumber(node, '-' + real, power >= 3 ? 'big' : 'dmg');
+    }
+    if (absorbed > 0) { FX.shieldPop(node); FX.popNumber(node, '🛡 ' + absorbed, 'block'); }
+
     pushLog(B.mon.name + '의 공격 → 피해 ' + real + (absorbed ? ' (방어 ' + absorbed + ')' : ''));
     // 반격
     if (B.pThorns > 0 && real >= 0) {
@@ -2949,8 +3520,17 @@ window.FG = window.FG || {};
     if (def.cost > B.energy) { ui.toast('에너지가 부족합니다.', 'bad'); return; }
 
     B.energy -= def.cost;
+    const node = $('#hand') ? $('#hand').children[idx] : null;
     B.hand.splice(idx, 1);
+
+    const orb = $('#energy-orb');
+    if (orb && def.cost > 0) {
+      orb.classList.remove('fx-spend'); void orb.offsetWidth; orb.classList.add('fx-spend');
+    }
+
     const e = C.cardEffects(c);
+    // 카드가 무대로 날아간 뒤 효과가 터지도록 살짝 지연
+    FG.fx.playCard(node, () => {});
     applyEffects(e, def);
 
     if (e.exhaust) B.exhaust.push(c);
@@ -2978,19 +3558,23 @@ window.FG = window.FG || {};
     }
     if (B.over) return;
 
-    if (e.block != null) B.pBlock += e.block;
-    if (e.blockPerCard != null) B.pBlock += e.blockPerCard * B.hand.length;
-    if (e.draw != null) drawCards(e.draw);
-    if (e.energy != null) B.energy += e.energy;
+    const FX = FG.fx, pNode = $('#battle-player'), eNode = $('#battle-enemy');
+    let gainedBlock = 0;
+    if (e.block != null) { B.pBlock += e.block; gainedBlock += e.block; }
+    if (e.blockPerCard != null) { const b = e.blockPerCard * B.hand.length; B.pBlock += b; gainedBlock += b; }
+    if (gainedBlock > 0) { FX.shieldPop(pNode); FX.popNumber(pNode, '+' + gainedBlock + ' 방어', 'block'); }
+    if (e.draw != null) { drawCards(e.draw); FX.popNumber(pNode, '+' + e.draw + ' 뽑기', 'buff'); }
+    if (e.energy != null) { B.energy += e.energy; FX.popNumber(pNode, '+' + e.energy + ' 에너지', 'buff'); }
     if (e.heal != null) {
       st.hp = Math.min(st.hpMax, st.hp + e.heal);
+      FX.healBurst(pNode); FX.popNumber(pNode, '+' + e.heal, 'heal');
       pushLog('체력 ' + e.heal + ' 회복.');
     }
-    if (e.vuln != null) { B.eVuln += e.vuln; pushLog(B.mon.name + ' 취약 +' + e.vuln); }
-    if (e.weak != null) { B.eWeak += e.weak; pushLog(B.mon.name + ' 약화 +' + e.weak); }
-    if (e.strength != null) { B.pStr += e.strength; pushLog('힘 +' + e.strength); }
-    if (e.thorns != null) { B.pThorns += e.thorns; pushLog('가시 +' + e.thorns); }
-    if (e.drawPerTurn != null) { B.pDrawPerTurn += e.drawPerTurn; pushLog('매 턴 뽑기 +' + e.drawPerTurn); }
+    if (e.vuln != null) { B.eVuln += e.vuln; FX.popNumber(eNode, '취약 +' + e.vuln, 'buff'); pushLog(B.mon.name + ' 취약 +' + e.vuln); }
+    if (e.weak != null) { B.eWeak += e.weak; FX.popNumber(eNode, '약화 +' + e.weak, 'buff'); pushLog(B.mon.name + ' 약화 +' + e.weak); }
+    if (e.strength != null) { B.pStr += e.strength; FX.popNumber(pNode, '힘 +' + e.strength, 'buff'); pushLog('힘 +' + e.strength); }
+    if (e.thorns != null) { B.pThorns += e.thorns; FX.popNumber(pNode, '가시 +' + e.thorns, 'buff'); pushLog('가시 +' + e.thorns); }
+    if (e.drawPerTurn != null) { B.pDrawPerTurn += e.drawPerTurn; FX.popNumber(pNode, '뽑기 +' + e.drawPerTurn, 'buff'); pushLog('매 턴 뽑기 +' + e.drawPerTurn); }
     if (e.selfDmg != null) {
       st.hp -= e.selfDmg;
       pushLog('반동 피해 ' + e.selfDmg + '.');
@@ -3154,6 +3738,7 @@ window.FG = window.FG || {};
     const st = FG.state;
 
     // 적
+    setTrail('#enemy-hp-fill', B.ehp / B.ehpMax * 100);
     $('#enemy-hp-fill').style.width = (B.ehp / B.ehpMax * 100) + '%';
     $('#enemy-hp-text').textContent = B.ehp + ' / ' + B.ehpMax;
     $('#enemy-status').innerHTML = chips([
@@ -3162,9 +3747,16 @@ window.FG = window.FG || {};
       B.eWeak > 0 ? ['weak', '약화 ' + B.eWeak] : null,
       B.eStr > 0 ? ['str', '힘 ' + B.eStr] : null
     ]);
-    $('#enemy-intent').innerHTML = intentText();
+    const intentBox = $('#enemy-intent');
+    const nextTxt = intentText();
+    if (intentBox.innerHTML !== nextTxt) {
+      intentBox.innerHTML = nextTxt;
+      intentBox.classList.remove('fx-intent'); void intentBox.offsetWidth;
+      intentBox.classList.add('fx-intent');
+    }
 
     // 플레이어
+    setTrail('#player-hp-fill', st.hp / st.hpMax * 100);
     $('#player-hp-fill').style.width = (st.hp / st.hpMax * 100) + '%';
     $('#player-hp-text').textContent = Math.max(0, st.hp) + ' / ' + st.hpMax;
     $('#player-status').innerHTML = chips([
@@ -3187,10 +3779,28 @@ window.FG = window.FG || {};
       const n = ui.cardNode(c);
       if (def.cost > B.energy) n.classList.add('unplayable');
       n.onclick = () => playCard(i);
-      ui.bindTooltip(n, () => '<h4>' + C.cardName(c) + '</h4><div class="muted small">비용 ' + def.cost +
-        '</div><div style="margin-top:4px">' + C.cardDesc(c) + '</div>');
+      // 카드 앞면에 이름·비용·설명이 이미 있으므로 툴팁은 달지 않는다
+      n.style.animationDelay = (i * 45) + 'ms';
       hand.appendChild(n);
     });
+  }
+
+  // 체력바 뒤에 천천히 줄어드는 잔상을 둔다 (닳는 양이 눈에 보이도록)
+  function setTrail(fillSel, pct) {
+    const fill = $(fillSel);
+    if (!fill) return;
+    const bar = fill.parentNode;
+    let trail = bar.querySelector('.trail');
+    if (!trail) {
+      trail = el('i', 'trail');
+      trail.style.width = pct + '%';
+      bar.insertBefore(trail, fill);
+      return;
+    }
+    const cur = parseFloat(trail.style.width) || 0;
+    // 늘어날 때(회복)는 즉시, 줄어들 때만 천천히 따라온다
+    if (pct >= cur) trail.style.width = pct + '%';
+    else setTimeout(() => { trail.style.width = pct + '%'; }, 40);
   }
 
   function chips(list) {

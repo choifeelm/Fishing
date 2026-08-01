@@ -22,7 +22,7 @@
   --r-legend:#ff8a3d;
   --r-mythic:#7bffcf;
 
-  --cell:44px;
+  --cell:54px;
 }
 
 *{box-sizing:border-box}
@@ -109,11 +109,11 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #map-nodes{position:absolute;inset:0}
 .map-node{
   position:absolute;transform:translate(-50%,-50%);
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  cursor:pointer;text-align:center;width:112px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;text-align:center;width:126px;
 }
 .map-node .pin{
-  width:52px;height:52px;border-radius:50%;
+  width:64px;height:64px;border-radius:50%;
   display:grid;place-items:center;font-size:24px;
   background:radial-gradient(#243347,#131b26);
   border:2px solid var(--line2);
@@ -123,7 +123,7 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .map-node:hover .pin{transform:scale(1.1);border-color:var(--accent)}
 .map-node.selected .pin{border-color:var(--accent);box-shadow:0 0 18px rgba(78,201,212,.55)}
 .map-node.locked .pin{filter:grayscale(1) brightness(.6)}
-.map-node .label{font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.map-node .label{font-size:13.5px;font-weight:600;text-shadow:0 1px 3px #000}
 .map-node .sub{font-size:10px;color:var(--muted)}
 #map-detail{margin-top:12px;flex:0 0 auto;min-height:96px}
 #map-detail h3{margin-bottom:4px}
@@ -273,12 +273,12 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .pilecount{font-size:11px;color:var(--muted)}
 #hand{
   flex:1;display:flex;justify-content:center;align-items:flex-end;
-  min-height:186px;
+  min-height:224px;
 }
 
 /* ===== 카드 ===== */
 .card{
-  position:relative;width:132px;min-height:180px;flex:0 0 auto;
+  position:relative;width:158px;min-height:214px;flex:0 0 auto;
   background:linear-gradient(#222c3d,#141b26);
   border:2px solid var(--line2);border-radius:10px;padding:8px;
   display:flex;flex-direction:column;gap:5px;cursor:pointer;
@@ -290,21 +290,22 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .card.unplayable{opacity:.5;filter:grayscale(.6)}
 .card.selected{transform:translateY(-26px) scale(1.08);box-shadow:0 0 0 2px var(--accent),0 12px 28px #000;z-index:6}
 .card .c-cost{
-  position:absolute;top:-9px;left:-9px;width:26px;height:26px;border-radius:50%;
+  position:absolute;top:-11px;left:-11px;width:32px;height:32px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#4ec9d4,#123f47);
-  border:2px solid var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700;
+  border:2px solid var(--accent);display:grid;place-items:center;font-size:16px;font-weight:700;
+  box-shadow:0 0 12px rgba(78,201,212,.5);
 }
-.card .c-name{font-size:12.5px;font-weight:700;text-align:center;line-height:1.25;margin-top:6px}
+.card .c-name{font-size:14px;font-weight:700;text-align:center;line-height:1.25;margin-top:6px}
 .card .c-art{font-size:30px;text-align:center;margin:2px 0}
-.card .c-type{font-size:10px;text-align:center;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0}
-.card .c-desc{font-size:11px;line-height:1.35;text-align:center;flex:1}
+.card .c-type{font-size:11px;text-align:center;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 0}
+.card .c-desc{font-size:12.5px;line-height:1.4;text-align:center;flex:1}
 .card .c-desc b{color:var(--gold)}
 .card.t-attack{border-color:#8e4a3d}
 .card.t-skill{border-color:#3d6a8e}
 .card.t-power{border-color:#7a4a8e}
 .card.up .c-name{color:var(--accent)}
-.cardwrap{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;overflow:auto;max-height:min(52vh,460px);padding:6px}
-.cardwrap .card{width:118px;min-height:160px}
+.cardwrap{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;overflow:auto;flex:1;min-height:0;padding:8px}
+.cardwrap .card{width:132px;min-height:180px}
 .cardwrap .card:hover{transform:translateY(-6px)}
 .card .c-price{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:11px;color:var(--gold);background:rgba(0,0,0,.5);border-radius:0 0 8px 8px}
 .card .c-badge{position:absolute;top:-8px;right:-6px;font-size:10px;background:#333f56;border:1px solid var(--line2);border-radius:10px;padding:1px 6px}
@@ -314,13 +315,13 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .inv-layout .panel{overflow:auto}
 #equip-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eslot{
-  position:relative;height:74px;border:1px dashed var(--line2);border-radius:8px;
+  position:relative;height:88px;border:1px dashed var(--line2);border-radius:8px;
   background:#0e131c;display:flex;flex-direction:column;align-items:center;justify-content:center;
   cursor:pointer;transition:border-color .15s;
 }
 .eslot:hover{border-color:var(--accent)}
 .eslot .es-label{font-size:10px;color:var(--muted);position:absolute;top:3px;left:5px}
-.eslot .es-icon{font-size:26px}
+.eslot .es-icon{font-size:30px}
 .eslot .es-name{font-size:10px;text-align:center;padding:0 4px;line-height:1.2;max-height:24px;overflow:hidden}
 .eslot.filled{border-style:solid}
 .totals{margin-top:10px;font-size:12px;display:grid;gap:3px}
@@ -374,12 +375,12 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .deck-layout .panel,.shop-layout .panel{display:flex;flex-direction:column;min-height:0}
 .shoplist{display:grid;gap:6px;overflow:auto;padding-right:4px}
 .shop-row{
-  display:flex;align-items:center;gap:10px;
-  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;
+  display:flex;align-items:center;gap:12px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 13px;
 }
 .shop-row .s-icon{font-size:22px;width:28px;text-align:center}
 .shop-row .s-body{flex:1;min-width:0}
-.shop-row .s-name{font-size:13px;font-weight:600}
+.shop-row .s-name{font-size:14.5px;font-weight:600}
 .shop-row .s-meta{font-size:11px;color:var(--muted)}
 .shop-row .s-price{color:var(--gold);font-weight:700;white-space:nowrap}
 #cardshop-craft{display:grid;gap:8px;overflow:auto}
@@ -388,7 +389,7 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 .craft-row .c-cost{font-size:11px;color:var(--muted)}
 
 /* ===== 도감 ===== */
-.codexwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:auto}
+.codexwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;overflow:auto}
 .codex-card{
   background:var(--panel2);border:1px solid var(--line);border-radius:10px;
   padding:10px;text-align:center;
@@ -412,7 +413,7 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #modal h2{text-align:center}
 .modal-actions{display:flex;justify-content:center;gap:10px;margin-top:16px}
 .loot-list{display:grid;gap:6px;margin:12px 0}
-.loot-row{display:flex;align-items:center;gap:10px;background:#0f141d;border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+.loot-row{display:flex;align-items:center;gap:12px;background:#0f141d;border:1px solid var(--line);border-radius:9px;padding:9px 13px}
 .loot-row .l-icon{font-size:20px}
 
 #toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:7px;z-index:200}
@@ -436,23 +437,82 @@ input,select{background:#0f141d;border:1px solid var(--line);color:var(--text);p
 #tooltip .tt-row{display:flex;justify-content:space-between;gap:12px}
 #tooltip .tt-row b{color:#9fe6ef}
 
-/* 스크롤바 */
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:#0b0f16}
-::-webkit-scrollbar-thumb{background:#2c3646;border-radius:5px}
-::-webkit-scrollbar-thumb:hover{background:#3a4760}
+/* =====================================================
+   스크롤바 숨김 — 스크롤은 되지만 막대는 보이지 않게
+   ===================================================== */
+*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0;height:0;display:none}
+
+/* =====================================================
+   독(dock) — 호버하면 확대되는 떠 있는 내비게이션
+   ===================================================== */
+#dock{
+  position:fixed;left:14px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:6px;
+  padding:10px 8px;border-radius:22px;
+  background:linear-gradient(rgba(24,32,46,.82),rgba(13,18,26,.88));
+  border:1px solid rgba(120,160,200,.20);
+  box-shadow:0 12px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  z-index:60;
+}
+.dock-item{
+  position:relative;
+  width:60px;height:60px;padding:0;
+  display:grid;place-items:center;
+  background:transparent;border:0;border-radius:16px;
+  cursor:pointer;
+  transition:transform .18s cubic-bezier(.2,1.4,.4,1), background .18s;
+  transform-origin:left center;
+}
+.dock-item .spr{--spr-size:38px;transition:filter .18s}
+.dock-item:hover,.dock-item:focus-visible{
+  background:rgba(78,201,212,.14);
+  transform:scale(1.34);
+  outline:none;
+}
+.dock-item:hover .spr{filter:drop-shadow(0 0 8px rgba(78,201,212,.7))}
+.dock-item:active{transform:scale(1.16)}
+/* 이웃 칸도 살짝 커져 독 특유의 물결 느낌을 낸다 */
+.dock-item:hover + .dock-item,
+.dock-item:has(+ .dock-item:hover){transform:scale(1.14)}
+.dock-item.active{background:rgba(78,201,212,.22)}
+.dock-item.active::before{
+  content:"";position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:4px;height:26px;border-radius:2px;background:var(--accent);
+  box-shadow:0 0 10px var(--accent);
+}
+.dock-label{
+  position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%) scale(.76);
+  white-space:nowrap;font-size:13px;font-weight:600;
+  background:rgba(10,15,22,.94);border:1px solid var(--line2);
+  padding:5px 11px;border-radius:9px;
+  opacity:0;pointer-events:none;transition:opacity .15s;
+  box-shadow:0 6px 18px rgba(0,0,0,.5);
+}
+.dock-item:hover .dock-label{opacity:1}
+
+/* 독이 화면 왼쪽을 차지하므로 본문을 밀어준다 */
+#hud,.screen{padding-left:98px}
+#screen-battle{padding-left:0}
+/* 전투 중에는 집중을 위해 독을 치운다 */
+body.in-battle #dock{
+  opacity:0;pointer-events:none;
+  transform:translateY(-50%) translateX(-110px);
+  transition:opacity .25s, transform .25s;
+}
 
 /* =====================================================
    도트 스프라이트 크기 (.spr 은 --spr-size 로 크기가 결정된다)
    시트와 좌표는 styles/sprites.css (자동 생성) 에 있다.
    ===================================================== */
 .combatant .portrait .spr{--spr-size:104px}
-.card .c-art .spr        {--spr-size:34px}
-.codex-card .cx-icon .spr{--spr-size:40px}
-.map-node .pin .spr      {--spr-size:32px}
-.shop-row .s-icon .spr   {--spr-size:28px}
-.loot-row .l-icon .spr   {--spr-size:26px}
-.eslot .es-icon .spr     {--spr-size:30px}
+.card .c-art .spr        {--spr-size:46px}
+.codex-card .cx-icon .spr{--spr-size:52px}
+.map-node .pin .spr      {--spr-size:40px}
+.shop-row .s-icon .spr   {--spr-size:34px}
+.loot-row .l-icon .spr   {--spr-size:34px}
+.eslot .es-icon .spr     {--spr-size:38px}
 .gear-chip .g-icon .spr  {--spr-size:20px}
 #item-detail h3 .spr     {--spr-size:26px}
 #fish-spot-name .spr     {--spr-size:26px}
@@ -492,6 +552,33 @@ input,select,textarea{-webkit-user-select:auto;user-select:auto}
 
 /* ===== 모바일 (세로) ===== */
 @media (max-width:820px){
+  /* 독을 하단 가로 배치로 바꾼다 (왼쪽 세로 독은 화면 폭을 너무 먹는다) */
+  #dock{
+    left:50%;right:auto;top:auto;bottom:10px;
+    transform:translateX(-50%);
+    flex-direction:row;gap:2px;
+    padding:7px 10px;border-radius:20px;
+  }
+  .dock-item{width:52px;height:52px;transform-origin:bottom center}
+  .dock-item .spr{--spr-size:30px}
+  .dock-item:hover,.dock-item:focus-visible{transform:scale(1.2) translateY(-4px)}
+  .dock-item:hover + .dock-item,
+  .dock-item:has(+ .dock-item:hover){transform:scale(1.08)}
+  .dock-item.active::before{
+    left:50%;top:auto;bottom:-3px;transform:translateX(-50%);
+    width:22px;height:3px;
+  }
+  .dock-label{
+    left:50%;top:auto;bottom:calc(100% + 10px);
+    transform:translateX(-50%) scale(.9);
+  }
+  body.in-battle #dock{transform:translateX(-50%) translateY(120px)}
+
+  /* 독이 아래를 가리므로 여백 확보 */
+  #hud,.screen{padding-left:8px}
+  .screen{padding-bottom:78px}
+  #screen-battle{padding-bottom:0}
+
   :root{--cell:30px}
   body{font-size:13px}
 

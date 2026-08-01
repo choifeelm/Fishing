@@ -198,6 +198,11 @@ const SPR = {
   /* ===== UI ===== */
   ui_player: ['angler_person', 'cloth'],
   ui_lock:   ['lock',          'brass'],
+  ui_map:    ['ui_map',        'pierwood'],
+  ui_bag:    ['ui_bag',        'cloth'],
+  ui_deck:   ['ui_deck',       'cardfac'],
+  ui_book:   ['ui_book',       'shopfac'],
+  ui_save:   ['ui_save',       'silver'],
 
   /* ===== 슬롯 자리표시 (비어 있을 때) ===== */
   slot_rod:    ['rod',        'steel'],
