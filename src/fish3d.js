@@ -246,6 +246,98 @@
     const seabed = upload(plane(-14, 90, 26, [0.16,0.23,0.22], [0.05,0.09,0.11], 2.2));
     // 수면(천장): 위를 올려다보면 밝은 막이 보인다
     const surface = upload(plane(7.5, 90, 18, [0.30,0.52,0.58], [0.16,0.34,0.42], 0.5));
+
+    /* --- 찌: 위아래 반구(빨강/흰색) --- */
+    function bobberMesh() {
+      const pos = [], nrm = [], col = [], idx = [];
+      const R = 0.62, SEG = 12, RING = 8;
+      let n = 0;
+      for (let j = 0; j <= RING; j++) {
+        const v = j / RING, phi = v * Math.PI;
+        for (let i = 0; i <= SEG; i++) {
+          const u = i / SEG, th = u * Math.PI * 2;
+          const x = Math.sin(phi) * Math.cos(th), y = Math.cos(phi), z = Math.sin(phi) * Math.sin(th);
+          pos.push(x * R, y * R, z * R);
+          nrm.push(x, y, z);
+          const c = y > 0 ? [0.95, 0.30, 0.24] : [0.94, 0.96, 0.98];
+          col.push(c[0], c[1], c[2]);
+        }
+      }
+      for (let j = 0; j < RING; j++) for (let i = 0; i < SEG; i++) {
+        const a = j * (SEG + 1) + i;
+        idx.push(a, a + 1, a + SEG + 1, a + 1, a + SEG + 2, a + SEG + 1);
+      }
+      return { pos:new Float32Array(pos), nrm:new Float32Array(nrm),
+               col:new Float32Array(col), idx:new Uint16Array(idx), count:idx.length };
+    }
+    const bobber = upload(bobberMesh());
+    const BOB_Z = -26;   // 찌가 놓이는 깊이(멀리). 카메라 화각 안에 수면이 들어오는 거리다.
+
+    /* --- 낚싯줄: 매 프레임 갱신되는 선분 --- */
+    const LINE_SEG = 24;
+    const lineArr = new Float32Array((LINE_SEG + 1) * 3);
+    const lineCol = new Float32Array((LINE_SEG + 1) * 3);
+    const lineAlp = new Float32Array(LINE_SEG + 1);
+    for (let i = 0; i <= LINE_SEG; i++) {
+      lineCol[i*3] = 0.86; lineCol[i*3+1] = 0.95; lineCol[i*3+2] = 1.0;
+      lineAlp[i] = 0.30 + 0.45 * (i / LINE_SEG);
+    }
+    const lineBuf = { pos: gl.createBuffer(), col: buffer(gl, lineCol), alpha: buffer(gl, lineAlp) };
+
+    /* --- 낚시터별 수중 지형 --- */
+    // 해저에 세우는 기둥/바위. 낚시터마다 배치가 다르다.
+    function terrainMesh(spotId) {
+      const pos = [], nrm = [], col = [], idx = [];
+      let base = 0;
+      const box = (cx, cy, cz, w, h, d, c) => {
+        const F = [
+          { n:[0,0,1],  v:[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] },
+          { n:[0,0,-1], v:[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]] },
+          { n:[1,0,0],  v:[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]] },
+          { n:[-1,0,0], v:[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]] },
+          { n:[0,1,0],  v:[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]] }
+        ];
+        for (const f of F) {
+          for (const v of f.v) {
+            pos.push(cx + v[0]*w, cy + v[1]*h, cz + v[2]*d);
+            nrm.push(f.n[0], f.n[1], f.n[2]);
+            col.push(c[0], c[1], c[2]);
+          }
+          idx.push(base, base+1, base+2, base, base+2, base+3);
+          base += 4;
+        }
+      };
+      const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(
+        spotId.split('').reduce((a, ch) => a + ch.charCodeAt(0), 7));
+
+      if (spotId === 's_wreck') {
+        // 침몰선: 기울어진 선체와 돛대
+        box(-4, -12.5, -14, 7, 1.6, 2.4, [0.20,0.15,0.10]);
+        box(-1, -10.6, -14, 1.0, 4.6, 0.5, [0.24,0.18,0.12]);
+        box(3.5, -12.0, -16, 3.2, 1.0, 1.8, [0.17,0.13,0.09]);
+      } else if (spotId === 's_bog') {
+        for (let i = 0; i < 16; i++)                       // 갈대 숲
+          box(-22 + rnd()*44, -12 + rnd()*2.5, -6 - rnd()*18, 0.16, 2.4 + rnd()*2.4, 0.16, [0.20,0.30,0.14]);
+      } else if (spotId === 's_rift' || spotId === 's_end') {
+        for (let i = 0; i < 9; i++)                        // 뾰족한 암주
+          box(-20 + rnd()*40, -12 + rnd()*3, -8 - rnd()*16, 0.5+rnd()*0.7, 2.5+rnd()*4.5, 0.5+rnd()*0.7,
+              [0.12,0.08,0.18]);
+      } else if (spotId === 's_pier') {
+        for (let i = 0; i < 5; i++)                        // 부두 말뚝
+          box(-14 + i*7, -9.5, -12, 0.45, 5.2, 0.45, [0.26,0.19,0.11]);
+      } else {
+        for (let i = 0; i < 10; i++)                       // 바위
+          box(-20 + rnd()*40, -13 + rnd()*1.2, -7 - rnd()*16, 0.8+rnd()*1.6, 0.6+rnd()*1.4, 0.8+rnd()*1.6,
+              [0.13,0.17,0.17]);
+      }
+      return { pos:new Float32Array(pos), nrm:new Float32Array(nrm),
+               col:new Float32Array(col), idx:new Uint16Array(idx), count:idx.length };
+    }
+    const terrainCache = {};
+    function terrain(spotId) {
+      if (!terrainCache[spotId]) terrainCache[spotId] = upload(terrainMesh(spotId));
+      return terrainCache[spotId];
+    }
     const meshCache = {};
     function voxel(id) {
       if (meshCache[id] !== undefined) return meshCache[id];
@@ -305,6 +397,7 @@
       camY: -2, camTargetY: -2,
       bobber: { x: 0, y: 0.2, z: 0, vy: 0 },
       fishId: null, fishX: 0, fishY: -5, fishRot: 0, fishShow: 0,
+      spot: 's_pier', castT: 1, bobTarget: 0,
       phase: 'idle',
       dpr: 1, w: 1, h: 1
     };
@@ -370,9 +463,22 @@
       gl.disable(gl.BLEND);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // 해저와 수면
+      // 해저 · 수면 · 낚시터 지형
       drawMesh(seabed, M.ident(), vp);
       drawMesh(surface, M.ident(), vp);
+      drawMesh(terrain(S.spot), M.ident(), vp);
+
+      // 찌 (수면 근처에서 위아래로 흔들린다)
+      // 멀리 던져야 수면이 화면 안에 들어온다 — 가까우면 프레임 위로 잘린다.
+      S.bobber.x += (S.bobTarget - S.bobber.x) * Math.min(1, dt * 3.2);
+      const biting = S.phase === 'bite';
+      const bobY = 6.9 + Math.sin(S.time * (biting ? 9 : 1.6)) * (biting ? 0.7 : 0.2)
+                   - (biting ? 0.6 : 0);
+      S.bobber.y = bobY;
+      {
+        const model = M.trs([S.bobber.x, bobY, BOB_Z], S.time * 0.6, 2.6);
+        drawMesh(bobber, model, M.mul(vp, model));
+      }
 
       // 걸린 물고기 (릴링 중에만)
       if (S.fishId && S.fishShow > 0.01) {
@@ -401,6 +507,37 @@
       gl.enableVertexAttribArray(L.flat.aAlpha);
       gl.vertexAttribPointer(L.flat.aAlpha, 1, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, shBuf.count);
+
+      // 낚싯줄: 낚싯대 끝에서 찌까지 늘어진 곡선
+      {
+        const x0 = -11, y0 = 9.5, z0 = 11;               // 화면 밖 왼쪽 위 (낚싯대 끝)
+        // 릴링 중에는 줄이 찌가 아니라 걸린 물고기까지 이어진다
+        const hooked = S.phase === 'fight' && S.fishShow > 0.1;
+        const x1 = hooked ? S.fishX : S.bobber.x;
+        const y1 = hooked ? S.fishY : S.bobber.y;
+        const z1 = hooked ? -2 : BOB_Z;
+        const sagAmt = hooked ? 0.35 : 1.6;               // 팽팽하게 당겨진다
+        for (let i = 0; i <= LINE_SEG; i++) {
+          const t = i / LINE_SEG;
+          const sag = Math.sin(t * Math.PI) * sagAmt;
+          lineArr[i*3]   = x0 + (x1 - x0) * t;
+          lineArr[i*3+1] = y0 + (y1 - y0) * t - sag;
+          lineArr[i*3+2] = z0 + (z1 - z0) * t;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf.pos);
+        gl.bufferData(gl.ARRAY_BUFFER, lineArr, gl.DYNAMIC_DRAW);
+        gl.useProgram(progFlat);
+        gl.uniformMatrix4fv(L.flat.uMVP, false, vp);
+        gl.enableVertexAttribArray(L.flat.aPos);
+        gl.vertexAttribPointer(L.flat.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf.col);
+        gl.enableVertexAttribArray(L.flat.aCol);
+        gl.vertexAttribPointer(L.flat.aCol, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf.alpha);
+        gl.enableVertexAttribArray(L.flat.aAlpha);
+        gl.vertexAttribPointer(L.flat.aAlpha, 1, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.LINE_STRIP, 0, LINE_SEG + 1);
+      }
 
       // 부유물
       gl.useProgram(progPt);
@@ -442,8 +579,14 @@
         S.fishX = (fishPos - 50) * 0.16;
         S.fishY = -9 + progress * 7.5;
       },
-      setBobber(xPercent) { S.bobber.x = (xPercent - 50) * 0.14; },
-      dispose() { api.stop(); }
+      setBobber(xPercent) { S.bobTarget = (xPercent - 50) * 0.34; },
+      setSpot(id) { S.spot = id || 's_pier'; },
+      dispose() { api.stop(); },
+      // 자동 테스트용 읽기 전용 창구
+      get __spot() { return S.spot; },
+      get __bobTarget() { return S.bobTarget; },
+      get __fishId() { return S.fishId; },
+      get __fishShow() { return S.fishShow; }
     };
     return api;
   }

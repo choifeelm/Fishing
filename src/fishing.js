@@ -35,6 +35,7 @@
     renderGear();
     initMotes();
     if (want3d()) apply3d(true); else apply3d(false);
+    if (scene3d) scene3d.setSpot(s.id);   // 낚시터별 수중 지형
   };
   ui.onLeave.fishing = function () {
     stopLoop(); reset();
@@ -77,6 +78,7 @@
     $('#fish-bobber').style.left = '50%';
     $('#fish-bobber').style.top = '-14px';
     updateLine();
+    if (scene3d) scene3d.setBobber(50);
     $('#btn-cast').disabled = false;
     $('#btn-cast').textContent = '🎣 캐스팅';
     msg('캐스팅하여 낚시를 시작하세요');
@@ -248,6 +250,7 @@
     bob.style.left = (18 + castLocked * 0.64) + '%';
     bob.style.top = '4px';
     updateLine();
+    if (scene3d) scene3d.setBobber(18 + castLocked * 0.64);   // 3D 찌도 캐스팅 지점으로
 
     const t = C.totalStats(FG.state);
     const speed = 1 + t.biteSpeed / 100;
@@ -657,4 +660,7 @@
   }
 
   FG.fishing = { init, renderGear, reset };
+  // 자동 테스트가 내부 상태를 들여다보는 창구 (게임 로직은 쓰지 않는다)
+  FG.__fishPhase = () => phase;
+  FG.__fightState = () => (phase === 'fight' ? { progress: fight.progress, tension: fight.tension, timeLeft: fight.timeLeft, fishPos: fight.fishPos } : null);
 })(window.FG);
