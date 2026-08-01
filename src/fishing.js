@@ -34,8 +34,12 @@
     reset();
     renderGear();
     initMotes();
+    if (want3d()) apply3d(true); else apply3d(false);
   };
-  ui.onLeave.fishing = function () { stopLoop(); reset(); };
+  ui.onLeave.fishing = function () {
+    stopLoop(); reset();
+    if (scene3d) scene3d.stop();   // 화면 밖에서는 GPU 를 놀린다
+  };
 
   // 물속 부유물은 한 번만 만들어 두고 CSS 가 굴린다
   let motesReady = false;
@@ -76,9 +80,54 @@
     $('#btn-cast').disabled = false;
     $('#btn-cast').textContent = '🎣 캐스팅';
     msg('캐스팅하여 낚시를 시작하세요');
+    notify3d();
   }
 
   function msg(t) { $('#fish-message').innerHTML = t; }
+
+  /* ================= 3D 씬 (선택) ================= */
+  // WebGL 이 없거나 실패하면 조용히 2D 로 남는다.
+  let scene3d = null, use3d = false;
+  const KEY_3D = 'abyss-angler-3d';
+
+  function want3d() {
+    try { return localStorage.getItem(KEY_3D) === '1'; } catch (e) { return false; }
+  }
+  function set3d(on) {
+    try { localStorage.setItem(KEY_3D, on ? '1' : '0'); } catch (e) {}
+  }
+
+  function ensure3d() {
+    if (scene3d) return scene3d;
+    if (!FG.fish3d || !FG.voxels) return null;
+    const cv = $('#fish-canvas');
+    if (!cv) return null;
+    try { scene3d = FG.fish3d.create(cv); FG.__scene3d = scene3d; } catch (e) { console.warn('3D 초기화 실패', e); scene3d = null; }
+    return scene3d;
+  }
+
+  function apply3d(on) {
+    const scene = on ? ensure3d() : scene3d;
+    if (on && !scene) {
+      ui.toast('이 기기에서는 3D 를 쓸 수 없습니다.', 'bad');
+      use3d = false;
+    } else {
+      use3d = on;
+    }
+    document.getElementById('fish-scene').classList.toggle('is3d', use3d);
+    const btn = $('#btn-3d');
+    if (btn) { btn.textContent = use3d ? '3D' : '2D'; btn.classList.toggle('on', use3d); }
+    if (scene) { use3d ? scene.start() : scene.stop(); }
+    set3d(use3d);
+    if (use3d && scene) scene.setPhase(phase, null);
+  }
+
+  function toggle3d() { apply3d(!use3d); }
+
+  // 낚시 단계가 바뀔 때 3D 씬에 알린다
+  function notify3d(info) {
+    if (use3d && scene3d) scene3d.setPhase(phase, info);
+  }
 
   // 화면 왼쪽 위(낚싯대 끝)에서 찌까지 줄을 잇는다
   function updateLine() {
@@ -179,6 +228,7 @@
     const st = FG.state;
     if (!st.equipped.rod) { ui.toast('낚싯대를 장착하세요.', 'bad'); return; }
     phase = 'casting';
+    notify3d();
     castPower = 0; castDir = 1;
     $('#cast-meter').classList.remove('hidden');
     $('#btn-cast').textContent = '⏹️ 멈추기!';
@@ -189,6 +239,7 @@
   function lockCast() {
     castLocked = castPower;
     phase = 'waiting';
+    notify3d();
     $('#cast-meter').classList.add('hidden');
     $('#btn-cast').disabled = true;
     $('#btn-cast').textContent = '⏳ 대기 중…';
@@ -219,6 +270,7 @@
 
   function onBite() {
     phase = 'bite';
+    notify3d();
     biteWindow = 1.05;
     $('#fish-bobber').classList.add('bite');
     msg('<span style="color:#ffd75e">지금! 클릭해서 챔질!</span>');
@@ -263,6 +315,15 @@
     fight.timeLeft = fight.timeMax;
 
     phase = 'fight';
+    // 걸린 것이 몬스터면 그 복셀을, 아니면 잡동사니를 보여준다
+    const pend = fight.pending;
+    let sprId = null;
+    if (pend) {
+      if (pend.kind === 'monster') sprId = pend.monster.id;
+      else if (pend.kind === 'junk') sprId = 'junk_boot';
+      else sprId = (st.equipped.lure && st.equipped.lure.def) || 'lure_jig';
+    }
+    notify3d({ spriteId: sprId });
     $('#fight-ui').classList.remove('hidden');
     $('#btn-cast').textContent = '🎣 릴링 중…';
     msg('');
@@ -308,6 +369,7 @@
     z.style.background = inZone
       ? 'linear-gradient(rgba(110,231,160,.5),rgba(50,180,120,.42))'
       : 'linear-gradient(rgba(90,220,150,.22),rgba(40,150,100,.18))';
+    if (use3d && scene3d) scene3d.setReel(fight.progress / 100, fight.fishPos);
     $('#fight-progress').style.width = fight.progress + '%';
     $('#fight-tension').style.width = Math.min(100, fight.tension / fight.tensionCap * 100) + '%';
 
@@ -561,6 +623,9 @@
 
   function init() {
     $('#btn-cast').addEventListener('click', onPrimary);
+    const b3 = $('#btn-3d');
+    if (b3) b3.addEventListener('click', toggle3d);
+
     $('#btn-swap-lure').addEventListener('click', () => {
       if (phase !== 'idle') { ui.toast('낚시 중에는 교체할 수 없습니다.', 'bad'); return; }
       swapLure();

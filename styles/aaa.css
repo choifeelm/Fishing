@@ -983,3 +983,30 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
   #fish-sky .cloud,#fish-caustics,#fish-water::after,#battle-stage::before,
   #fish-bobber .ripple,.map-node:not(.locked) .pin{animation:none}
 }
+
+/* =========================================================
+   3D 낚시터 (선택) — 켜면 CSS 레이어를 숨기고 캔버스를 보여준다
+   ========================================================= */
+#fish-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:none;z-index:0;
+}
+#fish-scene.is3d #fish-canvas{display:block}
+#fish-scene.is3d #fish-sky,
+#fish-scene.is3d #fish-far,
+#fish-scene.is3d #fish-horizon,
+#fish-scene.is3d #fish-water,
+#fish-scene.is3d #fish-line{display:none}
+/* 찌와 비네트는 3D 위에 그대로 얹는다 */
+#fish-scene.is3d #fish-bobber{
+  position:absolute;z-index:4;
+}
+#fish-scene.is3d #fish-vignette{
+  background:radial-gradient(120% 85% at 50% 45%, transparent 58%, rgba(1,5,9,.6) 100%);
+}
+#btn-3d{min-width:46px;font-weight:800;letter-spacing:.5px}
+#btn-3d.on{
+  background:linear-gradient(180deg,#2f8b96,#1d6069);
+  border-color:rgba(120,235,245,.6);color:#eafcff;
+  box-shadow:var(--rim-strong), 0 0 16px rgba(78,201,212,.35);
+}

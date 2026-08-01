@@ -73,6 +73,7 @@
     </div>
 
     <div id="fish-scene">
+      <canvas id="fish-canvas"></canvas>
       <div id="fish-sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
       <div id="fish-far"></div>
       <div id="fish-horizon"></div>
@@ -119,6 +120,7 @@
         <div id="lure-freshness" class="freshness" title="루어를 교체할수록 고등급 몬스터가 낚입니다">
           <span>루어 신선도</span><b id="freshness-val">0</b>
         </div>
+        <button id="btn-3d" class="ghost" title="2D / 3D 전환">3D</button>
         <button id="btn-swap-lure" class="ghost">🪝 루어 교체</button>
         <button id="btn-cast" class="primary big">🎣 캐스팅</button>
       </div>
@@ -263,8 +265,10 @@
 
 <script src="src/data.js"></script>
 <script src="src/core.js"></script>
+<script src="src/voxels.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/fx.js"></script>
+<script src="src/fish3d.js"></script>
 <script src="src/map.js"></script>
 <script src="src/fishing.js"></script>
 <script src="src/battle.js"></script>

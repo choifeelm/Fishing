@@ -2080,6 +2080,33 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
   #fish-sky .cloud,#fish-caustics,#fish-water::after,#battle-stage::before,
   #fish-bobber .ripple,.map-node:not(.locked) .pin{animation:none}
 }
+
+/* =========================================================
+   3D 낚시터 (선택) — 켜면 CSS 레이어를 숨기고 캔버스를 보여준다
+   ========================================================= */
+#fish-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:none;z-index:0;
+}
+#fish-scene.is3d #fish-canvas{display:block}
+#fish-scene.is3d #fish-sky,
+#fish-scene.is3d #fish-far,
+#fish-scene.is3d #fish-horizon,
+#fish-scene.is3d #fish-water,
+#fish-scene.is3d #fish-line{display:none}
+/* 찌와 비네트는 3D 위에 그대로 얹는다 */
+#fish-scene.is3d #fish-bobber{
+  position:absolute;z-index:4;
+}
+#fish-scene.is3d #fish-vignette{
+  background:radial-gradient(120% 85% at 50% 45%, transparent 58%, rgba(1,5,9,.6) 100%);
+}
+#btn-3d{min-width:46px;font-weight:800;letter-spacing:.5px}
+#btn-3d.on{
+  background:linear-gradient(180deg,#2f8b96,#1d6069);
+  border-color:rgba(120,235,245,.6);color:#eafcff;
+  box-shadow:var(--rim-strong), 0 0 16px rgba(78,201,212,.35);
+}
 </style>
 </head>
 <body>
@@ -2143,6 +2170,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
     </div>
 
     <div id="fish-scene">
+      <canvas id="fish-canvas"></canvas>
       <div id="fish-sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
       <div id="fish-far"></div>
       <div id="fish-horizon"></div>
@@ -2189,6 +2217,7 @@ button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
         <div id="lure-freshness" class="freshness" title="루어를 교체할수록 고등급 몬스터가 낚입니다">
           <span>루어 신선도</span><b id="freshness-val">0</b>
         </div>
+        <button id="btn-3d" class="ghost" title="2D / 3D 전환">3D</button>
         <button id="btn-swap-lure" class="ghost">🪝 루어 교체</button>
         <button id="btn-cast" class="primary big">🎣 캐스팅</button>
       </div>
@@ -3219,6 +3248,21 @@ window.FG = window.FG || {};
 </script>
 <script>
 /* =========================================================
+   voxels.js — 자동 생성 파일. 직접 고치지 마세요.
+   art/shapes.js + art/sprites.js 를 고치고
+   node tools/build-voxels.js 로 다시 만드세요.
+   3D 낚시터가 이 격자를 복셀로 세운다.
+   ========================================================= */
+window.FG = window.FG || {};
+FG.voxels = {
+  fixed: {"k":"#0d1117","w":"#f2f7ff","e":"#080b10"},
+  palettes: {"slime":["#2c5a2a","#3f7d38","#59a44c","#7cc86c","#8fce4a","#b6e86f"],"carpgold":["#7a4a18","#a86a24","#d09038","#eab861","#c93a3a","#ef6a63"],"swamp":["#3a4a24","#526b33","#728e46","#96b062","#8a6a2a","#b89440"],"mudfish":["#3a3d33","#565a4a","#7c8168","#a3a888","#4a5240","#6a7258"],"poison":["#4a2a5a","#66407d","#8759a0","#a97dc0","#9ad33a","#c4ef63"],"ghost":["#2c4450","#3f6070","#588292","#78a4b4","#7ad4e0","#a8ecf4"],"deepred":["#4a1c24","#6e2c36","#963f4c","#bd5f6c","#e0a53a","#f7cd66"],"electric":["#2a3a5a","#3d5480","#5473a8","#7396c8","#e0d84a","#f6f18a"],"boneblu":["#5a6470","#7c8894","#a4b0bd","#ccd6e0","#3f4852","#5c6672"],"kraken":["#3a1f3a","#563056","#754575","#96609a","#c04a6a","#e0708e"],"seadrag":["#1d3a4a","#2c5568","#3f7690","#5c9cb6","#c9a03a","#f0cc63"],"ice":["#2c4a5c","#3f6a80","#598ea6","#7ab4cc","#a8e4f4","#d6f4ff"],"levia":["#1a2a3a","#28405a","#3a5c80","#5280a6","#4ac0c8","#7ee4ea"],"godgold":["#5a4a20","#7d6a2c","#a89240","#cbb968","#4ac0c8","#7ee4ea"],"voidink":["#2e2440","#453558","#5e4878","#7f63a0","#a850c4","#cf82e4"],"worldtre":["#2a4a2a","#3d6b38","#54904c","#72b468","#c9a03a","#f0cc63"],"bone":["#7e7663","#a9a08a","#d2cbb6","#efead9","#6b6252","#8d8371"],"steel":["#3b4550","#586674","#8496a6","#b6c6d4","#2c3540","#46525f"],"runeblue":["#26305a","#3a4780","#5060a8","#7182c8","#5ad4f0","#a0ecff"],"potred":["#4a3a3a","#66504f","#8a6f6d","#ab8d8a","#a82c2c","#e05555"],"essence":["#1d4a52","#2c6b75","#3f909c","#5cb4c2","#3ad0e0","#8af0f8"],"rust":["#4a3020","#6b4630","#8f6244","#b3855f","#7a4a2a","#a56a3f"],"seaweed":["#2a4a3a","#3d6b50","#54906c","#72b48c","#2a6b4a","#3f9068"]},
+  shapes: {"fish":["................","................","................","..........kk....","......kkkk33k...","....kk33333333k.","..kk3344333333kk",".k1333333333k33k",".k1e33333333k33k",".k12333333333k3k","..kk2333333333kk","....kk22333333k.","......kkkk22k...","..........kk....","................","................"],"fish_teeth":["................","................","................","..........kk....","......kkkk33k...","....kk33333333k.","..kk3344333333kk",".k1333333333k33k",".kwe33333333k33k",".kw3333333333k3k",".kwkw3333333333k","..kwkw2233333k..","....kkkk22k.....","..........kk....","................","................"],"frog":["................","................","...kk......kk...","..k33k....k33k..","..k3ek....ke3k..",".kk333kkkk333kk.","k1333333333333k.","k1334444443333k.","k1334444443333k.","k1333333333333k.",".k1333333333k...","..kk1333333k....",".kk..kkkkk..kk..","k33k.......k33k.",".kk.........kk..","................"],"catfish":["................","................",".k............k.","..k..kkkkk...k..","...kk33333kkk...","..k33333333333k.",".k1e33334433333k","k12333333333333k","k12333333333333k",".k1233333333333k","..k12333333333k.","...kk2233333kk..","..k..kkkkkk..k..",".k............k.","................","................"],"puffer":["................","....k..k..k.....",".....kkkkk......","...kk33333kk.k..","..k3333333333k..",".k133e33333333k.","k1233333333333kk","k12333k33k33333k","k12333333333333k","k1233k3333k3333k",".k123333333333k.","..k1223333333k..","...kk222333kk...",".....kkkkk......","....k..k..k.....","................"],"shrimp":["................","..........k.k...",".........k.k....",".......kkkk.....",".....kk3333k....","...kk33e333k....","..k333333333k...",".k13333333333k..",".k1233333333k...","k12333333333k...","k1233333333k....",".k1233333kk.....","..k1233kk.......","...kkkk.k.......",".......k.k......","................"],"angler":["..........kwk...",".........k666k..","..........k6k...",".........kk.....",".......kk.......","...kkkk.....kk..","..k3333kkkkk33k.",".k133333333333kk","k1e333333333333k","k13kwkwkwkw3333k","k133kwkwkw333k3k","k1233kwkw3333k3k",".k12233333333kk.","..kk2233333kk...","....kkkkkkk.....","................"],"eel":["................",".6............6.","..6.kkkk.....6..","...k3333kk......","..k3e3333k......","..k333333k......","...k33333kk.....","....kk33333kk...","......kk33333k..","........kk333k..","..6......kk33k..","...6.....k333k..","..........k33k6.","...........kk.6.","................","................"],"shark":["................",".......kk.......","......k33k......",".....k3333k.....","....k333333kkk..","..kk3333333333k.",".k1e33333333333k","k1w3w3w3333333kk","k1wkwkw33333k33k",".k1w3w333333k33k","..kk2233333333kk","....kk333333kk..","......k3kkk.....",".....k33k.......","......kk........","................"],"squid":[".......kk.......",".....kk33kk.....","....k333333k....","...k33333333k...","..k3333333333k..","..k3e333333e3k..","..k3333333333k..","...k33333333k...","....kk3333kk....","...k.k.kk.k.k...","..k3k3k33k3k3k..","..k3k3k33k3k3k..","..k3k.k33k.k3k..","...k..k33k..k...","......k..k......","................"],"dragon":["................",".....kkk........","....k666kk......","...k66k6663k....","..k5663666663k..",".k5566kkk66663k.","k55663e3k666663k","k5566333k666663k","k556kwkwk666633k",".k55kwkw666663k.","..k5566666663k..","...kk5666663k...",".....kk5663k....",".......kkkk.....","................","................"],"whale":["................","................",".......w........","......w6w.......",".....kkkkkk..k..","...kk333333kkk..","..k33333333333k.",".k1e3344333333kk","k123333333333k3k","k1233333333333kk",".k1223333333333k","..kk2233333333k.","....kkkk3333kk..",".......kkkk.....","................","................"],"trident_god":["..k.k..k.k..k.k.","..k.k..k.k..k.k.","..kkk..kkk..kkk.","....k..k.k..k...",".....kkk.kkk....",".......kkk......","....kk33333kk...","...k333333333k..","..k33e33333e33k.","..k33333333333k.","..k33kwkwkw333k.","...k333333333k..","....kk33333kk...","......kkkkk.....","................","................"],"serpent":["................","....kkkk........","...k3333kk......","..k33e333k......","..k3kwkw3k......","..k333333k......","...k3333k.......","....k33k........","....k33kkk......","...k333333kk....","..k33kkk33333k..",".k33k...kk3333k.",".k33k.....kk33k.","..k3k.......k3k.","...kk........kk.","................"],"carp_dragon":["................","..6..6....kk....","...66....k33k...","..k66kkkk3333k..",".k6663333333333k","k166e3334433333k","k1233333333333kk","k12333333333k33k","k12333333333k33k",".k12333333333k3k","..k1233333333kk.","...kk22333333k..",".....kkkk333k...",".......6.kkk....","......66........","................"],"lure_spoon":["................","......kkk.......","....kk333kk.....","...k33ww333k....","..k333w33333k...","..k3333333333k..","..k3333333333k..","...k33333333k...","....kk3333kk....","......k33k......",".......kk.......","......k..k......",".....k....k.....","......kkkk......","................","................"],"lure_orb":["................",".......kk.......",".....kk33kk.....","....k3www33k....","...k33w33333k...","...k333333333k..","..k3335533333k..","..k3355663333k..","..k3355663333k..","..k3335533333k..","...k33333333k...","....k333333k....",".....kk33kk.....",".......kk.......","................","................"],"mat_eye":["................","................",".....kkkkk......","...kkwwwwwwkk...","..kwwwwwwwwwwk..",".kwwww666wwwwk..","kwwww66666wwwwk.","kwww6666666wwwk.","kwwww66e66wwwwk.",".kwwww666wwwwk..","..kwwwwwwwwwk...","...kkwwwwwkk....",".....kkkkk......","................","................","................"],"worm":["................","................","........kkk.....",".......k555k....","......k55e5k....","......k555kk....",".....k555k......","....k555k.......","...k555k........","...k55k.........","...k55k.........","....k55k........",".....k55k.......","......kkk.......","................","................"],"krill":["................","...w......w.....","....kk..kk..w...","..kk66kk66kk....",".k6666666666k...","k666wk6666666k..",".k6666666666k...","..kk66kk66kk....","....kk..kk......","..w....w....w...",".....kk.........","...kk66kk.......","..k666666k......","...kk66kk.......",".....kk.........","................"],"junk_boot":["................","....kkkk........","...k3333k.......","...k3333k.......","...k3333k.......","...k33333k......","...k333333kkk...","...k334433333k..","...k3333333333k.","..k55555555555k.","..k55555555555k.","..kkkkkkkkkkkk..","................","................","................","................"],"junk_can":["................","................","....kkkkkkk.....","...k3wwww33k....","...k33333333k...","...k33333333k...","...k33555533k...","...k33666633k...","...k33555533k...","...k33333333k...","...k33333333k...","...kk333333kk...",".....kkkkkk.....","................","................","................"],"junk_weed":["................","...k......k.....","...k6k...k6k....","...k6k..k66k....","..k66k..k6k.....","..k6k..k66k.k...","..k6k..k6k.k6k..",".k66k.k66k.k6k..",".k6k..k6k..k6k..",".k6k.k66k.k66k..",".k66kk6k..k6k...","..k666kkkk6k....","...kkkkkkkkk....","................","................","................"]},
+  sprites: {"m_slime_carp":["fish","slime"],"m_tooth_crucian":["fish_teeth","carpgold"],"m_bog_frog":["frog","swamp"],"m_steel_catfish":["catfish","mudfish"],"m_poison_puffer":["puffer","poison"],"m_drowned_shrimp":["shrimp","ghost"],"m_abyss_angler":["angler","deepred"],"m_eel_lord":["eel","electric"],"m_bone_shark":["shark","boneblu"],"m_kraken_larva":["squid","kraken"],"m_sea_priest":["dragon","seadrag"],"m_ice_whale":["whale","ice"],"m_leviathan":["whale","levia"],"m_water_god":["trident_god","godgold"],"m_black_kraken":["squid","voidink"],"m_jormungandr":["serpent","voidink"],"m_world_carp":["carp_dragon","worldtre"],"lure_feather":["lure_spoon","bone"],"lure_jig":["lure_spoon","steel"],"lure_glow":["lure_orb","slime"],"lure_rune":["lure_orb","runeblue"],"lure_eye":["mat_eye","deepred"],"bait_worm":["worm","potred"],"bait_shrimp":["shrimp","carpgold"],"bait_fry":["fish","ghost"],"bait_krill":["krill","essence"],"junk_boot":["junk_boot","rust"],"junk_can":["junk_can","rust"],"junk_weed":["junk_weed","seaweed"]}
+};
+</script>
+<script>
+/* =========================================================
    ui.js — 공용 UI (화면 전환 / 토스트 / 툴팁 / 모달 / HUD / 카드)
    ========================================================= */
 (function (FG) {
@@ -3668,6 +3712,460 @@ window.FG = window.FG || {};
 </script>
 <script>
 /* =========================================================
+   fish3d.js — 낚시터 3D 씬 (의존성 없는 순수 WebGL)
+
+   게임 로직은 건드리지 않는다. fishing.js 가 알려주는 단계에 맞춰
+   카메라·찌·물고기만 움직인다. WebGL 이 없으면 조용히 물러나고
+   기존 CSS 씬이 그대로 보인다.
+   ========================================================= */
+(function (FG) {
+  'use strict';
+
+  /* ================= mat4 (필요한 것만) ================= */
+  const M = {
+    ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+    persp(fovy, aspect, near, far) {
+      const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect,0,0,0, 0,f,0,0, 0,0,(far + near) * nf,-1, 0,0,2 * far * near * nf,0
+      ]);
+    },
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let s = 0;
+        for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+        o[c * 4 + r] = s;
+      }
+      return o;
+    },
+    lookAt(eye, at, up) {
+      const z = M.norm([eye[0]-at[0], eye[1]-at[1], eye[2]-at[2]]);
+      const x = M.norm(M.cross(up, z));
+      const y = M.cross(z, x);
+      return new Float32Array([
+        x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+        -(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),
+        -(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),
+        -(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]), 1
+      ]);
+    },
+    trs(t, ry, s) {
+      const c = Math.cos(ry), si = Math.sin(ry);
+      return new Float32Array([
+        c*s,0,-si*s,0, 0,s,0,0, si*s,0,c*s,0, t[0],t[1],t[2],1
+      ]);
+    },
+    cross: (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    norm(v) { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+  };
+
+  /* ================= 셰이더 ================= */
+  const VS_LIT = `
+    attribute vec3 aPos; attribute vec3 aNrm; attribute vec3 aCol;
+    uniform mat4 uMVP, uModel;
+    varying vec3 vCol, vNrm; varying float vDepth;
+    void main(){
+      vec4 wp = uModel * vec4(aPos,1.0);
+      gl_Position = uMVP * vec4(aPos,1.0);
+      vCol = aCol;
+      vNrm = mat3(uModel) * aNrm;
+      vDepth = wp.y;              /* 깊이(y)로 안개를 건다 */
+    }`;
+  const FS_LIT = `
+    precision mediump float;
+    varying vec3 vCol, vNrm; varying float vDepth;
+    uniform vec3 uFog; uniform float uFogTop, uFogBot, uTime;
+    void main(){
+      vec3 n = normalize(vNrm);
+      /* 위에서 내려오는 빛 + 아래에서 올라오는 약한 반사 */
+      float d = max(dot(n, normalize(vec3(0.35,1.0,0.25))), 0.0);
+      float a = 0.42 + 0.14 * max(-n.y, 0.0);
+      vec3 col = vCol * (a + 0.78 * d);
+      /* 물결 그림자(코스틱) */
+      float ca = sin(vDepth*0.7 + uTime*0.9) * 0.5 + 0.5;
+      col += vCol * ca * 0.07;
+      /* 깊이 안개 */
+      float f = clamp((uFogTop - vDepth) / (uFogTop - uFogBot), 0.0, 1.0);
+      gl_FragColor = vec4(mix(col, uFog, f*f*0.92), 1.0);
+    }`;
+
+  const VS_PT = `
+    attribute vec3 aPos; attribute float aSize;
+    uniform mat4 uMVP; uniform float uTime, uPix;
+    varying float vAlpha;
+    void main(){
+      vec3 p = aPos;
+      p.y = mod(p.y + uTime*0.55, 34.0) - 12.0;         /* 위로 떠오른다 */
+      p.x += sin(uTime*0.4 + aPos.z*3.0) * 0.5;
+      vec4 mv = uMVP * vec4(p,1.0);
+      gl_Position = mv;
+      gl_PointSize = clamp(aSize * uPix / max(mv.w, 0.5), 1.0, 9.0);
+      vAlpha = clamp(1.0 - abs(p.y-4.0)/20.0, 0.0, 1.0) * 0.45;
+    }`;
+  const FS_PT = `
+    precision mediump float; varying float vAlpha;
+    void main(){
+      vec2 d = gl_PointCoord - 0.5;
+      float r = 1.0 - smoothstep(0.24, 0.5, length(d));
+      gl_FragColor = vec4(0.80,0.94,1.0, r*vAlpha);
+    }`;
+
+  const VS_FLAT = `
+    attribute vec3 aPos; attribute vec3 aCol; attribute float aAlpha;
+    uniform mat4 uMVP; varying vec3 vCol; varying float vA;
+    void main(){ gl_Position = uMVP*vec4(aPos,1.0); vCol=aCol; vA=aAlpha; }`;
+  const FS_FLAT = `
+    precision mediump float; varying vec3 vCol; varying float vA;
+    void main(){ gl_FragColor = vec4(vCol, vA); }`;
+
+  /* ================= WebGL 도우미 ================= */
+  function compile(gl, type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+      throw new Error('셰이더: ' + gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(gl, vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+      throw new Error('링크: ' + gl.getProgramInfoLog(p));
+    return p;
+  }
+  function buffer(gl, data, target) {
+    const b = gl.createBuffer();
+    gl.bindBuffer(target || gl.ARRAY_BUFFER, b);
+    gl.bufferData(target || gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return b;
+  }
+
+  /* ================= 복셀 메시 만들기 ================= */
+  // 16x16 문자 격자를 큐브 더미로 세운다. 이웃이 있는 면은 만들지 않는다.
+  const CUBE_FACES = [
+    { n:[0,0,1],  v:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]], d:[0,0,1] },
+    { n:[0,0,-1], v:[[1,0,0],[0,0,0],[0,1,0],[1,1,0]], d:[0,0,-1] },
+    { n:[1,0,0],  v:[[1,0,1],[1,0,0],[1,1,0],[1,1,1]], d:[1,0,0] },
+    { n:[-1,0,0], v:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]], d:[-1,0,0] },
+    { n:[0,1,0],  v:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]], d:[0,1,0] },
+    { n:[0,-1,0], v:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]], d:[0,-1,0] }
+  ];
+
+  function hex(h) {
+    const n = parseInt(h.slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function buildVoxel(spriteId) {
+    const V = FG.voxels;
+    const ent = V.sprites[spriteId];
+    if (!ent) return null;
+    const grid = V.shapes[ent[0]], pal = V.palettes[ent[1]];
+    const colorOf = ch => {
+      if (ch === '.') return null;
+      if (V.fixed[ch]) return hex(V.fixed[ch]);
+      const i = '123456'.indexOf(ch);
+      return i < 0 ? null : hex(pal[i]);
+    };
+    const solid = (x, y) =>
+      x >= 0 && x < 16 && y >= 0 && y < 16 && grid[y][x] !== '.';
+
+    const pos = [], nrm = [], col = [], idx = [];
+    let base = 0;
+    const DEPTH = 2;                        // 살짝 두께를 준다
+    for (let y = 0; y < 16; y++) {
+      for (let x = 0; x < 16; x++) {
+        const c = colorOf(grid[y][x]);
+        if (!c) continue;
+        // 격자 좌표 → 모델 좌표 (중앙 정렬, y 뒤집기)
+        const ox = x - 8, oy = (15 - y) - 8;
+        for (const f of CUBE_FACES) {
+          // 옆면은 이웃이 비었을 때만
+          if (f.d[0] !== 0 && solid(x + f.d[0], y)) continue;
+          if (f.d[1] !== 0 && solid(x, y - f.d[1])) continue;
+          for (const v of f.v) {
+            pos.push(ox + v[0], oy + v[1], (v[2] ? DEPTH : 0) - DEPTH / 2);
+            nrm.push(f.n[0], f.n[1], f.n[2]);
+            col.push(c[0], c[1], c[2]);
+          }
+          idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+          base += 4;
+        }
+      }
+    }
+    return {
+      pos: new Float32Array(pos), nrm: new Float32Array(nrm),
+      col: new Float32Array(col), idx: new Uint16Array(idx), count: idx.length
+    };
+  }
+
+  /* ================= 씬 ================= */
+  function create(canvas) {
+    let gl;
+    try {
+      gl = canvas.getContext('webgl', { antialias: true, alpha: false, depth: true }) ||
+           canvas.getContext('experimental-webgl');
+    } catch (e) { return null; }
+    if (!gl) return null;
+
+    const progLit = program(gl, VS_LIT, FS_LIT);
+    const progPt = program(gl, VS_PT, FS_PT);
+    const progFlat = program(gl, VS_FLAT, FS_FLAT);
+
+    const loc = (p, names) => {
+      const o = {};
+      names.forEach(n => {
+        o[n] = n[0] === 'u' ? gl.getUniformLocation(p, n) : gl.getAttribLocation(p, n);
+      });
+      return o;
+    };
+    const L = {
+      lit: loc(progLit, ['aPos','aNrm','aCol','uMVP','uModel','uFog','uFogTop','uFogBot','uTime']),
+      pt:  loc(progPt,  ['aPos','aSize','uMVP','uTime','uPix']),
+      flat:loc(progFlat,['aPos','aCol','aAlpha','uMVP'])
+    };
+
+    /* --- 지형: 해저 + 수면 --- */
+    function plane(y, size, seg, colTop, colBot, jitter) {
+      const pos = [], nrm = [], col = [], idx = [];
+      for (let j = 0; j <= seg; j++) for (let i = 0; i <= seg; i++) {
+        const u = i / seg, v = j / seg;
+        const h = jitter ? (Math.sin(u * 9.1) * Math.cos(v * 7.3) + Math.sin(u * 3.1 + v * 5.7)) * jitter : 0;
+        pos.push((u - .5) * size, y + h, (v - .5) * size);
+        nrm.push(0, 1, 0);
+        const t = v;
+        col.push(colTop[0] * (1 - t) + colBot[0] * t,
+                 colTop[1] * (1 - t) + colBot[1] * t,
+                 colTop[2] * (1 - t) + colBot[2] * t);
+      }
+      for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) {
+        const a = j * (seg + 1) + i;
+        idx.push(a, a + 1, a + seg + 1, a + 1, a + seg + 2, a + seg + 1);
+      }
+      return { pos:new Float32Array(pos), nrm:new Float32Array(nrm),
+               col:new Float32Array(col), idx:new Uint16Array(idx), count:idx.length };
+    }
+
+    function upload(m) {
+      return {
+        pos: buffer(gl, m.pos), nrm: buffer(gl, m.nrm), col: buffer(gl, m.col),
+        idx: buffer(gl, m.idx, gl.ELEMENT_ARRAY_BUFFER), count: m.count
+      };
+    }
+
+    const seabed = upload(plane(-14, 90, 26, [0.16,0.23,0.22], [0.05,0.09,0.11], 2.2));
+    // 수면(천장): 위를 올려다보면 밝은 막이 보인다
+    const surface = upload(plane(7.5, 90, 18, [0.30,0.52,0.58], [0.16,0.34,0.42], 0.5));
+    const meshCache = {};
+    function voxel(id) {
+      if (meshCache[id] !== undefined) return meshCache[id];
+      const m = buildVoxel(id);
+      meshCache[id] = m ? upload(m) : null;
+      return meshCache[id];
+    }
+
+    /* --- 부유물 --- */
+    const N_PT = 260;
+    const ppos = new Float32Array(N_PT * 3), psize = new Float32Array(N_PT);
+    for (let i = 0; i < N_PT; i++) {
+      ppos[i*3]   = (Math.random() - .5) * 46;
+      ppos[i*3+1] = Math.random() * 34 - 12;
+      ppos[i*3+2] = (Math.random() - .5) * 40 - 6;
+      psize[i] = 0.5 + Math.random() * 1.5;
+    }
+    const ptBuf = { pos: buffer(gl, ppos), size: buffer(gl, psize) };
+
+    /* --- 빛기둥 (반투명 판) --- */
+    // 빛기둥: 가로 3열 × 세로 2행 격자로 만들어 가장자리와 아래가
+    // 서서히 사라지게 한다. 한 장짜리 사각형은 각져 보인다.
+    function shafts() {
+      const pos = [], col = [], alpha = [];
+      const push = (x, y, z, a) => { pos.push(x, y, z); col.push(0.62, 0.86, 0.98); alpha.push(a); };
+      for (let i = 0; i < 7; i++) {
+        const x = -21 + i * 6.6 + (Math.random() - .5) * 2.4;
+        const w = 1.1 + Math.random() * 1.5;
+        const spread = 2.3;                       // 아래로 갈수록 퍼진다
+        const z = -9 - Math.random() * 13;
+        const top = 7, bot = -17;
+        const peak = 0.13 + Math.random() * 0.05;
+        // 열: -1(투명) 0(불투명) 1(투명), 행: top(밝음) bot(투명)
+        const colX = (c, y) => x + c * w * (y === top ? 1 : spread);
+        const aAt  = (c, y) => (c === 0 ? peak : 0) * (y === top ? 1 : 0.15);
+        for (const c of [-1, 0]) {
+          const c2 = c + 1;
+          // 사각형 두 개 (좌측칸, 우측칸)
+          const quad = [[c, top], [c2, top], [c2, bot], [c, bot]];
+          const tri = [0, 1, 2, 0, 2, 3];
+          tri.forEach(k => {
+            const [cc, yy] = quad[k];
+            push(colX(cc, yy), yy, z, aAt(cc, yy));
+          });
+        }
+      }
+      return { pos:new Float32Array(pos), col:new Float32Array(col),
+               alpha:new Float32Array(alpha), count: pos.length / 3 };
+    }
+    const sh = shafts();
+    const shBuf = { pos: buffer(gl, sh.pos), col: buffer(gl, sh.col),
+                    alpha: buffer(gl, sh.alpha), count: sh.count };
+
+    /* --- 상태 --- */
+    const S = {
+      time: 0,
+      camY: -2, camTargetY: -2,
+      bobber: { x: 0, y: 0.2, z: 0, vy: 0 },
+      fishId: null, fishX: 0, fishY: -5, fishRot: 0, fishShow: 0,
+      phase: 'idle',
+      dpr: 1, w: 1, h: 1
+    };
+
+    const FOG = [0.02, 0.09, 0.13];
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      // 모바일 성능을 위해 해상도 배율을 제한한다
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(r.width * dpr));
+      const h = Math.max(1, Math.round(r.height * dpr));
+      if (w === S.w && h === S.h && dpr === S.dpr) return;
+      S.w = w; S.h = h; S.dpr = dpr;
+      canvas.width = w; canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+
+    function drawMesh(m, model, mvp) {
+      gl.useProgram(progLit);
+      gl.uniformMatrix4fv(L.lit.uMVP, false, mvp);
+      gl.uniformMatrix4fv(L.lit.uModel, false, model);
+      gl.uniform3fv(L.lit.uFog, FOG);
+      gl.uniform1f(L.lit.uFogTop, 8);
+      gl.uniform1f(L.lit.uFogBot, -18);
+      gl.uniform1f(L.lit.uTime, S.time);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.pos);
+      gl.enableVertexAttribArray(L.lit.aPos);
+      gl.vertexAttribPointer(L.lit.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.nrm);
+      gl.enableVertexAttribArray(L.lit.aNrm);
+      gl.vertexAttribPointer(L.lit.aNrm, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.col);
+      gl.enableVertexAttribArray(L.lit.aCol);
+      gl.vertexAttribPointer(L.lit.aCol, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.idx);
+      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+    }
+
+    let raf = null, last = 0, fpsAcc = 0, fpsN = 0;
+    const stats = { fps: 0 };
+
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      if (dt > 0) { fpsAcc += 1 / dt; fpsN++; if (fpsN >= 30) { stats.fps = Math.round(fpsAcc / fpsN); fpsAcc = 0; fpsN = 0; } }
+      S.time += dt;
+      resize();
+
+      // 카메라: 단계에 따라 수면 위/아래로 부드럽게 이동
+      S.camY += (S.camTargetY - S.camY) * Math.min(1, dt * 2.4);
+      const camX = Math.sin(S.time * 0.13) * 1.2;
+      const eye = [camX, S.camY + 1.4, 15];
+      const at  = [S.bobber.x * 0.25, S.camY - 1.2, -2];
+      const proj = M.persp(1.02, S.w / S.h, 0.1, 140);
+      const view = M.lookAt(eye, at, [0, 1, 0]);
+      const vp = M.mul(proj, view);
+
+      gl.clearColor(FOG[0], FOG[1], FOG[2], 1);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      // 해저와 수면
+      drawMesh(seabed, M.ident(), vp);
+      drawMesh(surface, M.ident(), vp);
+
+      // 걸린 물고기 (릴링 중에만)
+      if (S.fishId && S.fishShow > 0.01) {
+        const m = voxel(S.fishId);
+        if (m) {
+          const s = 0.24 * S.fishShow;
+          const wob = Math.sin(S.time * 6) * 0.25;
+          const model = M.trs([S.fishX, S.fishY + wob, -2], Math.sin(S.time * 2.2) * 0.5 + 0.3, s);
+          drawMesh(m, model, M.mul(vp, model));
+        }
+      }
+
+      // 빛기둥 (가산 합성)
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.depthMask(false);
+      gl.useProgram(progFlat);
+      gl.uniformMatrix4fv(L.flat.uMVP, false, vp);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shBuf.pos);
+      gl.enableVertexAttribArray(L.flat.aPos);
+      gl.vertexAttribPointer(L.flat.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shBuf.col);
+      gl.enableVertexAttribArray(L.flat.aCol);
+      gl.vertexAttribPointer(L.flat.aCol, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shBuf.alpha);
+      gl.enableVertexAttribArray(L.flat.aAlpha);
+      gl.vertexAttribPointer(L.flat.aAlpha, 1, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, shBuf.count);
+
+      // 부유물
+      gl.useProgram(progPt);
+      gl.uniformMatrix4fv(L.pt.uMVP, false, vp);
+      gl.uniform1f(L.pt.uTime, S.time);
+      gl.uniform1f(L.pt.uPix, S.h * 0.055);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf.pos);
+      gl.enableVertexAttribArray(L.pt.aPos);
+      gl.vertexAttribPointer(L.pt.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf.size);
+      gl.enableVertexAttribArray(L.pt.aSize);
+      gl.vertexAttribPointer(L.pt.aSize, 1, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, N_PT);
+
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    /* --- 외부 API --- */
+    const api = {
+      start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+      stop() { if (raf) cancelAnimationFrame(raf); raf = null; },
+      stats,
+      // 낚시 단계에 따라 카메라와 물고기를 조정한다
+      setPhase(phase, info) {
+        S.phase = phase;
+        if (phase === 'idle' || phase === 'casting') {
+          S.camTargetY = -1.5; S.fishShow = 0; S.fishId = null;
+        } else if (phase === 'waiting' || phase === 'bite') {
+          S.camTargetY = -3;
+        } else if (phase === 'fight') {
+          S.camTargetY = -6;
+          S.fishId = (info && info.spriteId) || null;
+          S.fishShow = S.fishId ? 1 : 0;
+        }
+      },
+      // 릴링 진행도(0~1)에 따라 물고기를 끌어당긴다
+      setReel(progress, fishPos) {
+        S.fishX = (fishPos - 50) * 0.16;
+        S.fishY = -9 + progress * 7.5;
+      },
+      setBobber(xPercent) { S.bobber.x = (xPercent - 50) * 0.14; },
+      dispose() { api.stop(); }
+    };
+    return api;
+  }
+
+  FG.fish3d = { create, buildVoxel };
+})(window.FG);
+</script>
+<script>
+/* =========================================================
    map.js — 세계 지도 (낚시터 / 상점 노드)
    ========================================================= */
 (function (FG) {
@@ -3834,8 +4332,12 @@ window.FG = window.FG || {};
     reset();
     renderGear();
     initMotes();
+    if (want3d()) apply3d(true); else apply3d(false);
   };
-  ui.onLeave.fishing = function () { stopLoop(); reset(); };
+  ui.onLeave.fishing = function () {
+    stopLoop(); reset();
+    if (scene3d) scene3d.stop();   // 화면 밖에서는 GPU 를 놀린다
+  };
 
   // 물속 부유물은 한 번만 만들어 두고 CSS 가 굴린다
   let motesReady = false;
@@ -3876,9 +4378,54 @@ window.FG = window.FG || {};
     $('#btn-cast').disabled = false;
     $('#btn-cast').textContent = '🎣 캐스팅';
     msg('캐스팅하여 낚시를 시작하세요');
+    notify3d();
   }
 
   function msg(t) { $('#fish-message').innerHTML = t; }
+
+  /* ================= 3D 씬 (선택) ================= */
+  // WebGL 이 없거나 실패하면 조용히 2D 로 남는다.
+  let scene3d = null, use3d = false;
+  const KEY_3D = 'abyss-angler-3d';
+
+  function want3d() {
+    try { return localStorage.getItem(KEY_3D) === '1'; } catch (e) { return false; }
+  }
+  function set3d(on) {
+    try { localStorage.setItem(KEY_3D, on ? '1' : '0'); } catch (e) {}
+  }
+
+  function ensure3d() {
+    if (scene3d) return scene3d;
+    if (!FG.fish3d || !FG.voxels) return null;
+    const cv = $('#fish-canvas');
+    if (!cv) return null;
+    try { scene3d = FG.fish3d.create(cv); FG.__scene3d = scene3d; } catch (e) { console.warn('3D 초기화 실패', e); scene3d = null; }
+    return scene3d;
+  }
+
+  function apply3d(on) {
+    const scene = on ? ensure3d() : scene3d;
+    if (on && !scene) {
+      ui.toast('이 기기에서는 3D 를 쓸 수 없습니다.', 'bad');
+      use3d = false;
+    } else {
+      use3d = on;
+    }
+    document.getElementById('fish-scene').classList.toggle('is3d', use3d);
+    const btn = $('#btn-3d');
+    if (btn) { btn.textContent = use3d ? '3D' : '2D'; btn.classList.toggle('on', use3d); }
+    if (scene) { use3d ? scene.start() : scene.stop(); }
+    set3d(use3d);
+    if (use3d && scene) scene.setPhase(phase, null);
+  }
+
+  function toggle3d() { apply3d(!use3d); }
+
+  // 낚시 단계가 바뀔 때 3D 씬에 알린다
+  function notify3d(info) {
+    if (use3d && scene3d) scene3d.setPhase(phase, info);
+  }
 
   // 화면 왼쪽 위(낚싯대 끝)에서 찌까지 줄을 잇는다
   function updateLine() {
@@ -3979,6 +4526,7 @@ window.FG = window.FG || {};
     const st = FG.state;
     if (!st.equipped.rod) { ui.toast('낚싯대를 장착하세요.', 'bad'); return; }
     phase = 'casting';
+    notify3d();
     castPower = 0; castDir = 1;
     $('#cast-meter').classList.remove('hidden');
     $('#btn-cast').textContent = '⏹️ 멈추기!';
@@ -3989,6 +4537,7 @@ window.FG = window.FG || {};
   function lockCast() {
     castLocked = castPower;
     phase = 'waiting';
+    notify3d();
     $('#cast-meter').classList.add('hidden');
     $('#btn-cast').disabled = true;
     $('#btn-cast').textContent = '⏳ 대기 중…';
@@ -4019,6 +4568,7 @@ window.FG = window.FG || {};
 
   function onBite() {
     phase = 'bite';
+    notify3d();
     biteWindow = 1.05;
     $('#fish-bobber').classList.add('bite');
     msg('<span style="color:#ffd75e">지금! 클릭해서 챔질!</span>');
@@ -4063,6 +4613,15 @@ window.FG = window.FG || {};
     fight.timeLeft = fight.timeMax;
 
     phase = 'fight';
+    // 걸린 것이 몬스터면 그 복셀을, 아니면 잡동사니를 보여준다
+    const pend = fight.pending;
+    let sprId = null;
+    if (pend) {
+      if (pend.kind === 'monster') sprId = pend.monster.id;
+      else if (pend.kind === 'junk') sprId = 'junk_boot';
+      else sprId = (st.equipped.lure && st.equipped.lure.def) || 'lure_jig';
+    }
+    notify3d({ spriteId: sprId });
     $('#fight-ui').classList.remove('hidden');
     $('#btn-cast').textContent = '🎣 릴링 중…';
     msg('');
@@ -4108,6 +4667,7 @@ window.FG = window.FG || {};
     z.style.background = inZone
       ? 'linear-gradient(rgba(110,231,160,.5),rgba(50,180,120,.42))'
       : 'linear-gradient(rgba(90,220,150,.22),rgba(40,150,100,.18))';
+    if (use3d && scene3d) scene3d.setReel(fight.progress / 100, fight.fishPos);
     $('#fight-progress').style.width = fight.progress + '%';
     $('#fight-tension').style.width = Math.min(100, fight.tension / fight.tensionCap * 100) + '%';
 
@@ -4361,6 +4921,9 @@ window.FG = window.FG || {};
 
   function init() {
     $('#btn-cast').addEventListener('click', onPrimary);
+    const b3 = $('#btn-3d');
+    if (b3) b3.addEventListener('click', toggle3d);
+
     $('#btn-swap-lure').addEventListener('click', () => {
       if (phase !== 'idle') { ui.toast('낚시 중에는 교체할 수 없습니다.', 'bad'); return; }
       swapLure();
